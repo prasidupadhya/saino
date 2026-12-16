@@ -22,7 +22,6 @@ const SIBLING_STEPS = new Set<StepId>(['dai', 'bhai', 'didi', 'bahini']);
 const ELDER_SIBLINGS = new Set<StepId>(['dai', 'didi']);
 const YOUNGER_SIBLINGS = new Set<StepId>(['bhai', 'bahini']);
 const MALE_SIBLINGS = new Set<StepId>(['dai', 'bhai']);
-const FEMALE_SIBLINGS = new Set<StepId>(['didi', 'bahini']);
 
 function isSibling(step: StepId): boolean {
   return SIBLING_STEPS.has(step);

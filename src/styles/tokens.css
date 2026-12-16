@@ -1,0 +1,48 @@
+:root {
+  /* Palette: Himalayan daylight stone + forest ink + Dhaka crimson */
+  --bg-canvas: #f6f7f4;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ecefe9;
+  --bg-subtle-hover: #e2e7df;
+  --bg-callback: #ebf2ec;
+  --bg-warning: #fdf4e3;
+  --bg-accent-tint: #fcedee;
+
+  --border-default: #d7ddd5;
+  --border-strong: #b6c2b7;
+  --border-callback: #c5d9c9;
+  --border-warning: #e4c17a;
+  --border-accent: #eab8ba;
+
+  --ink-primary: #13261b;
+  --ink-secondary: #43574b;
+  --ink-muted: #5a6d62;
+  --ink-on-dark: #ffffff;
+  --ink-accent: #b8292f;
+  --ink-accent-hover: #991f24;
+  --ink-warning: #704300;
+  --ink-callback: #23422f;
+
+  /* Typography (2 web fonts only) */
+  --font-ui: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-devanagari: 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif;
+
+  /* Radii */
+  --radius-card: 16px;
+  --radius-inset: 12px;
+  --radius-pill: 9999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  /* Motion (emil-design-eng custom curves) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-press: 140ms;
+  --duration-reveal: 210ms;
+}
