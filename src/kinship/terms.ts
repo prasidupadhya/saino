@@ -259,7 +259,7 @@ export const TERMS = {
       { devanagari: 'बडाबुबा', roman: 'badabuba', note: 'Eastern Nepal' },
       { devanagari: 'जेठाबुबा', roman: 'jethabuba', note: 'by birth order' }
     ],
-    reason: 'Your father’s elder brother holds a senior father role, so Nepali calls him thulobuba ("big father").',
+    reason: 'Your father’s elder brother holds a senior father role, so Nepali calls him thulobuba (“big father”).',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
     disputed: false
@@ -275,7 +275,7 @@ export const TERMS = {
       { devanagari: 'बडीआमा', roman: 'badiama', note: 'Eastern Nepal' },
       { devanagari: 'जेठीआमा', roman: 'jethiama', note: 'by birth order' }
     ],
-    reason: 'Because she is married to your father’s elder brother (thulobuba), she is called thuliama ("big mother").',
+    reason: 'Because she is married to your father’s elder brother (thulobuba), she is called thuliama (“big mother”).',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
     disputed: false
@@ -373,7 +373,7 @@ export const TERMS = {
       { devanagari: 'ठूलीमा', roman: 'thulima' },
       { devanagari: 'बडीआमा', roman: 'badiama', note: 'Eastern Nepal' }
     ],
-    reason: 'Nepali treats your mother’s elder sister like a senior mother, so she is called thuliama ("big mother").',
+    reason: 'Nepali treats your mother’s elder sister like a senior mother, so she is called thuliama (“big mother”).',
     sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
     disputed: false
@@ -388,7 +388,7 @@ export const TERMS = {
       { devanagari: 'ठूलोबुवा', roman: 'thulobuwa' },
       { devanagari: 'बडाबुबा', roman: 'badabuba', note: 'Eastern Nepal' }
     ],
-    reason: 'Because your mother’s elder sister is called thuliama ("big mother"), her husband steps into the matching role of thulobuba ("big father").',
+    reason: 'Because your mother’s elder sister is called thuliama (“big mother”), her husband steps into the matching role of thulobuba (“big father”).',
     sources: ['bamsawali', 'nepalgo', 'naatri-blog'],
     approved: false,
     disputed: false
@@ -419,7 +419,7 @@ export const TERMS = {
       { devanagari: 'सानाबा', roman: 'sanaba', note: 'omniglot' },
       { devanagari: 'बुवा', roman: 'buwa', note: 'nepalgo' }
     ],
-    reason: 'Because your mother’s younger sister is called saniama ("little mother"), her husband is called sanobuba ("little father").',
+    reason: 'Because your mother’s younger sister is called saniama (“little mother”), her husband is called sanobuba (“little father”).',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog'],
     approved: false,
     disputed: true,

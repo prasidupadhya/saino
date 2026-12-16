@@ -33,7 +33,7 @@ export function StepPicker({ chain, speaker, onAddStep }: StepPickerProps) {
 
   const lastStep = chain.length > 0 ? STEPS_BY_ID[chain[chain.length - 1]] : null;
   const heading = lastStep
-    ? `Add ${lastStep.roman}’s (${lastStep.english.toLowerCase()}’s)…`
+    ? `Next from ${lastStep.devanagari} (${lastStep.english.toLowerCase()})`
     : 'Tap your first relative';
 
   return (

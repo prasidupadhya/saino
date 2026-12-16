@@ -193,9 +193,9 @@ export function ResultStage({
 
   return (
     <section className="result-column" aria-label="Relation result" aria-live="polite">
-      <div className="result-card result-reveal" key={revealKey}>
+      <div className="result-card">
         <div className="result-top-row">
-          <div className="word-stack">
+          <div className="word-stack result-reveal" key={revealKey}>
             <h1 className="hero-devanagari" lang="ne" data-testid="result-devanagari">
               {term.devanagari}
             </h1>

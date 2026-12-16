@@ -14,6 +14,32 @@ export function ChainBar({ chain, onUndo, onReset, onJumpTo }: ChainBarProps) {
   return (
     <section className="chain-section" aria-label="Current relation chain">
       <div className="chain-bar">
+        <div className="chain-bar-top">
+          <span className="chain-bar-label">Your chain</span>
+          <div className="chain-actions">
+            <button
+              type="button"
+              className="action-pill"
+              onClick={onUndo}
+              disabled={!hasSteps}
+              aria-label="Undo last step"
+            >
+              <IconUndo />
+              <span>Undo</span>
+            </button>
+            <button
+              type="button"
+              className="action-pill"
+              onClick={onReset}
+              disabled={!hasSteps}
+              aria-label="Start over"
+            >
+              <IconReset />
+              <span>Start over</span>
+            </button>
+          </div>
+        </div>
+
         <div className="chain-trail">
           <button
             type="button"
@@ -55,29 +81,6 @@ export function ChainBar({ chain, onUndo, onReset, onJumpTo }: ChainBarProps) {
               );
             })
           )}
-        </div>
-
-        <div className="chain-actions">
-          <button
-            type="button"
-            className="action-pill"
-            onClick={onUndo}
-            disabled={!hasSteps}
-            aria-label="Undo last step"
-          >
-            <IconUndo />
-            <span>Undo</span>
-          </button>
-          <button
-            type="button"
-            className="action-pill"
-            onClick={onReset}
-            disabled={!hasSteps}
-            aria-label="Start over"
-          >
-            <IconReset />
-            <span>Start over</span>
-          </button>
         </div>
       </div>
     </section>
