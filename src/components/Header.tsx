@@ -3,19 +3,13 @@ import type { SpeakerGender } from '../kinship/index.ts';
 interface HeaderProps {
   speaker: SpeakerGender | null;
   onSpeakerChange: (speaker: SpeakerGender) => void;
-  onBrandClick: () => void;
 }
 
-export function Header({ speaker, onSpeakerChange, onBrandClick }: HeaderProps) {
+export function Header({ speaker, onSpeakerChange }: HeaderProps) {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <button
-          type="button"
-          className="brand-button"
-          onClick={onBrandClick}
-          aria-label="Saino home, reset chain"
-        >
+        <div className="brand-mark">
           <span className="brand-nepali" lang="ne" translate="no">
             साइनो
           </span>
@@ -23,7 +17,7 @@ export function Header({ speaker, onSpeakerChange, onBrandClick }: HeaderProps) 
           <span className="brand-roman" translate="no">
             Saino
           </span>
-        </button>
+        </div>
 
         <div className="speaker-bar" role="group" aria-label="Who is speaking">
           <span className="speaker-label">I am a</span>

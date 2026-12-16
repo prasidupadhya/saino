@@ -55,7 +55,13 @@ for (const vp of VIEWPORTS) {
     await page.evaluate(() => document.fonts.ready);
 
     await assertNoHorizontalOverflow(page);
-    await assertNoOverlapInSelectors(page, ['.brand-button', '.speaker-bar']);
+    await assertNoOverlapInSelectors(page, ['.brand-mark', '.speaker-bar']);
+
+    // Verify first relative button is well above the fold even at 360x800
+    const firstStepBox = await page.locator('button[data-step="buba"]').boundingBox();
+    expect(firstStepBox).toBeTruthy();
+    expect(firstStepBox!.y).toBeLessThan(350);
+
     await page.screenshot({
       path: `${SCREENSHOT_DIR}/empty-${vp.name}.png`,
       fullPage: true,
@@ -84,7 +90,9 @@ for (const vp of VIEWPORTS) {
     await expect(page.getByTestId('result-devanagari')).toHaveText('ठूलोबुबा');
     await expect(page.getByTestId('result-roman')).toHaveText('thulobuba');
     await expect(page.getByTestId('callback-devanagari')).toHaveText('छोरा');
-    await expect(page.getByTestId('result-reason')).toContainText('thuliama');
+    await expect(page.getByTestId('callback-box')).toContainText('You are their wife’s sister’s son');
+    // Both forward and inferred call-back notices are shown honestly
+    await expect(page.locator('.review-flag')).toHaveCount(2);
 
     await assertNoHorizontalOverflow(page);
     await assertNoOverlapInSelectors(page, ['.word-stack', '.share-btn']);
@@ -124,7 +132,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-test('shared links, disambiguation, speaker traps, conjuncts, and keyboard-only flow', async ({
+test('shared links, bad-link safety, answer persistence, speaker traps, and keyboard focus', async ({
   page
 }) => {
   const errors: string[] = [];
@@ -132,46 +140,81 @@ test('shared links, disambiguation, speaker traps, conjuncts, and keyboard-only 
 
   await page.setViewportSize({ width: 360, height: 800 });
 
-  // 1. Open shared link for cousin (address vs description)
-  await page.goto('/?me=m&c=ama.bhai.chhora&age=older');
+  // 1. Bad prototype link does not crash the app
+  await page.goto('/?c=constructor');
   await page.waitForLoadState('networkidle');
-  await page.evaluate(() => document.fonts.ready);
+  await expect(page.getByRole('alert')).toContainText('could not be opened');
+  await expect(page.locator('button[data-step="ama"]')).toBeVisible();
+
+  // 2. Impossible speaker/spouse link is rejected cleanly
+  await page.goto('/?me=m&c=shriman.dai');
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByRole('alert')).toContainText('does not match');
+
+  // 3. Cousin link without speaker: answer age, then pick Man -> age answer is NOT wiped!
+  await page.goto('/?c=ama.bhai.chhora');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('button', { name: /Older than me/ }).click();
   await expect(page.getByTestId('result-devanagari')).toHaveText('दाइ');
-  await expect(page.locator('.address-split')).toContainText('मामाको छोरा');
+  await page.getByRole('button', { name: 'I am a Man' }).click();
+  await expect(page.getByTestId('result-devanagari')).toHaveText('दाइ');
   await expect(page.getByTestId('callback-devanagari')).toHaveText('भाइ');
   await assertNoHorizontalOverflow(page);
-  await page.screenshot({ path: `${SCREENSHOT_DIR}/cousin-360.png`, fullPage: true });
+  await page.screenshot({
+    path: `${SCREENSHOT_DIR}/cousin-360.png`,
+    fullPage: true,
+    animations: 'disabled'
+  });
 
-  // 2. Open shared link for disputed word (wife's elder sister)
+  // 4. Open shared link for disputed word (wife's elder sister)
   await page.goto('/?me=m&c=shrimati.didi');
   await page.waitForLoadState('networkidle');
   await expect(page.getByTestId('result-devanagari')).toHaveText('जेठीसासू');
-  await expect(page.locator('.review-flag')).toContainText('Sources disagree');
+  await expect(page.locator('.review-flag').first()).toContainText('Sources disagree');
   await expect(page.getByTestId('callback-devanagari')).toHaveText('ज्वाइँ');
-  await page.screenshot({ path: `${SCREENSHOT_DIR}/disputed-conjunct-360.png`, fullPage: true });
+  await page.screenshot({
+    path: `${SCREENSHOT_DIR}/disputed-conjunct-360.png`,
+    fullPage: true,
+    animations: 'disabled'
+  });
 
-  // 3. Check speaker switch trap: didi -> chhora (भान्जा for man, छोरा for woman)
+  // 5. Check speaker switch trap: didi -> chhora (भान्जा for man, छोरा for woman)
   await page.goto('/?me=m&c=didi.chhora');
   await page.waitForLoadState('networkidle');
   await expect(page.getByTestId('result-devanagari')).toHaveText('भान्जा');
-  await page.screenshot({ path: `${SCREENSHOT_DIR}/bhanja-360.png`, fullPage: true });
+  await page.screenshot({
+    path: `${SCREENSHOT_DIR}/bhanja-360.png`,
+    fullPage: true,
+    animations: 'disabled'
+  });
 
   await page.getByRole('button', { name: 'Woman', exact: true }).click();
   await expect(page.getByTestId('result-devanagari')).toHaveText('छोरा');
   await expect(page.getByTestId('callback-devanagari')).toHaveText('सानीआमा');
 
-  // 4. Keyboard-only navigation test on desktop viewport
+  // 6. Keyboard-only navigation & focus preservation on answering a question
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/');
+  await page.goto('/?me=m&c=ama.bhai.chhora');
   await page.waitForLoadState('networkidle');
 
-  // Tab to Man button and activate via Enter
+  const olderBtn = page.getByRole('button', { name: /Older than me/ });
+  await olderBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('result-devanagari')).toHaveText('दाइ');
+  // Focus moved cleanly to the result heading instead of dropping to body
+  const activeTestId = await page.evaluate(() =>
+    document.activeElement?.getAttribute('data-testid')
+  );
+  expect(activeTestId).toBe('result-devanagari');
+
+  // Keyboard flow from scratch: focus Man -> Enter -> Tab to ama -> Space -> Undo
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
   const manBtn = page.getByRole('button', { name: 'Man', exact: true });
   await manBtn.focus();
   await page.keyboard.press('Enter');
   await expect(manBtn).toHaveAttribute('aria-pressed', 'true');
 
-  // Tab through controls to reach ama step and press Space
   let foundAma = false;
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press('Tab');
@@ -185,7 +228,6 @@ test('shared links, disambiguation, speaker traps, conjuncts, and keyboard-only 
   expect(foundAma).toBe(true);
   await expect(page.getByTestId('result-devanagari')).toHaveText('आमा');
 
-  // Verify keyboard activation of Undo button
   const undoBtn = page.getByRole('button', { name: 'Undo last step' });
   await undoBtn.focus();
   await page.keyboard.press('Enter');

@@ -1,4 +1,4 @@
-import { invertChain, makeSpeakerQuestion, reduceChain } from './reduce.ts';
+import { invertChain, makeQuestionKey, makeSpeakerQuestion, reduceChain } from './reduce.ts';
 import { STEPS_BY_ID } from './steps.ts';
 import { buildCousinTerm, TERMS, type CousinBranchKey } from './terms.ts';
 import type {
@@ -12,13 +12,23 @@ import type {
 } from './types.ts';
 
 type LookupResult =
-  | { kind: 'term'; term: TermEntry; usedCousinAgeQuestion?: DisambiguationQuestion }
+  | {
+      kind: 'term';
+      term: TermEntry;
+      usedCousinAgeQuestion?: DisambiguationQuestion;
+      cousinAgeAnswer?: 'older' | 'younger';
+    }
   | { kind: 'question'; question: DisambiguationQuestion }
   | { kind: 'uncovered' };
 
-function makeCousinAgeQuestion(cousinGender: SpeakerGender): DisambiguationQuestion {
+function makeCousinAgeQuestion(
+  cousinGender: SpeakerGender,
+  position: number
+): DisambiguationQuestion {
   return {
+    key: makeQuestionKey('relativeAge', position),
     id: 'relativeAge',
+    position,
     prompt: 'Is this cousin older or younger than you?',
     options: [
       { value: 'older', label: 'Older than me', nepaliHint: cousinGender === 'm' ? 'दाइ' : 'दिदी' },
@@ -57,12 +67,18 @@ function isSister(step: StepId): boolean {
   return step === 'didi' || step === 'bahini';
 }
 
+function isSibling(step: StepId): boolean {
+  return isBrother(step) || isSister(step);
+}
+
 function lookupCanonicalChain(
   chain: readonly StepId[],
   speaker: SpeakerGender | null,
-  answers: DisambiguationAnswers
+  answers: DisambiguationAnswers,
+  rawLength: number
 ): LookupResult {
   const len = chain.length;
+  const lastOriginPos = Math.max(0, rawLength - 1);
 
   // --- 1-step relations ---
   if (len === 1) {
@@ -183,6 +199,32 @@ function lookupCanonicalChain(
     if (isParent(a) && isParent(b) && c === 'buba') return { kind: 'term', term: TERMS.jijububa };
     if (isParent(a) && isParent(b) && c === 'ama') return { kind: 'term', term: TERMS.jijuama };
 
+    // Age-neutral maternal uncle (ama -> buba/ama -> chhora, or ama -> sibling -> brother)
+    if (
+      (a === 'ama' && isParent(b) && c === 'chhora') ||
+      (a === 'ama' && isSibling(b) && isBrother(c))
+    ) {
+      return { kind: 'term', term: TERMS.mama };
+    }
+
+    // Age-neutral paternal aunt (buba -> buba/ama -> chhori, or buba -> sibling -> sister)
+    if (
+      (a === 'buba' && isParent(b) && c === 'chhori') ||
+      (a === 'buba' && isSibling(b) && isSister(c))
+    ) {
+      return { kind: 'term', term: TERMS.phupu };
+    }
+
+    // Age-neutral reciprocal of ama -> buba -> chhora (man's sister's child: buba/ama -> chhori -> child)
+    if (isParent(a) && b === 'chhori' && isChild(c) && speaker === 'm') {
+      return { kind: 'term', term: c === 'chhora' ? TERMS.bhanja : TERMS.bhanji };
+    }
+
+    // Age-neutral reciprocal of buba -> buba -> chhori (woman's brother's child: buba/ama -> chhora -> child)
+    if (isParent(a) && b === 'chhora' && isChild(c) && speaker === 'f') {
+      return { kind: 'term', term: c === 'chhora' ? TERMS.bhada : TERMS.bhadai };
+    }
+
     // Grandfather's brothers
     if (isParent(a) && b === 'buba' && c === 'dai') return { kind: 'term', term: TERMS.thulohajurbuba };
     if (isParent(a) && b === 'buba' && c === 'bhai') return { kind: 'term', term: TERMS.kanchhahajurbuba };
@@ -200,14 +242,16 @@ function lookupCanonicalChain(
       const branch = getCousinBranch(a, b);
       if (branch) {
         const cousinGender: SpeakerGender = c === 'chhora' ? 'm' : 'f';
-        const question = makeCousinAgeQuestion(cousinGender);
-        if (!answers.relativeAge) {
+        const question = makeCousinAgeQuestion(cousinGender, lastOriginPos);
+        const ans = answers[question.key];
+        if (ans !== 'older' && ans !== 'younger') {
           return { kind: 'question', question };
         }
         return {
           kind: 'term',
-          term: buildCousinTerm(branch, cousinGender, answers.relativeAge),
-          usedCousinAgeQuestion: question
+          term: buildCousinTerm(branch, cousinGender, ans),
+          usedCousinAgeQuestion: question,
+          cousinAgeAnswer: ans
         };
       }
     }
@@ -320,7 +364,97 @@ function lookupCanonicalChain(
   if (len === 4) {
     const [a, b, c, d] = chain;
 
-    // Grandfather's brother's wife (bamsawali)
+    // Age-neutral maternal uncle's wife (ama -> buba/ama -> chhora -> shrimati, or ama -> sibling -> brother -> shrimati)
+    if (
+      ((a === 'ama' && isParent(b) && c === 'chhora') ||
+        (a === 'ama' && isSibling(b) && isBrother(c))) &&
+      d === 'shrimati'
+    ) {
+      return { kind: 'term', term: TERMS.maiju };
+    }
+
+    // Age-neutral paternal aunt's husband (buba -> buba/ama -> chhori -> shriman, or buba -> sibling -> sister -> shriman)
+    if (
+      ((a === 'buba' && isParent(b) && c === 'chhori') ||
+        (a === 'buba' && isSibling(b) && isSister(c))) &&
+      d === 'shriman'
+    ) {
+      return { kind: 'term', term: TERMS.phupaju };
+    }
+
+    // Age-neutral mama's or phupu's children (4-step via parent or sibling)
+    if (
+      ((a === 'ama' && isParent(b) && c === 'chhora') ||
+        (a === 'ama' && isSibling(b) && isBrother(c))) &&
+      isChild(d)
+    ) {
+      const cousinGender: SpeakerGender = d === 'chhora' ? 'm' : 'f';
+      const question = makeCousinAgeQuestion(cousinGender, lastOriginPos);
+      const ans = answers[question.key];
+      if (ans !== 'older' && ans !== 'younger') {
+        return { kind: 'question', question };
+      }
+      return {
+        kind: 'term',
+        term: buildCousinTerm('mama', cousinGender, ans),
+        usedCousinAgeQuestion: question,
+        cousinAgeAnswer: ans
+      };
+    }
+
+    if (
+      ((a === 'buba' && isParent(b) && c === 'chhori') ||
+        (a === 'buba' && isSibling(b) && isSister(c))) &&
+      isChild(d)
+    ) {
+      const cousinGender: SpeakerGender = d === 'chhora' ? 'm' : 'f';
+      const question = makeCousinAgeQuestion(cousinGender, lastOriginPos);
+      const ans = answers[question.key];
+      if (ans !== 'older' && ans !== 'younger') {
+        return { kind: 'question', question };
+      }
+      return {
+        kind: 'term',
+        term: buildCousinTerm('phupu', cousinGender, ans),
+        usedCousinAgeQuestion: question,
+        cousinAgeAnswer: ans
+      };
+    }
+
+    // Age-neutral reciprocals of 4-step maiju / phupaju
+    if (a === 'shriman' && isParent(b) && c === 'chhori' && isChild(d)) {
+      return {
+        kind: 'term',
+        term: d === 'chhora' ? TERMS.spouse_sister_son_f : TERMS.spouse_sister_daughter_f
+      };
+    }
+    if (a === 'shrimati' && isParent(b) && c === 'chhora' && isChild(d)) {
+      return {
+        kind: 'term',
+        term: d === 'chhora' ? TERMS.spouse_brother_son_m : TERMS.spouse_brother_daughter_m
+      };
+    }
+
+    // Reciprocal of ama -> sibling -> brother -> shrimati (shriman -> sibling -> sibling -> child)
+    if (a === 'shriman' && isSibling(b) && isSister(c) && isChild(d)) {
+      return {
+        kind: 'term',
+        term: d === 'chhora' ? TERMS.spouse_sister_son_f : TERMS.spouse_sister_daughter_f
+      };
+    }
+    if (a === 'shrimati' && isSibling(b) && isBrother(c) && isChild(d)) {
+      return {
+        kind: 'term',
+        term: d === 'chhora' ? TERMS.spouse_brother_son_m : TERMS.spouse_brother_daughter_m
+      };
+    }
+
+    // Reciprocal of 3-step age-neutral mama/phupu via sibling (sibling -> sibling -> child, speaker known)
+    if (isSibling(a) && isSister(b) && isChild(c) && d === 'chhora') {
+      // Not 4-step, ignore
+    }
+
+    // Grandfather's brother's wife (Bamsawali)
     if (isParent(a) && b === 'buba' && c === 'dai' && d === 'shrimati') {
       return { kind: 'term', term: TERMS.jethihajurama };
     }
@@ -328,12 +462,12 @@ function lookupCanonicalChain(
       return { kind: 'term', term: TERMS.kanchhihajurama };
     }
 
-    // Husband's brother's grandchild (exact reciprocal of grandfather's brother's wife)
+    // Husband's brother's grandchild (dedicated entries with accurate woman-speaking reason!)
     if (a === 'shriman' && isBrother(b) && isChild(c) && d === 'chhora') {
-      return { kind: 'term', term: TERMS.sibling_grandson };
+      return { kind: 'term', term: TERMS.husband_brother_grandson };
     }
     if (a === 'shriman' && isBrother(b) && isChild(c) && d === 'chhori') {
-      return { kind: 'term', term: TERMS.sibling_granddaughter };
+      return { kind: 'term', term: TERMS.husband_brother_granddaughter };
     }
 
     return { kind: 'uncovered' };
@@ -345,22 +479,26 @@ function lookupCanonicalChain(
 function computeCallBack(
   canonicalChain: readonly StepId[],
   speaker: SpeakerGender | null,
-  answers: DisambiguationAnswers
+  cousinAgeAnswer?: 'older' | 'younger'
 ): CallBackResult {
   if (speaker === null) {
     return {
       kind: 'needs-speaker',
-      prompt: 'Pick Man or Woman to see what they call you back.'
+      prompt: 'Pick Man or Woman at the top to see what they call you back.'
     };
   }
 
   const { inverseChain, inverseSpeaker } = invertChain(canonicalChain, speaker);
+  const normalizedInverse = normalizeAgeNeutralInverse(inverseChain, inverseSpeaker);
+
   const flippedAnswers: DisambiguationAnswers = {};
-  if (answers.relativeAge) {
-    flippedAnswers.relativeAge = answers.relativeAge === 'older' ? 'younger' : 'older';
+  if (cousinAgeAnswer) {
+    const flipped = cousinAgeAnswer === 'older' ? 'younger' : 'older';
+    flippedAnswers[makeQuestionKey('relativeAge', Math.max(0, normalizedInverse.length - 1))] =
+      flipped;
   }
 
-  const inverseReduced = reduceChain(inverseChain, inverseSpeaker, flippedAnswers);
+  const inverseReduced = reduceChain(normalizedInverse, inverseSpeaker, flippedAnswers);
   if (inverseReduced.kind !== 'reduced' || inverseReduced.chain.length === 0) {
     return {
       kind: 'uncovered',
@@ -371,7 +509,8 @@ function computeCallBack(
   const inverseLookup = lookupCanonicalChain(
     inverseReduced.chain,
     inverseSpeaker,
-    flippedAnswers
+    flippedAnswers,
+    inverseReduced.chain.length
   );
 
   if (inverseLookup.kind !== 'term') {
@@ -387,6 +526,42 @@ function computeCallBack(
     inverseChain: inverseReduced.chain,
     inverseSpeaker
   };
+}
+
+/**
+ * Inverses of age-neutral chains like [ama, didi, bhai] produce [dai, bahini, chhora] for a male
+ * speaker (sister's son via sibling hop). Because a man's sister's child is always bhanja/bhanji
+ * regardless of the sister's age, and a woman's brother's child is always bhada/bhadai regardless
+ * of the brother's age, collapse those safe inverse prefixes to their 2-step form.
+ */
+function normalizeAgeNeutralInverse(chain: StepId[], speaker: SpeakerGender): StepId[] {
+  if (chain.length === 3) {
+    const [a, b, c] = chain;
+    if ((isSibling(a) && isSister(b) && isChild(c)) || (isParent(a) && b === 'chhori' && isChild(c))) {
+      if (speaker === 'm') return ['didi', c];
+    }
+    if ((isSibling(a) && isBrother(b) && isChild(c)) || (isParent(a) && b === 'chhora' && isChild(c))) {
+      if (speaker === 'f') return ['dai', c];
+    }
+  }
+  if (chain.length === 4) {
+    const [a, b, c, d] = chain;
+    // Inverse of 4-step cousin via [ama, buba, chhora, chhora] -> [buba, buba, chhori, chhora]
+    if (a === 'buba' && isParent(b) && c === 'chhori' && isChild(d)) {
+      return ['buba', 'didi', d];
+    }
+    if (a === 'buba' && isSibling(b) && isSister(c) && isChild(d)) {
+      return ['buba', 'didi', d];
+    }
+    // Inverse of 4-step cousin via [buba, buba, chhori, chhora] -> [ama, buba, chhora, chhora]
+    if (a === 'ama' && isParent(b) && c === 'chhora' && isChild(d)) {
+      return ['ama', 'bhai', d];
+    }
+    if (a === 'ama' && isSibling(b) && isBrother(c) && isChild(d)) {
+      return ['ama', 'bhai', d];
+    }
+  }
+  return chain;
 }
 
 export function resolveRelation(
@@ -412,11 +587,12 @@ export function resolveRelation(
     return {
       kind: 'self',
       explanation: 'That chain loops right back to you.',
-      canonicalChain: []
+      canonicalChain: [],
+      activeQuestions: reduced.usedQuestions.length > 0 ? reduced.usedQuestions : undefined
     };
   }
 
-  const lookup = lookupCanonicalChain(reduced.chain, speaker, answers);
+  const lookup = lookupCanonicalChain(reduced.chain, speaker, answers, rawChain.length);
 
   if (lookup.kind === 'question') {
     return {
@@ -436,7 +612,11 @@ export function resolveRelation(
   }
 
   const targetGender = STEPS_BY_ID[reduced.chain[reduced.chain.length - 1]].gender;
-  const callback = computeCallBack(reduced.chain, speaker, answers);
+  const callback = computeCallBack(reduced.chain, speaker, lookup.cousinAgeAnswer);
+  const activeQuestions = [
+    ...reduced.usedQuestions,
+    ...(lookup.usedCousinAgeQuestion ? [lookup.usedCousinAgeQuestion] : [])
+  ];
 
   return {
     kind: 'resolved',
@@ -444,6 +624,6 @@ export function resolveRelation(
     canonicalChain: reduced.chain,
     targetGender,
     callback,
-    activeQuestion: lookup.usedCousinAgeQuestion ?? reduced.usedQuestion
+    activeQuestions: activeQuestions.length > 0 ? activeQuestions : undefined
   };
 }

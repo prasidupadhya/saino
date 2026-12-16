@@ -1,4 +1,4 @@
-import type { TermEntry } from './types';
+import type { TermEntry } from './types.ts';
 
 export const TERMS = {
   // --- Immediate family ---
@@ -24,10 +24,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'आमा',
     roman: 'ama',
-    variants: [
-      { devanagari: 'आमा', roman: 'aama' },
-      { devanagari: 'मुमा', roman: 'muma', note: 'everyday urban usage' }
-    ],
+    variants: [{ devanagari: 'मुमा', roman: 'muma', note: 'Naatri' }],
     reason: 'Your mother is called ama across Nepali-speaking households.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -39,7 +36,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'दाइ',
     roman: 'dai',
-    variants: [{ devanagari: 'दाजु', roman: 'daju', note: 'more formal' }],
+    variants: [{ devanagari: 'दाजु', roman: 'daju', note: 'formal' }],
     reason: 'Nepali splits brothers by age, so a brother older than you is called dai or daju.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -89,11 +86,11 @@ export const TERMS = {
     roman: 'shriman',
     variants: [
       { devanagari: 'पति', roman: 'pati', note: 'formal' },
-      { devanagari: 'लोग्ने', roman: 'logne', note: 'colloquial' },
-      { devanagari: 'बुढा', roman: 'budha', note: 'informal' }
+      { devanagari: 'लोग्ने', roman: 'logne', note: 'colloquial, Omniglot' },
+      { devanagari: 'बुढा', roman: 'budha', note: 'Nepalgo' }
     ],
     reason: 'Shriman is the standard polite Nepali word for your husband.',
-    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
+    sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
     disputed: false
   },
@@ -105,11 +102,11 @@ export const TERMS = {
     roman: 'shrimati',
     variants: [
       { devanagari: 'पत्नी', roman: 'patni', note: 'formal' },
-      { devanagari: 'स्वास्नी', roman: 'swasni', note: 'colloquial' },
-      { devanagari: 'बुढी', roman: 'budhi', note: 'informal' }
+      { devanagari: 'स्वास्नी', roman: 'swasni', note: 'colloquial, Omniglot' },
+      { devanagari: 'बुढी', roman: 'budhi', note: 'Nepalgo' }
     ],
     reason: 'Shrimati is the standard polite Nepali word for your wife.',
-    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
+    sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
     disputed: false
   },
@@ -119,7 +116,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'छोरा',
     roman: 'chhora',
-    variants: [{ devanagari: 'छोरो', roman: 'chhoro' }],
+    variants: [],
     reason: 'Your son is called chhora in Nepali.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -162,7 +159,7 @@ export const TERMS = {
     roman: 'hajurama',
     variants: [
       { devanagari: 'बज्यै', roman: 'bajyai', note: 'everyday hill usage' },
-      { devanagari: 'बजै', roman: 'bajai' }
+      { devanagari: 'बजै', roman: 'bajai', note: 'Naatri' }
     ],
     reason: 'Nepali uses the same word hajurama for both your paternal and maternal grandmother.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
@@ -175,7 +172,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'जिजुबुबा',
     roman: 'jijububa',
-    variants: [{ devanagari: 'जिजुबुवा', roman: 'jijubuwa' }],
+    variants: [],
     reason: 'A grandparent’s father on either side is called jijububa.',
     sources: ['bamsawali', 'naatri-blog'],
     approved: false,
@@ -187,7 +184,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'जिजुआमा',
     roman: 'jijuama',
-    variants: [{ devanagari: 'जिजुआमा', roman: 'jijuaama' }],
+    variants: [],
     reason: 'A grandparent’s mother on either side is called jijuama.',
     sources: ['bamsawali', 'naatri-blog'],
     approved: false,
@@ -199,12 +196,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'ठूलोहजुरबुबा',
     roman: 'thulohajurbuba',
-    variants: [{ devanagari: 'जेठाहजुरबुबा', roman: 'jethahajurbuba' }],
-    reason: 'Your grandfather’s elder brother is called thulohajurbuba, literally big grandfather.',
+    variants: [],
+    reason: 'Your grandfather’s elder brother is called thulohajurbuba, literally “big grandfather”.',
     sources: ['bamsawali'],
     approved: false,
     disputed: false,
-    reviewNote: 'Only bamsawali lists grandfather’s elder brother among our saved sources.'
+    reviewStatus: 'single-source',
+    reviewNote: 'Only Bamsawali lists grandfather’s elder brother among our saved references.'
   },
   kanchhahajurbuba: {
     id: 'kanchhahajurbuba',
@@ -212,12 +210,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'कान्छाहजुरबुबा',
     roman: 'kanchhahajurbuba',
-    variants: [{ devanagari: 'सानोहजुरबुबा', roman: 'sanohajurbuba' }],
+    variants: [],
     reason: 'Your grandfather’s younger brother is called kanchhahajurbuba.',
     sources: ['bamsawali'],
     approved: false,
     disputed: false,
-    reviewNote: 'Only bamsawali lists grandfather’s younger brother among our saved sources.'
+    reviewStatus: 'single-source',
+    reviewNote: 'Only Bamsawali lists grandfather’s younger brother among our saved references.'
   },
   jethihajurama: {
     id: 'jethihajurama',
@@ -225,12 +224,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'जेठीहजुरआमा',
     roman: 'jethihajurama',
-    variants: [{ devanagari: 'ठूलीहजुरआमा', roman: 'thulihajurama' }],
-    reason: 'The wife of your grandfather’s elder brother is called jethihajurama or thulihajurama.',
+    variants: [],
+    reason: 'The wife of your grandfather’s elder brother is called jethihajurama.',
     sources: ['bamsawali'],
     approved: false,
     disputed: false,
-    reviewNote: 'Only bamsawali lists grandfather’s elder brother’s wife among our saved sources.'
+    reviewStatus: 'single-source',
+    reviewNote: 'Only Bamsawali lists grandfather’s elder brother’s wife among our saved references.'
   },
   kanchhihajurama: {
     id: 'kanchhihajurama',
@@ -238,12 +238,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'कान्छीहजुरआमा',
     roman: 'kanchhihajurama',
-    variants: [{ devanagari: 'सानीहजुरआमा', roman: 'sanihajurama' }],
+    variants: [],
     reason: 'The wife of your grandfather’s younger brother is called kanchhihajurama.',
     sources: ['bamsawali'],
     approved: false,
     disputed: false,
-    reviewNote: 'Only bamsawali lists grandfather’s younger brother’s wife among our saved sources.'
+    reviewStatus: 'single-source',
+    reviewNote: 'Only Bamsawali lists grandfather’s younger brother’s wife among our saved references.'
   },
 
   // --- Father's side ---
@@ -255,7 +256,7 @@ export const TERMS = {
     roman: 'thulobuba',
     variants: [
       { devanagari: 'ठूलोबुवा', roman: 'thulobuwa' },
-      { devanagari: 'ठुलाबा', roman: 'thulaba' },
+      { devanagari: 'ठुलाबा', roman: 'thulaba', note: 'Omniglot' },
       { devanagari: 'बडाबुबा', roman: 'badabuba', note: 'Eastern Nepal' },
       { devanagari: 'जेठाबुबा', roman: 'jethabuba', note: 'by birth order' }
     ],
@@ -271,7 +272,7 @@ export const TERMS = {
     devanagari: 'ठूलीआमा',
     roman: 'thuliama',
     variants: [
-      { devanagari: 'ठूलीमा', roman: 'thulima' },
+      { devanagari: 'ठुलीमा', roman: 'thulima', note: 'Omniglot' },
       { devanagari: 'बडीआमा', roman: 'badiama', note: 'Eastern Nepal' },
       { devanagari: 'जेठीआमा', roman: 'jethiama', note: 'by birth order' }
     ],
@@ -286,10 +287,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'काका',
     roman: 'kaka',
-    variants: [
-      { devanagari: 'कान्छाबुबा', roman: 'kanchhabuba', note: 'by birth order' },
-      { devanagari: 'सानोबुबा', roman: 'sanobuba', note: 'some families' }
-    ],
+    variants: [{ devanagari: 'कान्छाबुबा', roman: 'kanchhabuba', note: 'by birth order' }],
     reason: 'Your father’s younger brother is called kaka to distinguish him from your father’s elder brother.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -313,7 +311,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'फुपू',
     roman: 'phupu',
-    variants: [{ devanagari: 'फुपु', roman: 'fupu' }],
+    variants: [],
     reason: 'Your father’s sister is always called phupu, whether she is older or younger than your father.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -325,10 +323,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'फुपाजु',
     roman: 'phupaju',
-    variants: [
-      { devanagari: 'फुपा', roman: 'phupa', note: 'short form in nepalgo' },
-      { devanagari: 'फुपाज्यू', roman: 'phupajyu' }
-    ],
+    variants: [{ devanagari: 'फुपा', roman: 'phupa', note: 'Nepalgo' }],
     reason: 'Your phupu’s husband is called phupaju, adding the respectful -ju ending.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -354,10 +349,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'माइजू',
     roman: 'maiju',
-    variants: [
-      { devanagari: 'माइजु', roman: 'maizu' },
-      { devanagari: 'मामी', roman: 'mami', note: 'some families' }
-    ],
+    variants: [{ devanagari: 'मामी', roman: 'mami', note: 'Bamsawali' }],
     reason: 'Your mama’s wife is called maiju on the maternal side.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -376,7 +368,9 @@ export const TERMS = {
     reason: 'Nepali treats your mother’s elder sister like a senior mother, so she is called thuliama (“big mother”).',
     sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
-    disputed: false
+    disputed: true,
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali, Nepalgo, Naatri, and Nepalansh split mother’s elder sister as ठूलीआमा (thuliama), while Omniglot gives सानीमा (sanima) for any mother’s sister.'
   },
   thulobuba_maternal: {
     id: 'thulobuba_maternal',
@@ -391,7 +385,9 @@ export const TERMS = {
     reason: 'Because your mother’s elder sister is called thuliama (“big mother”), her husband steps into the matching role of thulobuba (“big father”).',
     sources: ['bamsawali', 'nepalgo', 'naatri-blog'],
     approved: false,
-    disputed: false
+    disputed: true,
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali, Nepalgo, and Naatri give ठूलोबुबा/ठुलो बुवा for mother’s elder sister’s husband, while Omniglot gives सानाबा (sanaba) without splitting by age.'
   },
   saniama: {
     id: 'saniama',
@@ -400,8 +396,8 @@ export const TERMS = {
     devanagari: 'सानीआमा',
     roman: 'saniama',
     variants: [
-      { devanagari: 'सानिमा', roman: 'sanima' },
-      { devanagari: 'छ्यामा', roman: 'chhyama', note: 'very common in speech' }
+      { devanagari: 'सानीमा', roman: 'sanima', note: 'Omniglot, Nepalansh' },
+      { devanagari: 'छ्यामा', roman: 'chhyama', note: 'Nepalgo' }
     ],
     reason: 'Nepali treats your mother’s younger sister like a younger mother, so she is called saniama, sanima, or chhyama.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
@@ -415,15 +411,15 @@ export const TERMS = {
     devanagari: 'सानोबुबा',
     roman: 'sanobuba',
     variants: [
-      { devanagari: 'सानोबुवा', roman: 'sanobuwa' },
-      { devanagari: 'सानाबा', roman: 'sanaba', note: 'omniglot' },
-      { devanagari: 'बुवा', roman: 'buwa', note: 'nepalgo' }
+      { devanagari: 'सानाबा', roman: 'sanaba', note: 'Omniglot' },
+      { devanagari: 'बुवा', roman: 'buwa', note: 'Nepalgo' }
     ],
     reason: 'Because your mother’s younger sister is called saniama (“little mother”), her husband is called sanobuba (“little father”).',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog'],
     approved: false,
     disputed: true,
-    disputeNote: 'bamsawali and naatri-blog give सानोबुबा (sanobuba), omniglot gives सानाबा (sanaba), and nepalgo gives बुवा (buwa).'
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali and Naatri give सानोबुबा (sanobuba), Omniglot gives सानाबा (sanaba), and Nepalgo gives बुवा (buwa).'
   },
 
   // --- Siblings' spouses ---
@@ -433,7 +429,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'भाउजू',
     roman: 'bhauju',
-    variants: [{ devanagari: 'भाउजु', roman: 'bhauju' }],
+    variants: [],
     reason: 'An elder brother’s wife receives the respectful sister-in-law title bhauju.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -445,11 +441,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'बुहारी',
     roman: 'buhari',
-    variants: [{ devanagari: 'भाइबुहारी', roman: 'bhaibuhari', note: 'specific form' }],
+    variants: [{ devanagari: 'भाइबुहारी', roman: 'bhaibuhari', note: 'Bamsawali' }],
     reason: 'Nepali places a younger brother’s wife in the same junior in-law role as a son’s wife, so she is called buhari or bhaibuhari.',
     sources: ['bamsawali', 'omniglot', 'naatri-blog'],
     approved: false,
-    disputed: false
+    disputed: true,
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali, Omniglot, and Naatri split younger brother’s wife as बुहारी/भाइबुहारी, while Nepalgo lists भाउजू (bhauju) for any brother’s wife.'
   },
   bhinaju: {
     id: 'bhinaju',
@@ -457,7 +455,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'भिनाजु',
     roman: 'bhinaju',
-    variants: [{ devanagari: 'भिनाज्यू', roman: 'bhinajyu' }],
+    variants: [],
     reason: 'An elder sister’s husband receives the respectful brother-in-law title bhinaju.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -470,13 +468,15 @@ export const TERMS = {
     devanagari: 'ज्वाइँ',
     roman: 'jwain',
     variants: [
-      { devanagari: 'बहिनीज्वाइँ', roman: 'bahinijwain', note: 'specific form' },
-      { devanagari: 'जुवाइँ', roman: 'juwain' }
+      { devanagari: 'बहिनीज्वाइँ', roman: 'bahinijwain', note: 'Bamsawali' },
+      { devanagari: 'जुवाइँ', roman: 'juwain', note: 'Omniglot' }
     ],
     reason: 'Nepali places a younger sister’s husband in the same junior in-law role as a daughter’s husband, so he is called jwain or bahinijwain.',
     sources: ['bamsawali', 'omniglot', 'naatri-blog'],
     approved: false,
-    disputed: false
+    disputed: true,
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali, Omniglot, and Naatri split younger sister’s husband as ज्वाइँ/बहिनीज्वाइँ, while Nepalgo and Nepalansh list भिनाजु (bhinaju) for any sister’s husband.'
   },
 
   // --- Nephews and nieces (speaker-dependent!) ---
@@ -486,7 +486,7 @@ export const TERMS = {
     speakerScope: 'm',
     devanagari: 'भतिजा',
     roman: 'bhatija',
-    variants: [{ devanagari: 'भतिजो', roman: 'bhatijo' }],
+    variants: [{ devanagari: 'भतिजो', roman: 'bhatijo', note: 'Omniglot, Nepalgo, Nepalansh' }],
     reason: 'When a man speaks, his brother’s son is his bhatija (while a woman uses bhada).',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -510,12 +510,13 @@ export const TERMS = {
     speakerScope: 'f',
     devanagari: 'भदा',
     roman: 'bhada',
-    variants: [{ devanagari: 'भदाहा', roman: 'bhadaha', note: 'nepalgo' }],
+    variants: [{ devanagari: 'भदाहा', roman: 'bhadaha', note: 'Nepalgo' }],
     reason: 'When a woman speaks, her brother’s son is called bhada (or bhadaha), distinct from a man’s bhatija.',
     sources: ['bamsawali', 'nepalgo'],
     approved: false,
     disputed: true,
-    disputeNote: 'bamsawali gives भदा (bhada) while nepalgo gives भदाहा (bhadaha); omniglot, naatri-blog, and nepalansh omit the female-speaker split.'
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali gives भदा (bhada) and Nepalgo gives भदाहा (bhadaha), while Omniglot, Naatri, and Nepalansh list only भतिजा/भतिजो without a speaker split.'
   },
   bhadai: {
     id: 'bhadai',
@@ -523,12 +524,13 @@ export const TERMS = {
     speakerScope: 'f',
     devanagari: 'भदै',
     roman: 'bhadai',
-    variants: [{ devanagari: 'भदैनी', roman: 'bhadaini', note: 'nepalgo' }],
+    variants: [{ devanagari: 'भदैनी', roman: 'bhadaini', note: 'Nepalgo' }],
     reason: 'When a woman speaks, her brother’s daughter is called bhadai (or bhadaini), distinct from a man’s bhatiji.',
     sources: ['bamsawali', 'nepalgo'],
     approved: false,
     disputed: true,
-    disputeNote: 'bamsawali gives भदै (bhadai) while nepalgo gives भदै(नी) (bhadai/bhadaini); omniglot, naatri-blog, and nepalansh omit the female-speaker split.'
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali gives भदै (bhadai) and Nepalgo gives भदै(नी) (bhadai/bhadaini), while Omniglot, Naatri, and Nepalansh list only भतिजी without a speaker split.'
   },
   bhanja: {
     id: 'bhanja',
@@ -537,8 +539,8 @@ export const TERMS = {
     devanagari: 'भान्जा',
     roman: 'bhanja',
     variants: [
-      { devanagari: 'भान्जो', roman: 'bhanjo' },
-      { devanagari: 'भाञ्जा', roman: 'bhanja', note: 'traditional spelling' }
+      { devanagari: 'भान्जो', roman: 'bhanjo', note: 'Omniglot' },
+      { devanagari: 'भाञ्जा', roman: 'bhanja', note: 'Naatri, Nepalansh' }
     ],
     reason: 'When a man speaks, his sister’s son is his bhanja, the mirror image of mama.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
@@ -551,7 +553,7 @@ export const TERMS = {
     speakerScope: 'm',
     devanagari: 'भान्जी',
     roman: 'bhanji',
-    variants: [{ devanagari: 'भाञ्जी', roman: 'bhanji', note: 'traditional spelling' }],
+    variants: [{ devanagari: 'भाञ्जी', roman: 'bhanji', note: 'Naatri, Nepalansh' }],
     reason: 'When a man speaks, his sister’s daughter is his bhanji, the mirror image of mama.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -563,11 +565,13 @@ export const TERMS = {
     speakerScope: 'f',
     devanagari: 'छोरा',
     roman: 'chhora',
-    variants: [{ devanagari: 'छोरो', roman: 'chhoro' }],
+    variants: [],
     reason: 'A woman calls her sister’s son chhora, just like her own son, matching why he calls her thuliama or saniama.',
     sources: ['bamsawali', 'nepalgo'],
     approved: false,
-    disputed: false
+    disputed: true,
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali and Nepalgo specify छोरा (chhora) for a woman’s sister’s son, while Omniglot, Naatri, and Nepalansh list भान्जा without a speaker split.'
   },
   sister_chhori_f: {
     id: 'sister_chhori_f',
@@ -579,10 +583,12 @@ export const TERMS = {
     reason: 'A woman calls her sister’s daughter chhori, just like her own daughter, matching why she calls her thuliama or saniama.',
     sources: ['bamsawali', 'nepalgo'],
     approved: false,
-    disputed: false
+    disputed: true,
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali and Nepalgo specify छोरी (chhori) for a woman’s sister’s daughter, while Omniglot, Naatri, and Nepalansh list भान्जी without a speaker split.'
   },
 
-  // --- Spouse-inherited nephews and nieces (for reciprocal completeness) ---
+  // --- Spouse-inherited nephews and nieces (inferred for reciprocal completeness) ---
   spouse_brother_son_f: {
     id: 'spouse_brother_son_f',
     relationLabel: 'Husband’s brother’s son',
@@ -591,10 +597,11 @@ export const TERMS = {
     roman: 'bhatija',
     variants: [{ devanagari: 'भतिजो', roman: 'bhatijo' }],
     reason: 'A woman shares her husband’s relation to his brother’s son, calling him bhatija.',
-    sources: ['bamsawali', 'nepalgo'],
+    sources: [],
     approved: false,
     disputed: false,
-    reviewNote: 'Inferred from the thuliama/kaki reciprocal pair; confirm with a Nepali speaker.'
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; inferred from the thuliama/kaki reciprocal pair.'
   },
   spouse_brother_daughter_f: {
     id: 'spouse_brother_daughter_f',
@@ -604,10 +611,11 @@ export const TERMS = {
     roman: 'bhatiji',
     variants: [],
     reason: 'A woman shares her husband’s relation to his brother’s daughter, calling her bhatiji.',
-    sources: ['bamsawali', 'nepalgo'],
+    sources: [],
     approved: false,
     disputed: false,
-    reviewNote: 'Inferred from the thuliama/kaki reciprocal pair; confirm with a Nepali speaker.'
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; inferred from the thuliama/kaki reciprocal pair.'
   },
   spouse_sister_son_f: {
     id: 'spouse_sister_son_f',
@@ -617,10 +625,11 @@ export const TERMS = {
     roman: 'bhanja',
     variants: [{ devanagari: 'भाञ्जा', roman: 'bhanja' }],
     reason: 'Because your husband is his mama, you are his maiju and call him bhanja.',
-    sources: ['nepalgo'],
+    sources: [],
     approved: false,
     disputed: false,
-    reviewNote: 'Matches nepalgo exercise B.9 (maiju reciprocal); confirm bhanja usage with a Nepali speaker.'
+    reviewStatus: 'inferred',
+    reviewNote: 'Inferred from the maiju reciprocal pair (Nepalgo exercise B.9 confirms the maiju direction).'
   },
   spouse_sister_daughter_f: {
     id: 'spouse_sister_daughter_f',
@@ -630,10 +639,11 @@ export const TERMS = {
     roman: 'bhanji',
     variants: [{ devanagari: 'भाञ्जी', roman: 'bhanji' }],
     reason: 'Because your husband is her mama, you are her maiju and call her bhanji.',
-    sources: ['nepalgo'],
+    sources: [],
     approved: false,
     disputed: false,
-    reviewNote: 'Matches nepalgo exercise B.9 (maiju reciprocal); confirm bhanji usage with a Nepali speaker.'
+    reviewStatus: 'inferred',
+    reviewNote: 'Inferred from the maiju reciprocal pair (Nepalgo exercise B.9 confirms the maiju direction).'
   },
   spouse_brother_son_m: {
     id: 'spouse_brother_son_m',
@@ -641,15 +651,13 @@ export const TERMS = {
     speakerScope: 'm',
     devanagari: 'भदा',
     roman: 'bhada',
-    variants: [
-      { devanagari: 'भदाहा', roman: 'bhadaha' },
-      { devanagari: 'भतिजा', roman: 'bhatija', note: 'some families' }
-    ],
+    variants: [{ devanagari: 'भदाहा', roman: 'bhadaha' }],
     reason: 'Because your wife is his phupu and calls him bhada, you are his phupaju and use the same term.',
-    sources: ['bamsawali', 'nepalgo'],
+    sources: [],
     approved: false,
-    disputed: true,
-    disputeNote: 'Not tabulated directly in saved sources; check whether phupaju says भदा (bhada) or भतिजा (bhatija) in your family.'
+    disputed: false,
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; check whether phupaju says भदा (bhada) or भतिजा (bhatija) in your family.'
   },
   spouse_brother_daughter_m: {
     id: 'spouse_brother_daughter_m',
@@ -657,15 +665,13 @@ export const TERMS = {
     speakerScope: 'm',
     devanagari: 'भदै',
     roman: 'bhadai',
-    variants: [
-      { devanagari: 'भदैनी', roman: 'bhadaini' },
-      { devanagari: 'भतिजी', roman: 'bhatiji', note: 'some families' }
-    ],
+    variants: [{ devanagari: 'भदैनी', roman: 'bhadaini' }],
     reason: 'Because your wife is her phupu and calls her bhadai, you are her phupaju and use the same term.',
-    sources: ['bamsawali', 'nepalgo'],
+    sources: [],
     approved: false,
-    disputed: true,
-    disputeNote: 'Not tabulated directly in saved sources; check whether phupaju says भदै (bhadai) or भतिजी (bhatiji) in your family.'
+    disputed: false,
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; check whether phupaju says भदै (bhadai) or भतिजी (bhatiji) in your family.'
   },
   spouse_sister_son_m: {
     id: 'spouse_sister_son_m',
@@ -673,12 +679,13 @@ export const TERMS = {
     speakerScope: 'm',
     devanagari: 'छोरा',
     roman: 'chhora',
-    variants: [{ devanagari: 'बाबु', roman: 'babu', note: 'affectionate address' }],
+    variants: [],
     reason: 'Because your wife calls her sister’s son chhora and he calls you thulobuba or sanobuba, he is treated like your own son.',
-    sources: ['bamsawali', 'nepalgo'],
+    sources: [],
     approved: false,
     disputed: false,
-    reviewNote: 'Inferred from maternal thulobuba/sanobuba reciprocal; confirm whether families say छोरा or भतिजा.'
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; inferred from maternal thulobuba/sanobuba and needs a Nepali speaker’s check.'
   },
   spouse_sister_daughter_m: {
     id: 'spouse_sister_daughter_m',
@@ -686,12 +693,13 @@ export const TERMS = {
     speakerScope: 'm',
     devanagari: 'छोरी',
     roman: 'chhori',
-    variants: [{ devanagari: 'नानी', roman: 'nani', note: 'affectionate address' }],
+    variants: [],
     reason: 'Because your wife calls her sister’s daughter chhori and she calls you thulobuba or sanobuba, she is treated like your own daughter.',
-    sources: ['bamsawali', 'nepalgo'],
+    sources: [],
     approved: false,
     disputed: false,
-    reviewNote: 'Inferred from maternal thulobuba/sanobuba reciprocal; confirm whether families say छोरी or भतिजी.'
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; inferred from maternal thulobuba/sanobuba and needs a Nepali speaker’s check.'
   },
 
   // --- Descendants and their in-laws ---
@@ -713,7 +721,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'ज्वाइँ',
     roman: 'jwain',
-    variants: [{ devanagari: 'जुवाइँ', roman: 'juwain' }],
+    variants: [{ devanagari: 'जुवाइँ', roman: 'juwain', note: 'Omniglot' }],
     reason: 'Your daughter’s husband is called jwain in Nepali.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -754,7 +762,8 @@ export const TERMS = {
     sources: ['bamsawali'],
     approved: false,
     disputed: false,
-    reviewNote: 'Only bamsawali lists natibuhari among our saved sources.'
+    reviewStatus: 'single-source',
+    reviewNote: 'Only Bamsawali lists natibuhari among our saved references.'
   },
   natijwain: {
     id: 'natijwain',
@@ -762,12 +771,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'नातिज्वाइँ',
     roman: 'natijwain',
-    variants: [{ devanagari: 'नातिजुवाइँ', roman: 'natijuwain' }],
+    variants: [],
     reason: 'Your granddaughter’s husband combines nati (grandchild) and jwain (son-in-law).',
     sources: ['bamsawali'],
     approved: false,
     disputed: false,
-    reviewNote: 'Only bamsawali lists natijwain among our saved sources.'
+    reviewStatus: 'single-source',
+    reviewNote: 'Only Bamsawali lists natijwain among our saved references.'
   },
   panati: {
     id: 'panati',
@@ -775,12 +785,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'पनाति',
     roman: 'panati',
-    variants: [{ devanagari: 'जिजुनाति', roman: 'jijunati', note: 'naatri-blog' }],
-    reason: 'A grandchild’s son is called panati in traditional Nepali generation order.',
+    variants: [{ devanagari: 'जिजुनाति', roman: 'jijunati', note: 'Naatri' }],
+    reason: 'A grandchild’s son is called panati in Bamsawali’s generation order.',
     sources: ['bamsawali', 'naatri-blog'],
     approved: false,
     disputed: true,
-    disputeNote: 'bamsawali lists पनाति (panati) for great-grandson, while naatri-blog lists जिजुनाति (jijunati) and places पनाति one generation lower.'
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali lists पनाति (panati) for great-grandson, while Naatri lists जिजुनाति (jijunati) and places पनाति one generation lower.'
   },
   panatini: {
     id: 'panatini',
@@ -788,12 +799,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'पनातिनी',
     roman: 'panatini',
-    variants: [{ devanagari: 'जिजुनातिनी', roman: 'jijunatini', note: 'naatri-blog' }],
+    variants: [{ devanagari: 'जिजुनातिनी', roman: 'jijunatini', note: 'Naatri' }],
     reason: 'A grandchild’s daughter is called panatini, the feminine form of panati.',
     sources: ['bamsawali', 'naatri-blog'],
     approved: false,
     disputed: true,
-    disputeNote: 'bamsawali lists पनातिनी (panatini) for great-granddaughter, while naatri-blog lists जिजुनातिनी (jijunatini) and places पनातिनी one generation lower.'
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali lists पनातिनी (panatini) for great-granddaughter, while Naatri lists जिजुनातिनी (jijunatini) and places पनातिनी one generation lower.'
   },
   samdhi: {
     id: 'samdhi',
@@ -801,7 +813,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'सम्धी',
     roman: 'samdhi',
-    variants: [{ devanagari: 'सम्धि', roman: 'samdhi' }],
+    variants: [],
     reason: 'The father of your son’s wife or daughter’s husband is your samdhi.',
     sources: ['bamsawali', 'nepalansh'],
     approved: false,
@@ -827,10 +839,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'ससुरा',
     roman: 'sasura',
-    variants: [
-      { devanagari: 'ससुरो', roman: 'sasuro' },
-      { devanagari: 'बुबा', roman: 'buba', note: 'common when speaking to his face' }
-    ],
+    variants: [{ devanagari: 'ससुरो', roman: 'sasuro', note: 'Omniglot' }],
     reason: 'Your spouse’s father is your sasura whether you are a man or a woman.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -842,10 +851,7 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'सासू',
     roman: 'sasu',
-    variants: [
-      { devanagari: 'सासु', roman: 'sasu' },
-      { devanagari: 'आमा', roman: 'ama', note: 'common when speaking to her face' }
-    ],
+    variants: [],
     reason: 'Your spouse’s mother is your sasu whether you are a man or a woman.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -857,15 +863,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'हजुरबुबा',
     roman: 'hajurbuba',
-    variants: [
-      { devanagari: 'हजुरससुरा', roman: 'hajursasura', note: 'specific in-law form' },
-      { devanagari: 'बाजे', roman: 'baje' }
-    ],
-    reason: 'You address your spouse’s grandfather as hajurbuba (or hajursasura), matching how they call you natibuhari or natijwain.',
-    sources: ['bamsawali'],
+    variants: [{ devanagari: 'बाजे', roman: 'baje' }],
+    reason: 'You call your spouse’s grandfather hajurbuba, matching how they call you natibuhari or natijwain.',
+    sources: [],
     approved: false,
     disputed: false,
-    reviewNote: 'Inferred reciprocal of natibuhari/natijwain; confirm whether हजुरबुबा or हजुरससुरा is preferred.'
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; inferred as the reciprocal of natibuhari/natijwain.'
   },
   spouse_hajurama: {
     id: 'spouse_hajurama',
@@ -873,15 +877,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'हजुरआमा',
     roman: 'hajurama',
-    variants: [
-      { devanagari: 'हजुरसासू', roman: 'hajursasu', note: 'specific in-law form' },
-      { devanagari: 'बज्यै', roman: 'bajyai' }
-    ],
-    reason: 'You address your spouse’s grandmother as hajurama (or hajursasu), matching how they call you natibuhari or natijwain.',
-    sources: ['bamsawali'],
+    variants: [{ devanagari: 'बज्यै', roman: 'bajyai' }],
+    reason: 'You call your spouse’s grandmother hajurama, matching how they call you natibuhari or natijwain.',
+    sources: [],
     approved: false,
     disputed: false,
-    reviewNote: 'Inferred reciprocal of natibuhari/natijwain; confirm whether हजुरआमा or हजुरसासू is preferred.'
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; inferred as the reciprocal of natibuhari/natijwain.'
   },
 
   // --- Wife's side (man speaking) ---
@@ -903,7 +905,7 @@ export const TERMS = {
     speakerScope: 'm',
     devanagari: 'साला',
     roman: 'sala',
-    variants: [{ devanagari: 'सालो', roman: 'salo' }],
+    variants: [{ devanagari: 'सालो', roman: 'salo', note: 'Omniglot, Nepalgo' }],
     reason: 'A man calls his wife’s younger brother sala (or salo).',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -916,14 +918,15 @@ export const TERMS = {
     devanagari: 'जेठीसासू',
     roman: 'jethisasu',
     variants: [
-      { devanagari: 'दिदी', roman: 'didi', note: 'nepalgo, common in address' },
-      { devanagari: 'ठूली साली', roman: 'thuli sali', note: 'naatri-blog' }
+      { devanagari: 'दिदी', roman: 'didi', note: 'Nepalgo' },
+      { devanagari: 'ठूली साली', roman: 'thuli sali', note: 'Naatri' }
     ],
-    reason: 'Because she is older than your wife, many families give her a senior in-law title (jethisasu), though others simply call her didi.',
+    reason: 'Because she is older than your wife, Bamsawali and Omniglot give her the senior title jethisasu, while Nepalgo uses didi.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog'],
     approved: false,
     disputed: true,
-    disputeNote: 'bamsawali and omniglot give जेठीसासू (jethisasu), nepalgo gives दिदी (didi), and naatri-blog gives ठूली साली (thuli sali).'
+    reviewStatus: 'disputed',
+    reviewNote: 'Bamsawali and Omniglot give जेठीसासू (jethisasu), Nepalgo gives दिदी (didi), and Naatri gives ठूली साली (thuli sali).'
   },
   sali: {
     id: 'sali',
@@ -943,12 +946,13 @@ export const TERMS = {
     speakerScope: 'm',
     devanagari: 'जेठान दिदी',
     roman: 'jethan didi',
-    variants: [{ devanagari: 'दिदी', roman: 'didi', note: 'short address' }],
-    reason: 'Your wife’s elder brother’s wife is called jethan didi, combining jethan with elder sister.',
+    variants: [],
+    reason: 'Your wife’s elder brother’s wife is listed as jethan didi in Omniglot and Nepalgo.',
     sources: ['omniglot', 'nepalgo'],
     approved: false,
     disputed: false,
-    reviewNote: 'Listed in omniglot and nepalgo; confirm with a Nepali speaker.'
+    reviewStatus: 'single-source',
+    reviewNote: 'Listed in Omniglot and Nepalgo, omitted by Bamsawali and Naatri; confirm with a Nepali speaker.'
   },
   sala_wife: {
     id: 'sala_wife',
@@ -956,12 +960,13 @@ export const TERMS = {
     speakerScope: 'm',
     devanagari: 'बहिनी',
     roman: 'bahini',
-    variants: [{ devanagari: 'साली बुहारी', roman: 'sali buhari', note: 'descriptive' }],
-    reason: 'Your wife’s younger brother’s wife is addressed as bahini in standard usage.',
+    variants: [],
+    reason: 'Omniglot and Nepalgo both list bahini for a wife’s younger brother’s wife.',
     sources: ['omniglot', 'nepalgo'],
     approved: false,
-    disputed: true,
-    disputeNote: 'omniglot and nepalgo both give बहिनी (bahini), while bamsawali and naatri-blog do not list this relation.'
+    disputed: false,
+    reviewStatus: 'single-source',
+    reviewNote: 'Omniglot and Nepalgo list बहिनी (bahini), while Bamsawali and Naatri omit this relation; ask a Nepali speaker.'
   },
   sadhu_dai: {
     id: 'sadhu_dai',
@@ -970,14 +975,15 @@ export const TERMS = {
     devanagari: 'साढुदाइ',
     roman: 'sadhu-dai',
     variants: [
-      { devanagari: 'साढु', roman: 'sadhu' },
-      { devanagari: 'दाइ', roman: 'dai', note: 'nepalgo' }
+      { devanagari: 'साढु', roman: 'sadhu', note: 'Bamsawali' },
+      { devanagari: 'दाइ', roman: 'dai', note: 'Nepalgo' }
     ],
     reason: 'Husbands of two sisters are sadhu to each other, with -dai for the elder sister’s husband.',
     sources: ['bamsawali', 'omniglot', 'nepalgo'],
     approved: false,
     disputed: true,
-    disputeNote: 'omniglot and bamsawali give साढु दाइ (sadhu-dai), while nepalgo lists दाइ (dai).'
+    reviewStatus: 'disputed',
+    reviewNote: 'Omniglot and Bamsawali give साढु दाइ (sadhu-dai), while Nepalgo lists दाइ (dai).'
   },
   sadhu_bhai: {
     id: 'sadhu_bhai',
@@ -985,7 +991,7 @@ export const TERMS = {
     speakerScope: 'm',
     devanagari: 'साढुभाइ',
     roman: 'sadhu-bhai',
-    variants: [{ devanagari: 'साढु', roman: 'sadhu' }],
+    variants: [{ devanagari: 'साढु', roman: 'sadhu', note: 'Bamsawali' }],
     reason: 'Husbands of two sisters are sadhu to each other, with -bhai for the younger sister’s husband.',
     sources: ['bamsawali', 'omniglot', 'nepalgo'],
     approved: false,
@@ -999,7 +1005,7 @@ export const TERMS = {
     speakerScope: 'f',
     devanagari: 'जेठाजु',
     roman: 'jethaju',
-    variants: [{ devanagari: 'जेठाज्यू', roman: 'jethajyu' }],
+    variants: [],
     reason: 'A woman calls her husband’s elder brother jethaju, marking seniority over dewar.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -1011,7 +1017,7 @@ export const TERMS = {
     speakerScope: 'f',
     devanagari: 'जेठानी',
     roman: 'jethani',
-    variants: [{ devanagari: 'दिदी', roman: 'didi', note: 'common in address' }],
+    variants: [],
     reason: 'Your husband’s elder brother’s wife is called jethani (the senior co-sister-in-law).',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'nepalansh'],
     approved: false,
@@ -1023,7 +1029,7 @@ export const TERMS = {
     speakerScope: 'f',
     devanagari: 'देवर',
     roman: 'dewar',
-    variants: [{ devanagari: 'देबर', roman: 'debar' }],
+    variants: [],
     reason: 'A woman calls her husband’s younger brother dewar.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
@@ -1035,7 +1041,7 @@ export const TERMS = {
     speakerScope: 'f',
     devanagari: 'देउरानी',
     roman: 'deurani',
-    variants: [{ devanagari: 'देवरानी', roman: 'dewarani', note: 'omniglot' }],
+    variants: [{ devanagari: 'देवरानी', roman: 'dewarani', note: 'Omniglot' }],
     reason: 'Your husband’s younger brother’s wife is called deurani (the junior co-sister-in-law).',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'nepalansh'],
     approved: false,
@@ -1047,7 +1053,7 @@ export const TERMS = {
     speakerScope: 'f',
     devanagari: 'आमाजू',
     roman: 'amaju',
-    variants: [{ devanagari: 'आमाजु', roman: 'aamaju' }],
+    variants: [],
     reason: 'A woman calls her husband’s elder sister amaju, marking respect above a younger nanda.',
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog'],
     approved: false,
@@ -1071,15 +1077,13 @@ export const TERMS = {
     speakerScope: 'f',
     devanagari: 'बुबा',
     roman: 'buba',
-    variants: [
-      { devanagari: 'बुवा', roman: 'buwa', note: 'nepalgo' },
-      { devanagari: 'भिनाजु', roman: 'bhinaju', note: 'used in some families' }
-    ],
-    reason: 'Traditional Nepali sources give buba or buwa for your husband’s elder sister’s husband, matching the senior title amaju, though some families say bhinaju or dai.',
+    variants: [{ devanagari: 'बुवा', roman: 'buwa', note: 'Nepalgo' }],
+    reason: 'Omniglot and Nepalgo both list buba/buwa for a husband’s elder sister’s husband, though household usage should be checked with relatives.',
     sources: ['omniglot', 'nepalgo'],
     approved: false,
     disputed: true,
-    disputeNote: 'omniglot gives बुबा (buba) and nepalgo gives बुवा (buwa), while bamsawali, naatri-blog, and nepalansh omit it; needs a Nepali speaker’s check.'
+    reviewStatus: 'disputed',
+    reviewNote: 'Omniglot gives बुबा (buba) and Nepalgo gives बुवा (buwa), while Bamsawali, Naatri, and Nepalansh omit this relation; needs a Nepali speaker’s check.'
   },
   nandebhai: {
     id: 'nandebhai',
@@ -1088,14 +1092,15 @@ export const TERMS = {
     devanagari: 'नन्देभाइ',
     roman: 'nandebhai',
     variants: [
-      { devanagari: 'नन्दे भाइ', roman: 'nande bhai', note: 'omniglot' },
-      { devanagari: 'नन्दभाइ', roman: 'nandabhai', note: 'nepalgo' }
+      { devanagari: 'नन्दे भाइ', roman: 'nande bhai', note: 'Omniglot' },
+      { devanagari: 'नन्दभाइ', roman: 'nandabhai', note: 'Nepalgo' }
     ],
-    reason: 'Your husband’s younger sister’s husband is called nandebhai, linking him to nanda.',
+    reason: 'Omniglot and Nepalgo list nandebhai/nandabhai for a husband’s younger sister’s husband.',
     sources: ['omniglot', 'nepalgo'],
     approved: false,
-    disputed: true,
-    disputeNote: 'omniglot gives नन्दे भाइ and nepalgo gives नन्दभाइ; bamsawali and naatri-blog do not list this relation.'
+    disputed: false,
+    reviewStatus: 'single-source',
+    reviewNote: 'Omniglot gives नन्दे भाइ and Nepalgo gives नन्दभाइ; Bamsawali and Naatri omit this relation.'
   },
 
   // --- Sibling's spouse's siblings (Solti / Soltini) ---
@@ -1105,12 +1110,13 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'सोल्टी',
     roman: 'solti',
-    variants: [{ devanagari: 'सोल्टा', roman: 'solta' }],
-    reason: 'Your sibling’s spouse’s brother is your solti, a two-way in-law peer term.',
+    variants: [{ devanagari: 'सोल्टा', roman: 'solta', note: 'Nepalgo' }],
+    reason: 'Nepalgo lists solti as a two-way in-law peer term for a sibling’s spouse’s brother.',
     sources: ['nepalgo'],
     approved: false,
-    disputed: true,
-    disputeNote: 'Only nepalgo documents सोल्टी (solti) among our saved sources; originally brother’s wife’s brother, often used broadly for any sibling’s spouse’s brother.'
+    disputed: false,
+    reviewStatus: 'single-source',
+    reviewNote: 'Only Nepalgo documents सोल्टी (solti) among our saved references; originally brother’s wife’s brother, often used broadly for any sibling’s spouse’s brother.'
   },
   soltini: {
     id: 'soltini',
@@ -1118,40 +1124,71 @@ export const TERMS = {
     speakerScope: 'both',
     devanagari: 'सोल्टिनी',
     roman: 'soltini',
-    variants: [{ devanagari: 'सोल्टिना', roman: 'soltina' }],
-    reason: 'Your sibling’s spouse’s sister is your soltini, a two-way in-law peer term.',
+    variants: [{ devanagari: 'सोल्टिना', roman: 'soltina', note: 'Nepalgo' }],
+    reason: 'Nepalgo lists soltini as a two-way in-law peer term for a sibling’s spouse’s sister.',
     sources: ['nepalgo'],
     approved: false,
-    disputed: true,
-    disputeNote: 'Only nepalgo documents सोल्टिनी (soltini) among our saved sources; check whether your family uses it for both brother’s and sister’s in-laws.'
+    disputed: false,
+    reviewStatus: 'single-source',
+    reviewNote: 'Only Nepalgo documents सोल्टिनी (soltini) among our saved references; check whether your family uses it on both sides.'
   },
 
-  // --- Sibling's grandchildren (reciprocal for grandfather's brother & his wife) ---
+  // --- Brother's and husband's brother's grandchildren (reciprocals for grandfather's brother & wife) ---
   sibling_grandson: {
     id: 'sibling_grandson',
-    relationLabel: 'Brother’s grandson',
-    speakerScope: 'both',
+    relationLabel: 'Brother’s grandson (man speaking)',
+    speakerScope: 'm',
     devanagari: 'नाति',
     roman: 'nati',
     variants: [],
-    reason: 'Your brother’s grandson is called nati, just like your own grandson, matching why he calls you thulohajurbuba or kanchhahajurbuba.',
-    sources: ['bamsawali'],
+    reason: 'Your brother’s grandson is called nati, matching why he calls you thulohajurbuba or kanchhahajurbuba.',
+    sources: [],
     approved: false,
     disputed: false,
-    reviewNote: 'Inferred reciprocal of grandfather’s brother; confirm with a Nepali speaker.'
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; inferred as the reciprocal of grandfather’s brother.'
   },
   sibling_granddaughter: {
     id: 'sibling_granddaughter',
-    relationLabel: 'Brother’s granddaughter',
-    speakerScope: 'both',
+    relationLabel: 'Brother’s granddaughter (man speaking)',
+    speakerScope: 'm',
     devanagari: 'नातिनी',
     roman: 'natini',
     variants: [],
-    reason: 'Your brother’s granddaughter is called natini, just like your own granddaughter.',
-    sources: ['bamsawali'],
+    reason: 'Your brother’s granddaughter is called natini, matching why she calls you thulohajurbuba or kanchhahajurbuba.',
+    sources: [],
     approved: false,
     disputed: false,
-    reviewNote: 'Inferred reciprocal of grandfather’s brother; confirm with a Nepali speaker.'
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; inferred as the reciprocal of grandfather’s brother.'
+  },
+  husband_brother_grandson: {
+    id: 'husband_brother_grandson',
+    relationLabel: 'Husband’s brother’s grandson',
+    speakerScope: 'f',
+    devanagari: 'नाति',
+    roman: 'nati',
+    variants: [],
+    reason: 'Your husband’s brother’s grandson is called nati, matching why he calls you jethihajurama or kanchhihajurama.',
+    sources: [],
+    approved: false,
+    disputed: false,
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; inferred as the reciprocal of grandfather’s brother’s wife.'
+  },
+  husband_brother_granddaughter: {
+    id: 'husband_brother_granddaughter',
+    relationLabel: 'Husband’s brother’s granddaughter',
+    speakerScope: 'f',
+    devanagari: 'नातिनी',
+    roman: 'natini',
+    variants: [],
+    reason: 'Your husband’s brother’s granddaughter is called natini, matching why she calls you jethihajurama or kanchhihajurama.',
+    sources: [],
+    approved: false,
+    disputed: false,
+    reviewStatus: 'inferred',
+    reviewNote: 'Not listed directly in saved references; inferred as the reciprocal of grandfather’s brother’s wife.'
   }
 } as const satisfies Record<string, TermEntry>;
 
@@ -1164,10 +1201,14 @@ interface CousinBranchMeta {
   maleDescRoman: string;
   femaleDescDevanagari: string;
   femaleDescRoman: string;
-  extraVariantsMale?: { devanagari: string; roman: string; note?: string }[];
-  extraVariantsFemale?: { devanagari: string; roman: string; note?: string }[];
+  extraVariantByRole?: {
+    m_older: { devanagari: string; roman: string; note: string };
+    m_younger: { devanagari: string; roman: string; note: string };
+    f_older: { devanagari: string; roman: string; note: string };
+    f_younger: { devanagari: string; roman: string; note: string };
+  };
   disputed?: boolean;
-  disputeNote?: string;
+  reviewNote?: string;
 }
 
 const COUSIN_BRANCHES: Record<string, CousinBranchMeta> = {
@@ -1194,14 +1235,14 @@ const COUSIN_BRANCHES: Record<string, CousinBranchMeta> = {
     maleDescRoman: 'phupuko chhora',
     femaleDescDevanagari: 'फुपूकी छोरी',
     femaleDescRoman: 'phupuki chhori',
-    extraVariantsMale: [
-      { devanagari: 'भानिज दाइ / भानिज भाइ', roman: 'bhanij dai / bhai', note: 'omniglot' }
-    ],
-    extraVariantsFemale: [
-      { devanagari: 'भान्जी दिदी / भान्जी बहिनी', roman: 'bhanji didi / bahini', note: 'omniglot' }
-    ],
+    extraVariantByRole: {
+      m_older: { devanagari: 'भानिज दाइ', roman: 'bhanij dai', note: 'Omniglot' },
+      m_younger: { devanagari: 'भानिज भाइ', roman: 'bhanij bhai', note: 'Omniglot' },
+      f_older: { devanagari: 'भान्जी दिदी', roman: 'bhanji didi', note: 'Omniglot' },
+      f_younger: { devanagari: 'भान्जी बहिनी', roman: 'bhanji bahini', note: 'Omniglot' }
+    },
     disputed: true,
-    disputeNote: 'bamsawali, nepalgo, naatri-blog, and nepalansh use sibling address (दाइ/भाइ/दिदी/बहिनी) with फुपूको छोरा/छोरी, while omniglot lists भानिज दाइ/भाइ and भान्जी दिदी/बहिनी.'
+    reviewNote: 'Bamsawali, Nepalgo, Naatri, and Nepalansh use sibling address (दाइ/भाइ/दिदी/बहिनी) with फुपूको छोरा/छोरी, while Omniglot lists भानिज दाइ/भाइ and भान्जी दिदी/बहिनी.'
   },
   mama: {
     key: 'mama',
@@ -1247,6 +1288,9 @@ export function buildCousinTerm(
   const ageWord = isOlder ? 'older' : 'younger';
   const childWord = isMale ? 'son' : 'daughter';
 
+  const roleKey = `${cousinGender}_${relativeAge}` as const;
+  const extraVariant = meta.extraVariantByRole?.[roleKey];
+
   return {
     id: `cousin_${branchKey}_${cousinGender}_${relativeAge}`,
     relationLabel: `${meta.label} ${childWord} (${ageWord} than you)`,
@@ -1255,7 +1299,7 @@ export function buildCousinTerm(
     roman,
     variants: [
       ...(isMale && isOlder ? [{ devanagari: 'दाजु', roman: 'daju', note: 'formal' }] : []),
-      ...(isMale ? (meta.extraVariantsMale ?? []) : (meta.extraVariantsFemale ?? []))
+      ...(extraVariant ? [extraVariant] : [])
     ],
     descriptionDevanagari: descDevanagari,
     descriptionRoman: descRoman,
@@ -1263,7 +1307,8 @@ export function buildCousinTerm(
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
     disputed: Boolean(meta.disputed),
-    disputeNote: meta.disputeNote
+    reviewStatus: meta.disputed ? 'disputed' : undefined,
+    reviewNote: meta.reviewNote
   };
 }
 

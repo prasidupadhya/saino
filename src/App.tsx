@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   adaptChainForSpeaker,
+  MAX_UI_STEPS,
   resolveRelation,
   type DisambiguationAnswers,
   type QuestionKind,
@@ -9,22 +10,36 @@ import {
 } from './kinship/index.ts';
 import { ChainBar } from './components/ChainBar.tsx';
 import { Header } from './components/Header.tsx';
+import { IconAlert } from './components/Icons.tsx';
 import { ResultStage } from './components/ResultStage.tsx';
 import { StepPicker } from './components/StepPicker.tsx';
-import { parseUrlState, serializeUrlState, type AppUrlState } from './utils/urlState.ts';
+import {
+  parseUrlState,
+  pruneAnswersForLength,
+  pruneAnswersForSpeakerChange,
+  serializeUrlState,
+  type AppUrlState
+} from './utils/urlState.ts';
 
-function readInitialState(): AppUrlState {
+function readInitialUrl() {
   if (typeof window === 'undefined') {
-    return { speaker: null, chain: [], answers: {} };
+    return {
+      state: { speaker: null, chain: [], answers: {} } as AppUrlState,
+      linkError: null as string | null
+    };
   }
   return parseUrlState(window.location.search);
 }
 
 export function App() {
-  const [state, setState] = useState<AppUrlState>(readInitialState);
+  const initial = readInitialUrl();
+  const [state, setState] = useState<AppUrlState>(initial.state);
+  const [linkError, setLinkError] = useState<string | null>(initial.linkError);
+  const [focusResultSignal, setFocusResultSignal] = useState(0);
 
   const commitState = useCallback((next: AppUrlState) => {
     setState(next);
+    setLinkError(null);
     const nextSearch = serializeUrlState(next);
     const targetUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -35,7 +50,9 @@ export function App() {
 
   useEffect(() => {
     function handlePopState() {
-      setState(parseUrlState(window.location.search));
+      const parsed = parseUrlState(window.location.search);
+      setState(parsed.state);
+      setLinkError(parsed.linkError);
     }
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -43,35 +60,44 @@ export function App() {
 
   const handleSpeakerChange = useCallback(
     (nextSpeaker: SpeakerGender) => {
+      if (state.speaker === nextSpeaker) return;
       const adaptedChain = adaptChainForSpeaker(state.chain, nextSpeaker);
+      const step0Flipped =
+        state.chain.length > 0 && adaptedChain[0] !== state.chain[0];
+      const nextAnswers = pruneAnswersForSpeakerChange(state.answers, step0Flipped);
       commitState({
         speaker: nextSpeaker,
         chain: adaptedChain,
-        answers: {}
+        answers: nextAnswers
       });
     },
-    [commitState, state.chain]
+    [commitState, state.answers, state.chain, state.speaker]
   );
 
   const handleAddStep = useCallback(
     (step: StepId) => {
+      const nextChain = [...state.chain, step];
       commitState({
         speaker: state.speaker,
-        chain: [...state.chain, step],
-        answers: {}
+        chain: nextChain,
+        answers: pruneAnswersForLength(state.answers, nextChain.length)
       });
+      if (nextChain.length >= MAX_UI_STEPS) {
+        setFocusResultSignal((n) => n + 1);
+      }
     },
-    [commitState, state.chain, state.speaker]
+    [commitState, state.answers, state.chain, state.speaker]
   );
 
   const handleUndo = useCallback(() => {
     if (state.chain.length === 0) return;
+    const nextChain = state.chain.slice(0, -1);
     commitState({
       speaker: state.speaker,
-      chain: state.chain.slice(0, -1),
-      answers: {}
+      chain: nextChain,
+      answers: pruneAnswersForLength(state.answers, nextChain.length)
     });
-  }, [commitState, state.chain, state.speaker]);
+  }, [commitState, state.answers, state.chain, state.speaker]);
 
   const handleReset = useCallback(() => {
     commitState({
@@ -84,48 +110,45 @@ export function App() {
   const handleJumpTo = useCallback(
     (length: number) => {
       if (length === state.chain.length) return;
+      const nextChain = state.chain.slice(0, length);
       commitState({
         speaker: state.speaker,
-        chain: state.chain.slice(0, length),
-        answers: {}
+        chain: nextChain,
+        answers: pruneAnswersForLength(state.answers, nextChain.length)
       });
     },
-    [commitState, state.chain, state.speaker]
+    [commitState, state.answers, state.chain, state.speaker]
   );
 
   const handleAnswerQuestion = useCallback(
-    (kind: QuestionKind, value: string) => {
+    (questionKey: string, kind: QuestionKind, value: string) => {
       if (kind === 'speaker' && (value === 'm' || value === 'f')) {
         handleSpeakerChange(value);
+        setFocusResultSignal((n) => n + 1);
         return;
       }
-      const nextAnswers: DisambiguationAnswers = { ...state.answers };
-      if (kind === 'relativeAge' && (value === 'older' || value === 'younger')) {
-        nextAnswers.relativeAge = value;
-      } else if (
-        kind === 'selfOrSibling' &&
-        (value === 'self' || value === 'older' || value === 'younger')
-      ) {
-        nextAnswers.selfOrSibling = value;
-      } else if (
-        kind === 'parentBranch' &&
-        (value === 'same' || value === 'older' || value === 'younger')
-      ) {
-        nextAnswers.parentBranch = value;
-      }
+      const nextAnswers: DisambiguationAnswers = {
+        ...state.answers,
+        [questionKey]: value
+      };
       commitState({
         speaker: state.speaker,
         chain: state.chain,
         answers: nextAnswers
       });
+      setFocusResultSignal((n) => n + 1);
     },
     [commitState, handleSpeakerChange, state.answers, state.chain, state.speaker]
   );
 
   const handleLoadExample = useCallback(
-    (chain: StepId[], speaker: SpeakerGender, answers: DisambiguationAnswers = {}) => {
+    (
+      chain: StepId[],
+      speakerOverride: SpeakerGender | null,
+      answers: DisambiguationAnswers = {}
+    ) => {
       commitState({
-        speaker: state.speaker ?? speaker,
+        speaker: state.speaker ?? speakerOverride,
         chain,
         answers
       });
@@ -141,33 +164,38 @@ export function App() {
         Skip to relation builder
       </a>
 
-      <Header
-        speaker={state.speaker}
-        onSpeakerChange={handleSpeakerChange}
-        onBrandClick={handleReset}
-      />
+      <Header speaker={state.speaker} onSpeakerChange={handleSpeakerChange} />
 
       <main id="builder" className="workspace container">
-        <div className="workspace-grid">
-          <div className="builder-column">
-            <ChainBar
-              chain={state.chain}
-              onUndo={handleUndo}
-              onReset={handleReset}
-              onJumpTo={handleJumpTo}
-            />
-            <StepPicker
-              chain={state.chain}
-              speaker={state.speaker}
-              onAddStep={handleAddStep}
-            />
+        {linkError ? (
+          <div className="review-flag link-error-banner" role="alert">
+            <IconAlert />
+            <div>
+              <strong>Link could not be opened:</strong> {linkError}
+            </div>
           </div>
+        ) : null}
+
+        <ChainBar
+          chain={state.chain}
+          onUndo={handleUndo}
+          onReset={handleReset}
+          onJumpTo={handleJumpTo}
+        />
+
+        <div className="workspace-grid">
+          <StepPicker
+            chain={state.chain}
+            speaker={state.speaker}
+            onAddStep={handleAddStep}
+          />
 
           <ResultStage
             chain={state.chain}
             speaker={state.speaker}
             answers={state.answers}
             result={result}
+            focusResultSignal={focusResultSignal}
             onSelectSpeaker={handleSpeakerChange}
             onAnswerQuestion={handleAnswerQuestion}
             onLoadExample={handleLoadExample}

@@ -32,15 +32,25 @@ export function StepPicker({ chain, speaker, onAddStep }: StepPickerProps) {
   }
 
   const lastStep = chain.length > 0 ? STEPS_BY_ID[chain[chain.length - 1]] : null;
-  const heading = lastStep
-    ? `Next from ${lastStep.devanagari} (${lastStep.english.toLowerCase()})`
-    : 'Tap your first relative';
+  const showSpouseHint = chain.length === 0 && speaker === null;
 
   return (
     <section className="picker-section" aria-label="Next relation step">
       <div className="picker-card">
         <div className="picker-header">
-          <h2 className="picker-title">{heading}</h2>
+          <h2 className="picker-title">
+            {lastStep ? (
+              <>
+                Next from{' '}
+                <span className="devanagari" lang="ne">
+                  {lastStep.devanagari}
+                </span>{' '}
+                ({lastStep.english.toLowerCase()})
+              </>
+            ) : (
+              'Tap your first relative'
+            )}
+          </h2>
           <span className="picker-count">
             {chain.length}/{MAX_UI_STEPS} steps
           </span>
@@ -54,6 +64,18 @@ export function StepPicker({ chain, speaker, onAddStep }: StepPickerProps) {
           <div className="step-groups">
             {GROUP_ORDER.map(({ key, label }) => {
               const items = grouped.get(key);
+
+              if (key === 'spouse' && showSpouseHint) {
+                return (
+                  <div key={key} className="step-group">
+                    <span className="step-group-label">{label}</span>
+                    <p className="spouse-disabled-hint">
+                      Pick Man or Woman at the top to add husband or wife.
+                    </p>
+                  </div>
+                );
+              }
+
               if (!items || items.length === 0) return null;
 
               return (

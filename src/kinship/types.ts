@@ -31,6 +31,8 @@ export type SourceKey =
   | 'nepalansh'
   | 'ling-app';
 
+export type ReviewStatus = 'disputed' | 'single-source' | 'inferred';
+
 export interface TermVariant {
   devanagari: string;
   roman: string;
@@ -49,13 +51,15 @@ export interface TermEntry {
   descriptionRoman?: string;
   /** Plain one-sentence explanation of why this word is used. */
   reason: string;
+  /** Saved reference sources that explicitly list this term (empty when inferred). */
   sources: SourceKey[];
   /** Starts false for every term; only a Nepali speaker marks terms approved. */
   approved: false;
-  /** True when two independent sources disagree or usage varies noticeably across sources. */
+  /** True only when two or more saved sources actively disagree on this relation. */
   disputed: boolean;
-  disputeNote?: string;
-  /** Note for the review sheet when a term is inferred for reciprocal symmetry or from a single source. */
+  /** Distinguishes genuine source disagreement from single-source or inferred terms. */
+  reviewStatus?: ReviewStatus;
+  /** Plain note shown to the user and included in the review table. */
   reviewNote?: string;
 }
 
@@ -68,16 +72,17 @@ export interface DisambiguationOption {
 }
 
 export interface DisambiguationQuestion {
+  /** Position-scoped key (e.g. "selfOrSibling:0" or "relativeAge:2") so distinct people never share one answer. */
+  key: string;
   id: QuestionKind;
+  /** Original chain index where this question applies. */
+  position: number;
   prompt: string;
   options: DisambiguationOption[];
 }
 
-export interface DisambiguationAnswers {
-  relativeAge?: 'older' | 'younger';
-  selfOrSibling?: 'self' | 'older' | 'younger';
-  parentBranch?: 'same' | 'older' | 'younger';
-}
+/** Map from position-scoped question key (e.g. "relativeAge:2") to chosen option value. */
+export type DisambiguationAnswers = Record<string, string>;
 
 export type CallBackResult =
   | {
@@ -103,6 +108,7 @@ export type ResolutionResult =
       kind: 'self';
       explanation: string;
       canonicalChain: StepId[];
+      activeQuestions?: DisambiguationQuestion[];
     }
   | {
       kind: 'question';
@@ -115,8 +121,8 @@ export type ResolutionResult =
       canonicalChain: StepId[];
       targetGender: SpeakerGender;
       callback: CallBackResult;
-      /** Non-null if the user already answered a disambiguation question that can be changed. */
-      activeQuestion?: DisambiguationQuestion;
+      /** Questions already answered along this chain that can be toggled inline. */
+      activeQuestions?: DisambiguationQuestion[];
     }
   | {
       kind: 'uncovered';

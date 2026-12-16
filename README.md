@@ -1,0 +1,48 @@
+# Saino (साइनो)
+
+Saino is an open-source Nepali family relation builder. Tap a chain step by step, such as `आमा -> दिदी -> श्रीमान्`, to see the Nepali word in Devanagari and Roman letters, why that word is used, and what that relative calls you back.
+
+## Features
+
+- Pick whether you are a man or a woman, since some Nepali relation words depend on the speaker.
+- Build a chain up to 4 steps with only valid next relations shown at each step.
+- Undo a step, jump back to any point in the chain, or start over.
+- See common alternate spellings and regional versions (such as Eastern Nepal `बडाबुबा` and `बडीआमा`).
+- Separate what you call someone to their face from how you describe the relation when they differ (such as cousins).
+- Answer a single follow-up question when a chain depends on age or loops back to you.
+- Share a link that opens the same chain directly.
+- Flag words where public sources disagree instead of quietly guessing.
+
+## Word status
+
+Every word in Saino starts as unapproved (`approved: false`) and is drafted from public Khas-Nepali reference pages. Household words vary by family, region, and community. A printable review sheet can be generated with `npm run review-table` to check every word with Nepali-speaking relatives.
+
+## Running locally
+
+Requires Node.js 22 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Build the static site into `dist/`:
+
+```bash
+npm run build
+```
+
+Run tests:
+
+```bash
+npm test
+npm run test:e2e
+```
+
+## Project layout
+
+- `src/kinship/`: Pure TypeScript relation rules, terms, reduction, and reciprocal lookup with no UI code.
+- `src/components/`: React UI components for the header, chain bar, step picker, and result view.
+- `src/styles/`: Design tokens and stylesheet.
+- `tests/unit/`: Known-answer tests, call-back symmetry tests, and exhaustive 1 to 4 step UI checks.
+- `tests/e2e/`: Playwright browser tests at 360px, 768px, and 1440px.

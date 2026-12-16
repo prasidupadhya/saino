@@ -5,6 +5,7 @@ export type {
   DisambiguationQuestion,
   QuestionKind,
   ResolutionResult,
+  ReviewStatus,
   SourceKey,
   SpeakerGender,
   StepDef,
@@ -12,7 +13,7 @@ export type {
   StepId,
   TermEntry,
   TermVariant
-} from './types';
+} from './types.ts';
 
 export {
   adaptChainForSpeaker,
@@ -21,11 +22,12 @@ export {
   getAvailableNextSteps,
   getCurrentNodeGender,
   isStepId,
+  isValidChainForSpeaker,
   MAX_UI_STEPS,
   STEP_LIST,
   STEPS_BY_ID
 } from './steps.ts';
 
 export { buildCousinTerm, getAllReviewableTerms, TERMS } from './terms.ts';
-export { invertChain, reduceChain } from './reduce.ts';
+export { invertChain, makeQuestionKey, reduceChain } from './reduce.ts';
 export { resolveRelation } from './resolve.ts';

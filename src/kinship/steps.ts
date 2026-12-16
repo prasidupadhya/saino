@@ -1,4 +1,4 @@
-import type { SpeakerGender, StepDef, StepId } from './types';
+import type { SpeakerGender, StepDef, StepId } from './types.ts';
 
 export const STEP_LIST: readonly StepDef[] = [
   { id: 'buba', devanagari: 'बुबा', roman: 'buba', english: 'Father', gender: 'm', group: 'parents' },
@@ -20,7 +20,7 @@ export const STEPS_BY_ID: Record<StepId, StepDef> = Object.fromEntries(
 export const MAX_UI_STEPS = 4;
 
 export function isStepId(value: string): value is StepId {
-  return value in STEPS_BY_ID;
+  return Object.hasOwn(STEPS_BY_ID, value);
 }
 
 export function getCurrentNodeGender(
@@ -61,6 +61,24 @@ export function getAvailableNextSteps(
     }
     return true;
   });
+}
+
+/**
+ * Validates that every step in a chain is legally reachable from step 0 for the given speaker.
+ */
+export function isValidChainForSpeaker(
+  chain: readonly StepId[],
+  speaker: SpeakerGender | null
+): boolean {
+  if (chain.length > MAX_UI_STEPS) return false;
+  for (let i = 0; i < chain.length; i++) {
+    const prefix = chain.slice(0, i);
+    const allowed = getAvailableNextSteps(prefix, speaker);
+    if (!allowed.some((s) => s.id === chain[i])) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export function formatChainNepali(chain: readonly StepId[]): string {

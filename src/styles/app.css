@@ -37,6 +37,18 @@ body {
   font-feature-settings: 'kern' 1, 'liga' 1;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -64,7 +76,8 @@ button {
 }
 
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+[tabindex='-1']:focus-visible {
   outline: 2px solid var(--ink-accent);
   outline-offset: 2px;
 }
@@ -94,19 +107,14 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding-block: 12px;
-  min-height: 62px;
+  padding-block: 10px;
+  min-height: 68px;
 }
 
-.brand-button {
+.brand-mark {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  background: none;
-  border: 0;
-  padding: 4px 2px;
-  cursor: pointer;
-  text-align: left;
   min-width: 0;
 }
 
@@ -156,7 +164,7 @@ a:focus-visible {
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-pill);
-  padding: 3px;
+  padding: 2px;
   gap: 2px;
 }
 
@@ -170,8 +178,8 @@ a:focus-visible {
   color: var(--ink-secondary);
   font-size: 0.875rem;
   font-weight: 700;
-  padding: 7px 14px;
-  min-height: 36px;
+  padding: 8px 14px;
+  min-height: 44px;
   min-width: 72px;
   border-radius: var(--radius-pill);
   cursor: pointer;
@@ -201,8 +209,16 @@ a:focus-visible {
   flex: 1;
   padding-top: var(--space-4);
   padding-bottom: var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
+.link-error-banner {
+  margin: 0;
+}
+
+/* Natural DOM order = visual order on both mobile and desktop */
 .workspace-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -210,25 +226,9 @@ a:focus-visible {
   align-items: start;
 }
 
-/* On mobile, flatten builder-column so ResultStage appears between ChainBar and StepPicker */
-.builder-column {
-  display: contents;
-}
-
+.picker-section,
 .result-column {
   min-width: 0;
-}
-
-.chain-section {
-  order: 1;
-}
-
-.result-column {
-  order: 2;
-}
-
-.picker-section {
-  order: 3;
 }
 
 /* Chain Bar */
@@ -250,7 +250,7 @@ a:focus-visible {
 }
 
 .chain-bar-label {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--ink-secondary);
 }
@@ -261,13 +261,21 @@ a:focus-visible {
   flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
-  min-height: 32px;
+  min-height: 44px;
+}
+
+.chain-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .chain-root-chip {
   display: inline-flex;
   align-items: center;
-  padding: 5px 11px;
+  justify-content: center;
+  padding: 8px 14px;
+  min-height: 44px;
   border-radius: var(--radius-pill);
   background-color: var(--bg-subtle);
   color: var(--ink-secondary);
@@ -278,15 +286,20 @@ a:focus-visible {
   transition: background-color var(--duration-press) ease, transform var(--duration-press) var(--ease-out);
 }
 
-.chain-root-chip:active {
+.chain-root-static {
+  cursor: default;
+}
+
+.chain-root-chip:active:not(.chain-root-static) {
   transform: scale(0.97);
 }
 
 .chain-step-chip {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 5px;
-  padding: 5px 12px;
+  padding: 8px 14px;
+  min-height: 44px;
   border-radius: var(--radius-pill);
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-default);
@@ -298,7 +311,7 @@ a:focus-visible {
     transform var(--duration-press) var(--ease-out);
 }
 
-.chain-step-chip:active {
+button.chain-step-chip:active {
   transform: scale(0.97);
 }
 
@@ -306,6 +319,7 @@ a:focus-visible {
   background-color: var(--bg-accent-tint);
   border-color: var(--border-accent);
   color: var(--ink-primary);
+  cursor: default;
 }
 
 .chain-step-roman {
@@ -330,7 +344,7 @@ a:focus-visible {
 .chain-actions {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -343,8 +357,8 @@ a:focus-visible {
   background-color: var(--bg-surface);
   color: var(--ink-primary);
   border-radius: var(--radius-pill);
-  padding: 8px 12px;
-  min-height: 38px;
+  padding: 8px 14px;
+  min-height: 44px;
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
@@ -364,11 +378,132 @@ a:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .action-pill:hover:not(:disabled),
-  .chain-step-chip:hover,
-  .chain-root-chip:hover {
+  button.chain-step-chip:hover,
+  button.chain-root-chip:hover {
     background-color: var(--bg-subtle-hover);
     border-color: var(--border-strong);
   }
+}
+
+/* Step Picker */
+.picker-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.picker-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.picker-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+.picker-count {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.step-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.step-group-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.step-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.step-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  padding: 8px 12px;
+  min-height: 48px;
+  border-radius: var(--radius-inset);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-press) ease, border-color var(--duration-press) ease,
+    transform var(--duration-press) var(--ease-out);
+}
+
+.step-btn:active {
+  transform: scale(0.97);
+}
+
+.step-btn-nepali {
+  font-family: var(--font-devanagari);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ink-primary);
+}
+
+.step-btn-sub {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  line-height: 1.25;
+}
+
+.spouse-disabled-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+  background-color: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-inset);
+  padding: 10px 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .step-btn:hover {
+    background-color: var(--bg-subtle-hover);
+    border-color: var(--border-strong);
+  }
+}
+
+.picker-limit-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-secondary);
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-inset);
+  padding: 12px 14px;
 }
 
 /* Result Stage */
@@ -399,7 +534,7 @@ a:focus-visible {
 
 .empty-stage-title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.2;
@@ -427,7 +562,7 @@ a:focus-visible {
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-inset);
-  padding: 11px 14px;
+  padding: 10px 14px;
   min-height: 48px;
   font-size: 0.9375rem;
   font-weight: 700;
@@ -481,7 +616,7 @@ a:focus-visible {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 4px 12px;
   margin-top: 2px;
 }
 
@@ -498,21 +633,24 @@ a:focus-visible {
   color: var(--ink-secondary);
 }
 
+/* Secondary pill so hero Devanagari keeps full visual dominance */
 .share-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  background-color: var(--ink-primary);
-  color: var(--ink-on-dark);
-  border: 1px solid var(--ink-primary);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  padding: 9px 14px;
-  min-height: 40px;
+  padding: 8px 14px;
+  min-height: 44px;
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color var(--duration-press) ease, transform var(--duration-press) var(--ease-out);
+  transition: background-color var(--duration-press) ease, border-color var(--duration-press) ease,
+    transform var(--duration-press) var(--ease-out);
 }
 
 .share-btn:active {
@@ -521,43 +659,37 @@ a:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .share-btn:hover {
-    background-color: #1f3b2b;
+    background-color: var(--bg-subtle);
   }
 }
 
-/* Address vs Description Split */
-.address-split {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.split-cell {
+/* Cousin Address vs Description Strip */
+.description-strip {
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-inset);
-  padding: 10px 12px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .split-label {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--ink-secondary);
-  margin-bottom: 2px;
 }
 
-.split-value {
-  font-size: 1rem;
-  font-weight: 700;
+.description-value {
+  font-size: 1.0625rem;
+  font-weight: 800;
   color: var(--ink-primary);
 }
 
 .split-roman {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink-secondary);
-  margin-left: 6px;
 }
 
 /* Reason sentence */
@@ -739,16 +871,39 @@ a:focus-visible {
   padding: 11px 13px;
   color: var(--ink-warning);
   font-size: 0.8125rem;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .review-flag-icon {
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .review-flag strong {
   font-weight: 700;
+}
+
+.review-flag-body {
+  font-family: var(--font-ui), var(--font-devanagari);
+}
+
+/* Draft status pill */
+.draft-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 2px;
+}
+
+.draft-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
 }
 
 /* Uncovered & Self States */
@@ -765,116 +920,6 @@ a:focus-visible {
   font-size: 0.9375rem;
   color: var(--ink-secondary);
   max-width: 58ch;
-}
-
-/* Step Picker */
-.picker-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-card);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.picker-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.picker-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  color: var(--ink-primary);
-}
-
-.picker-count {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.step-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.step-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.step-group-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--ink-secondary);
-}
-
-.step-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.step-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1px;
-  padding: 10px 14px;
-  min-height: 54px;
-  border-radius: var(--radius-inset);
-  border: 1px solid var(--border-default);
-  background-color: var(--bg-subtle);
-  color: var(--ink-primary);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--duration-press) ease, border-color var(--duration-press) ease,
-    transform var(--duration-press) var(--ease-out);
-}
-
-.step-btn:active {
-  transform: scale(0.97);
-}
-
-.step-btn-nepali {
-  font-family: var(--font-devanagari);
-  font-size: 1.125rem;
-  font-weight: 800;
-  line-height: 1.25;
-  color: var(--ink-primary);
-}
-
-.step-btn-sub {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  line-height: 1.25;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .step-btn:hover {
-    background-color: var(--bg-subtle-hover);
-    border-color: var(--border-strong);
-  }
-}
-
-.picker-limit-note {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--ink-secondary);
-  background-color: var(--bg-subtle);
-  border-radius: var(--radius-inset);
-  padding: 12px 14px;
 }
 
 /* Footer */
@@ -901,28 +946,15 @@ a:focus-visible {
 @media (min-width: 900px) {
   .workspace {
     padding-top: var(--space-6);
+    gap: var(--space-5);
   }
 
   .workspace-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: var(--space-6);
   }
 
-  .builder-column {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-    order: 1;
-  }
-
-  .chain-section,
-  .picker-section {
-    order: unset;
-  }
-
   .result-column {
-    order: 2;
     position: sticky;
     top: 24px;
   }
@@ -936,7 +968,8 @@ a:focus-visible {
 /* Compact adjustments for narrow phones (360px) */
 @media (max-width: 420px) {
   .header-inner {
-    padding-block: 10px;
+    padding-block: 8px;
+    min-height: 62px;
   }
 
   .brand-roman {
@@ -948,12 +981,17 @@ a:focus-visible {
   }
 
   .segment-btn {
-    padding: 7px 11px;
+    padding: 8px 11px;
     min-width: 64px;
   }
 
-  .address-split {
-    grid-template-columns: minmax(0, 1fr);
+  .result-top-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .share-btn {
+    align-self: flex-start;
   }
 }
 
