@@ -1303,7 +1303,7 @@ export function buildCousinTerm(
     ],
     descriptionDevanagari: descDevanagari,
     descriptionRoman: descRoman,
-    reason: `Nepali has no separate word for cousin, so you call an ${ageWord} cousin ${roman} like a sibling and describe the relation as ${descRoman}.`,
+    reason: `Nepali has no separate word for cousin, so you call ${isOlder ? 'an older' : 'a younger'} cousin ${roman} like a sibling and describe the relation as ${descRoman}.`,
     sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
     approved: false,
     disputed: Boolean(meta.disputed),

@@ -1,0 +1,4 @@
+.quiz {
+  flex: 1;
+  padding-block: var(--space-6);
+}

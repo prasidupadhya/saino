@@ -2,9 +2,10 @@ import type { SpeakerGender } from '../kinship/index.ts';
 import { serializeUrlState } from '../utils/urlState.ts';
 
 interface HeaderProps {
-  page: 'builder' | 'dictionary';
+  page: 'builder' | 'dictionary' | 'quiz';
   speaker: SpeakerGender | null;
-  onSpeakerChange: (speaker: SpeakerGender) => void;
+  /** Leave out to hide the Man / Woman switch. */
+  onSpeakerChange?: (speaker: SpeakerGender) => void;
 }
 
 export function Header({ page, speaker, onSpeakerChange }: HeaderProps) {
@@ -33,32 +34,37 @@ export function Header({ page, speaker, onSpeakerChange }: HeaderProps) {
           >
             Dictionary
           </a>
+          <a href="./quiz.html" aria-current={page === 'quiz' ? 'page' : undefined}>
+            Quiz
+          </a>
         </nav>
 
-        <div className="speaker-bar" role="group" aria-label="Who is speaking">
-          <span className="speaker-label">I am a</span>
-          <div
-            className="segmented-control"
-            data-unset={speaker === null ? 'true' : 'false'}
-          >
-            <button
-              type="button"
-              className="segment-btn"
-              aria-pressed={speaker === 'm'}
-              onClick={() => onSpeakerChange('m')}
+        {onSpeakerChange ? (
+          <div className="speaker-bar" role="group" aria-label="Who is speaking">
+            <span className="speaker-label">I am a</span>
+            <div
+              className="segmented-control"
+              data-unset={speaker === null ? 'true' : 'false'}
             >
-              Man
-            </button>
-            <button
-              type="button"
-              className="segment-btn"
-              aria-pressed={speaker === 'f'}
-              onClick={() => onSpeakerChange('f')}
-            >
-              Woman
-            </button>
+              <button
+                type="button"
+                className="segment-btn"
+                aria-pressed={speaker === 'm'}
+                onClick={() => onSpeakerChange('m')}
+              >
+                Man
+              </button>
+              <button
+                type="button"
+                className="segment-btn"
+                aria-pressed={speaker === 'f'}
+                onClick={() => onSpeakerChange('f')}
+              >
+                Woman
+              </button>
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
     </header>
   );

@@ -8,7 +8,7 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: false,
     rollupOptions: {
-      input: ['index.html', 'dictionary.html']
+      input: ['index.html', 'dictionary.html', 'quiz.html']
     }
   }
 });

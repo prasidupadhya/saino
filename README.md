@@ -14,6 +14,7 @@ Saino is an open-source Nepali family relation builder. Tap a chain step by step
 - Say plainly when a chain is not covered.
 - Search every word on the dictionary page, filtered for a man or a woman.
 - Share a link that opens the same chain directly.
+- Play a 10 question quiz, then send a challenge link so a friend gets the same questions.
 - Flag words where public sources disagree instead of quietly guessing.
 
 ## Word status
@@ -45,6 +46,7 @@ npm run test:e2e
 ## Project layout
 
 - `src/kinship/`: Pure TypeScript relation rules, terms, reduction, and reciprocal lookup with no UI code.
+- `src/quiz/`: Quiz questions, scoring codes and challenge links, also with no UI code.
 - `src/components/`: React UI components for the header, chain bar, step picker, and result view.
 - `src/styles/`: Design tokens and stylesheet.
 - `tests/unit/`: Known-answer tests, call-back symmetry tests, and exhaustive 1 to 4 step UI checks, with sampled chains from 5 to 8 steps.
