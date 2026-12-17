@@ -1,3 +1,9 @@
+import {
+  collapseCousin,
+  isSafeCousinBase,
+  makeViaCousinTerm,
+  type ChainLink
+} from './cousins.ts';
 import { invertChain, makeQuestionKey, makeSpeakerQuestion, reduceChain } from './reduce.ts';
 import { STEPS_BY_ID } from './steps.ts';
 import { buildCousinTerm, TERMS, type CousinBranchKey } from './terms.ts';
@@ -75,10 +81,9 @@ function lookupCanonicalChain(
   chain: readonly StepId[],
   speaker: SpeakerGender | null,
   answers: DisambiguationAnswers,
-  rawLength: number
+  lastOriginPos: number
 ): LookupResult {
   const len = chain.length;
-  const lastOriginPos = Math.max(0, rawLength - 1);
 
   // --- 1-step relations ---
   if (len === 1) {
@@ -510,7 +515,7 @@ function computeCallBack(
     inverseReduced.chain,
     inverseSpeaker,
     flippedAnswers,
-    inverseReduced.chain.length
+    inverseReduced.chain.length - 1
   );
 
   if (inverseLookup.kind !== 'term') {
@@ -564,10 +569,68 @@ function normalizeAgeNeutralInverse(chain: StepId[], speaker: SpeakerGender): St
   return chain;
 }
 
+/**
+ * Resolves a chain, but drops questions that cannot help: ones where every answer ends up
+ * not covered, and ones where every answer gives the same word and the same call-back.
+ */
 export function resolveRelation(
   rawChain: readonly StepId[],
   speaker: SpeakerGender | null,
   answers: DisambiguationAnswers = {}
+): ResolutionResult {
+  const result = resolveOnce(rawChain, speaker, answers);
+  if (result.kind !== 'question') return result;
+
+  const { key, id, options } = result.question;
+  const outcomes = options.map((option) =>
+    id === 'speaker'
+      ? resolveRelation(rawChain, option.value as SpeakerGender, answers)
+      : resolveRelation(rawChain, speaker, { ...answers, [key]: option.value })
+  );
+
+  const [first] = outcomes;
+  if (outcomes.every((o) => o.kind === 'uncovered')) return first;
+
+  if (id !== 'speaker') {
+    const [signature, ...others] = options.map((option) =>
+      outcomeSignature(rawChain, speaker, { ...answers, [key]: option.value })
+    );
+    if (others.every((other) => other === signature)) {
+      if (first.kind !== 'resolved') return first;
+      const activeQuestions = first.activeQuestions?.filter((q) => q.key !== key);
+      return { ...first, activeQuestions: activeQuestions?.length ? activeQuestions : undefined };
+    }
+  }
+
+  return result;
+}
+
+/** Everything the user could still end up seeing from here, as a comparable string. */
+function outcomeSignature(
+  rawChain: readonly StepId[],
+  speaker: SpeakerGender | null,
+  answers: DisambiguationAnswers
+): string {
+  const result = resolveOnce(rawChain, speaker, answers);
+  if (result.kind === 'resolved') {
+    const { term, callback } = result;
+    const back = callback.kind === 'resolved' ? callback.term.devanagari : callback.kind;
+    return [term.devanagari, term.relationLabel, term.descriptionDevanagari, back].join('|');
+  }
+  if (result.kind === 'question' && result.question.id !== 'speaker') {
+    const { key, options } = result.question;
+    const branches = options.map((option) =>
+      outcomeSignature(rawChain, speaker, { ...answers, [key]: option.value })
+    );
+    return `${key}{${branches.join(';')}}`;
+  }
+  return result.kind;
+}
+
+function resolveOnce(
+  rawChain: readonly StepId[],
+  speaker: SpeakerGender | null,
+  answers: DisambiguationAnswers
 ): ResolutionResult {
   if (rawChain.length === 0) {
     return { kind: 'empty' };
@@ -592,7 +655,34 @@ export function resolveRelation(
     };
   }
 
-  const lookup = lookupCanonicalChain(reduced.chain, speaker, answers, rawChain.length);
+  const usedQuestions = [...reduced.usedQuestions];
+  let links: ChainLink[] = reduced.chain.map((step, i) => ({
+    step,
+    position: reduced.positions[i],
+    path: [step]
+  }));
+  let viaCousin = false;
+  let lookup: LookupResult;
+
+  // When no rule covers the chain, treat a cousin inside it as a sibling and look again.
+  for (;;) {
+    lookup = lookupCanonicalChain(
+      links.map((l) => l.step),
+      speaker,
+      answers,
+      links[links.length - 1].position
+    );
+    if (lookup.kind !== 'uncovered') break;
+
+    const collapsed = collapseCousin(links, answers);
+    if (!collapsed) break;
+    if (collapsed.kind === 'question') {
+      return { kind: 'question', question: collapsed.question, canonicalChain: reduced.chain };
+    }
+    links = collapsed.links;
+    usedQuestions.push(collapsed.question);
+    viaCousin = true;
+  }
 
   if (lookup.kind === 'question') {
     return {
@@ -602,7 +692,7 @@ export function resolveRelation(
     };
   }
 
-  if (lookup.kind === 'uncovered') {
+  if (lookup.kind === 'uncovered' || (viaCousin && !isSafeCousinBase(lookup.term))) {
     return {
       kind: 'uncovered',
       canonicalChain: reduced.chain,
@@ -611,16 +701,31 @@ export function resolveRelation(
     };
   }
 
+  const lookupChain = links.map((l) => l.step);
+  let term = lookup.term;
+  let callback = computeCallBack(lookupChain, speaker, lookup.cousinAgeAnswer);
+  if (viaCousin) {
+    term = makeViaCousinTerm(term, reduced.chain);
+    if (callback.kind === 'resolved' && speaker !== null) {
+      callback = {
+        ...callback,
+        term: makeViaCousinTerm(
+          callback.term,
+          invertChain(reduced.chain, speaker).inverseChain
+        )
+      };
+    }
+  }
+
   const targetGender = STEPS_BY_ID[reduced.chain[reduced.chain.length - 1]].gender;
-  const callback = computeCallBack(reduced.chain, speaker, lookup.cousinAgeAnswer);
   const activeQuestions = [
-    ...reduced.usedQuestions,
+    ...usedQuestions,
     ...(lookup.usedCousinAgeQuestion ? [lookup.usedCousinAgeQuestion] : [])
   ];
 
   return {
     kind: 'resolved',
-    term: lookup.term,
+    term,
     canonicalChain: reduced.chain,
     targetGender,
     callback,

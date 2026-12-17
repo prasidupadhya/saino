@@ -17,6 +17,7 @@ export type {
 
 export {
   adaptChainForSpeaker,
+  describeChainEnglish,
   formatChainNepali,
   formatChainRoman,
   getAvailableNextSteps,
@@ -31,3 +32,10 @@ export {
 export { buildCousinTerm, getAllReviewableTerms, TERMS } from './terms.ts';
 export { invertChain, makeQuestionKey, reduceChain } from './reduce.ts';
 export { resolveRelation } from './resolve.ts';
+export {
+  buildGlossary,
+  getCallBackTerms,
+  matchesGlossaryQuery,
+  type GlossaryEntry,
+  type GlossarySection
+} from './glossary.ts';

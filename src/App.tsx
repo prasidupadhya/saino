@@ -12,6 +12,7 @@ import { ChainBar } from './components/ChainBar.tsx';
 import { Header } from './components/Header.tsx';
 import { IconAlert } from './components/Icons.tsx';
 import { ResultStage } from './components/ResultStage.tsx';
+import { SiteFooter } from './components/SiteFooter.tsx';
 import { StepPicker } from './components/StepPicker.tsx';
 import {
   parseUrlState,
@@ -164,7 +165,7 @@ export function App() {
         Skip to relation builder
       </a>
 
-      <Header speaker={state.speaker} onSpeakerChange={handleSpeakerChange} />
+      <Header page="builder" speaker={state.speaker} onSpeakerChange={handleSpeakerChange} />
 
       <main id="builder" className="workspace container">
         {linkError ? (
@@ -203,14 +204,7 @@ export function App() {
         </div>
       </main>
 
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <p>
-            Saino covers standard Khas-Nepali usage. Household words vary by family and region.
-          </p>
-          <p>Words are drafted from public references and awaiting review by Nepali speakers.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

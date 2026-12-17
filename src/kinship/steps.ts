@@ -17,7 +17,7 @@ export const STEPS_BY_ID: Record<StepId, StepDef> = Object.fromEntries(
   STEP_LIST.map((step) => [step.id, step])
 ) as Record<StepId, StepDef>;
 
-export const MAX_UI_STEPS = 4;
+export const MAX_UI_STEPS = 8;
 
 export function isStepId(value: string): value is StepId {
   return Object.hasOwn(STEPS_BY_ID, value);
@@ -87,6 +87,11 @@ export function formatChainNepali(chain: readonly StepId[]): string {
 
 export function formatChainRoman(chain: readonly StepId[]): string {
   return chain.map((id) => STEPS_BY_ID[id].roman).join(' → ');
+}
+
+/** Plain English for a chain, e.g. "mother’s elder sister’s husband". */
+export function describeChainEnglish(chain: readonly StepId[]): string {
+  return chain.map((id) => STEPS_BY_ID[id].english.toLowerCase()).join('’s ');
 }
 
 /**

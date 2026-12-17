@@ -16,6 +16,8 @@ export type ReduceOutcome =
   | {
       kind: 'reduced';
       chain: StepId[];
+      /** Original chain index behind each step in `chain`. */
+      positions: number[];
       usedQuestions: DisambiguationQuestion[];
     }
   | {
@@ -530,6 +532,7 @@ export function reduceChain(
   return {
     kind: 'reduced',
     chain: tokens.map((t) => t.step),
+    positions: tokens.map((t) => t.originPos),
     usedQuestions
   };
 }

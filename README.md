@@ -5,11 +5,14 @@ Saino is an open-source Nepali family relation builder. Tap a chain step by step
 ## Features
 
 - Pick whether you are a man or a woman, since some Nepali relation words depend on the speaker.
-- Build a chain up to 4 steps with only valid next relations shown at each step.
+- Build a chain up to 8 steps with only valid next relations shown at each step.
 - Undo a step, jump back to any point in the chain, or start over.
 - See common alternate spellings and regional versions (such as Eastern Nepal `बडाबुबा` and `बडीआमा`).
 - Separate what you call someone to their face from how you describe the relation when they differ (such as cousins).
 - Answer a single follow-up question when a chain depends on age or loops back to you.
+- Treat cousins as brothers and sisters in longer chains, such as a cousin's husband, and mark those words as worked out.
+- Say plainly when a chain is not covered.
+- Search every word on the dictionary page, filtered for a man or a woman.
 - Share a link that opens the same chain directly.
 - Flag words where public sources disagree instead of quietly guessing.
 
@@ -44,5 +47,5 @@ npm run test:e2e
 - `src/kinship/`: Pure TypeScript relation rules, terms, reduction, and reciprocal lookup with no UI code.
 - `src/components/`: React UI components for the header, chain bar, step picker, and result view.
 - `src/styles/`: Design tokens and stylesheet.
-- `tests/unit/`: Known-answer tests, call-back symmetry tests, and exhaustive 1 to 4 step UI checks.
+- `tests/unit/`: Known-answer tests, call-back symmetry tests, and exhaustive 1 to 4 step UI checks, with sampled chains from 5 to 8 steps.
 - `tests/e2e/`: Playwright browser tests at 360px, 768px, and 1440px.

@@ -6,6 +6,9 @@ export default defineConfig({
   base: './',
   build: {
     outDir: 'dist',
-    sourcemap: false
+    sourcemap: false,
+    rollupOptions: {
+      input: ['index.html', 'dictionary.html']
+    }
   }
 });
