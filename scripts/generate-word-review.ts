@@ -1,16 +1,18 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  getAllReviewableTerms,
-  getCallBackTerms,
+  callBacksOf,
+  COUSINS,
   resolveRelation,
-  type SpeakerGender,
-  type StepId
+  TERMS,
+  type Gender,
+  type StepId,
+  type Term
 } from '../src/kinship/index.ts';
 
-function formatSpeaker(scope: 'both' | 'm' | 'f'): string {
-  if (scope === 'm') return 'Man';
-  if (scope === 'f') return 'Woman';
+function formatSpeaker(speaker?: Gender): string {
+  if (speaker === 'm') return 'Man';
+  if (speaker === 'f') return 'Woman';
   return 'Both';
 }
 
@@ -18,10 +20,10 @@ function escapeCell(value: string): string {
   return value.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 }
 
-function getCallBackSummary(termId: string, speakerScope: 'both' | 'm' | 'f'): string {
-  const format = (speaker: 'm' | 'f') =>
-    speakerScope === 'both' || speakerScope === speaker
-      ? getCallBackTerms(termId, speaker)
+function getCallBackSummary(term: Term): string {
+  const format = (speaker: Gender) =>
+    !term.speaker || term.speaker === speaker
+      ? callBacksOf(term, speaker)
           .map((t) => `${t.devanagari} (${t.roman})`)
           .join(' / ')
       : '';
@@ -31,28 +33,30 @@ function getCallBackSummary(termId: string, speakerScope: 'both' | 'm' | 'f'): s
   return cbM || cbF || 'Check manually';
 }
 
-const terms = getAllReviewableTerms();
+const sampleCousins: Term[] = COUSINS.flatMap(({ older, younger }) => [older, younger]);
+const allTerms: Term[] = [...TERMS, ...sampleCousins];
 
 const lines: string[] = [
   '# Saino Word Review Table',
   '',
-  'Every word below starts as **not approved** (`approved: false`). Hand this table to Nepali-speaking relatives to verify before launch.',
+  'Every word below starts as **not approved**. Hand this table to Nepali-speaking relatives to verify before launch.',
   '',
   '| Relation | Speaker | Devanagari | Roman | Variants | Called back | Approved | Doubts / Review notes |',
   '| --- | --- | --- | --- | --- | --- | --- | --- |'
 ];
 
-for (const term of terms) {
-  const calledBack = getCallBackSummary(term.id, term.speakerScope);
-  const devCell = term.descriptionDevanagari
-    ? `${term.devanagari} (desc: ${term.descriptionDevanagari})`
+for (const term of allTerms) {
+  const calledBack = getCallBackSummary(term);
+  const devCell = term.description
+    ? `${term.devanagari} (desc: ${term.description.devanagari})`
     : term.devanagari;
-  const romanCell = term.descriptionRoman
-    ? `${term.roman} (desc: ${term.descriptionRoman})`
+  const romanCell = term.description
+    ? `${term.roman} (desc: ${term.description.roman})`
     : term.roman;
+  const variants = term.variants ?? [];
   const variantsCell =
-    term.variants.length > 0
-      ? term.variants
+    variants.length > 0
+      ? variants
           .map((v) => `${v.devanagari} (${v.roman}${v.note ? `, ${v.note}` : ''})`)
           .join('; ')
       : '-';
@@ -66,19 +70,19 @@ for (const term of terms) {
     doubtsParts.push(`INFERRED: ${term.reviewNote}`);
   } else {
     const spellingNote =
-      term.variants.length > 0
+      variants.length > 0
         ? `Check preferred spelling; sources (${term.sources.join(', ')})`
         : `Sources agree (${term.sources.join(', ')})`;
     doubtsParts.push(spellingNote);
   }
 
   lines.push(
-    `| ${escapeCell(term.relationLabel)} | ${formatSpeaker(term.speakerScope)} | ${escapeCell(devCell)} | ${escapeCell(romanCell)} | ${escapeCell(variantsCell)} | ${escapeCell(calledBack)} | No | ${escapeCell(doubtsParts.join(' '))} |`
+    `| ${escapeCell(term.relationLabel)} | ${formatSpeaker(term.speaker)} | ${escapeCell(devCell)} | ${escapeCell(romanCell)} | ${escapeCell(variantsCell)} | ${escapeCell(calledBack)} | No | ${escapeCell(doubtsParts.join(' '))} |`
   );
 }
 
 // Words that longer chains take from the rule "a cousin counts as a brother or sister".
-const COUSIN_RULE_EXAMPLES: [SpeakerGender, StepId[]][] = [
+const COUSIN_RULE_EXAMPLES: [Gender, StepId[]][] = [
   ['m', ['ama', 'bahini', 'chhori', 'shriman']],
   ['m', ['ama', 'bhai', 'chhora', 'shrimati']],
   ['m', ['ama', 'bhai', 'chhora', 'chhora']],
@@ -115,10 +119,10 @@ lines.push(
 for (const [speaker, chain] of COUSIN_RULE_EXAMPLES) {
   const first = resolveRelation(chain, speaker);
   const cases =
-    first.kind === 'question'
+    first.kind === 'question' && first.question.kind === 'person'
       ? first.question.options.map((option) => ({
           age: option.value,
-          result: resolveRelation(chain, speaker, { [first.question.key]: option.value })
+          result: resolveRelation(chain, speaker, { [first.question.position]: option.value })
         }))
       : [{ age: 'any age', result: first }];
   for (const { age, result } of cases) {
@@ -136,4 +140,4 @@ lines.push('');
 
 const outPath = resolve(process.cwd(), 'tmp/word-review.md');
 writeFileSync(outPath, lines.join('\n'), 'utf8');
-console.log(`Wrote ${terms.length} rows to ${outPath}`);
+console.log(`Wrote ${allTerms.length} base/cousin rows to ${outPath}`);

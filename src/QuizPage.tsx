@@ -4,12 +4,19 @@ import { SiteFooter } from './components/SiteFooter.tsx';
 import { QuizQuestionCard } from './components/QuizQuestionCard.tsx';
 import { QuizResult } from './components/QuizResult.tsx';
 import { QuizStart } from './components/QuizStart.tsx';
-import type { SpeakerGender } from './kinship/index.ts';
-import { buildQuiz, newQuizCode, parseChallenge, type QuizQuestion } from './quiz/quiz.ts';
+import type { Gender } from './kinship/index.ts';
+import {
+  buildQuiz,
+  decodeQuizCode,
+  newQuizCode,
+  parseChallenge,
+  QUIZ_POOL_SIZE,
+  type QuizQuestion
+} from './quiz/quiz.ts';
 
 interface Game {
   code: string;
-  speaker: SpeakerGender;
+  speaker: Gender;
   questions: QuizQuestion[];
   /** Option picked for each question answered so far. */
   picks: string[];
@@ -17,7 +24,33 @@ interface Game {
   current: number;
 }
 
-function startGame(code: string, speaker: SpeakerGender): Game {
+const RECENT_KEY = 'saino_recent_quiz_v1';
+const MAX_RECENT = Math.min(180, QUIZ_POOL_SIZE - 20);
+
+function readRecent(): number[] {
+  try {
+    const raw = window.localStorage.getItem(RECENT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((n): n is number => Number.isInteger(n)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordPlayed(code: string) {
+  const indexes = decodeQuizCode(code);
+  if (!indexes) return;
+  try {
+    const combined = [...readRecent().filter((n) => !indexes.includes(n)), ...indexes];
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(combined.slice(-MAX_RECENT)));
+  } catch {
+    // Storage disabled or full; anti-repeat degrades gracefully.
+  }
+}
+
+function startGame(code: string, speaker: Gender): Game {
+  recordPlayed(code);
   return { code, speaker, questions: buildQuiz(code, speaker), picks: [], current: 0 };
 }
 
@@ -51,12 +84,14 @@ export function QuizPage() {
             challenge={challenge}
             broken={broken}
             headingRef={headingRef}
-            onStart={(speaker) => setGame(startGame(challenge?.code ?? newQuizCode(), speaker))}
+            onStart={(speaker) =>
+              setGame(startGame(challenge?.code ?? newQuizCode(Math.random, readRecent()), speaker))
+            }
           />
         ) : game.current < game.questions.length ? (
           <QuizQuestionCard
             key={screen}
-            question={game.questions[game.current]}
+            question={game.questions[game.current]!}
             number={game.current + 1}
             total={game.questions.length}
             picks={game.questions.map((q, i) =>
@@ -76,7 +111,7 @@ export function QuizPage() {
             score={score}
             friendScore={challenge?.code === game.code ? challenge.score : null}
             headingRef={headingRef}
-            onPlayAgain={() => setGame(startGame(newQuizCode(), game.speaker))}
+            onPlayAgain={() => setGame(startGame(newQuizCode(Math.random, readRecent()), game.speaker))}
           />
         )}
       </main>

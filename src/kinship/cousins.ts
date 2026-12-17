@@ -1,128 +1,99 @@
-import { makeQuestionKey } from './reduce.ts';
-import { describeChainEnglish, STEPS_BY_ID } from './steps.ts';
-import type {
-  DisambiguationAnswers,
-  DisambiguationQuestion,
-  StepId,
-  TermEntry
-} from './types.ts';
+import type { Gender, StepId, Term, Word } from './types.ts';
 
-/** A step in a reduced chain, plus the original chain index it came from. */
-export interface ChainLink {
-  step: StepId;
-  position: number;
-  /** The real steps behind this link: several when a cousin was replaced by a sibling. */
-  path: readonly StepId[];
+interface CousinBranch {
+  id: string;
+  /** The parent's brother or sister this cousin comes from. */
+  via: string[];
+  label: string;
+  son: Word;
+  daughter: Word;
 }
 
-type CollapseResult =
-  | { kind: 'question'; question: DisambiguationQuestion }
-  | { kind: 'collapsed'; question: DisambiguationQuestion; links: ChainLink[] };
-
-const PARENTS = new Set<StepId>(['buba', 'ama']);
-const CHILDREN = new Set<StepId>(['chhora', 'chhori']);
-const BROTHERS = new Set<StepId>(['dai', 'bhai']);
-const SISTERS = new Set<StepId>(['didi', 'bahini']);
-
-function describeLinks(links: readonly ChainLink[]): string {
-  return describeChainEnglish(links.flatMap((l) => l.path));
-}
-
-/** Number of steps that make up a cousin starting at `start`, or 0 if there is none. */
-function cousinLengthAt(steps: readonly StepId[], start: number): number {
-  const [a, b, c, d] = steps.slice(start, start + 4);
-  if (!PARENTS.has(a)) return 0;
-
-  const bIsSibling = BROTHERS.has(b) || SISTERS.has(b);
-  if (bIsSibling && CHILDREN.has(c)) return 3;
-
-  // The parent's opposite-gender sibling, reached through a grandparent or another sibling.
-  if ((PARENTS.has(b) || bIsSibling) && CHILDREN.has(d)) {
-    if (a === 'ama' && (BROTHERS.has(c) || (PARENTS.has(b) && c === 'chhora'))) return 4;
-    if (a === 'buba' && (SISTERS.has(c) || (PARENTS.has(b) && c === 'chhori'))) return 4;
+export const COUSIN_BRANCHES: CousinBranch[] = [
+  {
+    id: 'thulobuba',
+    via: ['buba.dai'],
+    label: 'Father’s elder brother’s',
+    son: { devanagari: 'ठूलोबुबाको छोरा', roman: 'thulobubako chhora' },
+    daughter: { devanagari: 'ठूलोबुबाकी छोरी', roman: 'thulobubaki chhori' }
+  },
+  {
+    id: 'kaka',
+    via: ['buba.bhai'],
+    label: 'Father’s younger brother’s',
+    son: { devanagari: 'काकाको छोरा', roman: 'kakako chhora' },
+    daughter: { devanagari: 'काकाकी छोरी', roman: 'kakaki chhori' }
+  },
+  {
+    id: 'phupu',
+    via: ['buba.didi', 'buba.bahini'],
+    label: 'Father’s sister’s',
+    son: { devanagari: 'फुपूको छोरा', roman: 'phupuko chhora' },
+    daughter: { devanagari: 'फुपूकी छोरी', roman: 'phupuki chhori' }
+  },
+  {
+    id: 'mama',
+    via: ['ama.bhai', 'ama.dai'],
+    label: 'Mother’s brother’s',
+    son: { devanagari: 'मामाको छोरा', roman: 'mamako chhora' },
+    daughter: { devanagari: 'मामाकी छोरी', roman: 'mamaki chhori' }
+  },
+  {
+    id: 'thuliama',
+    via: ['ama.didi'],
+    label: 'Mother’s elder sister’s',
+    son: { devanagari: 'ठूलीआमाको छोरा', roman: 'thuliamako chhora' },
+    daughter: { devanagari: 'ठूलीआमाकी छोरी', roman: 'thuliamaki chhori' }
+  },
+  {
+    id: 'saniama',
+    via: ['ama.bahini'],
+    label: 'Mother’s younger sister’s',
+    son: { devanagari: 'सानीआमाको छोरा', roman: 'saniamako chhora' },
+    daughter: { devanagari: 'सानीआमाकी छोरी', roman: 'saniamaki chhori' }
   }
-  return 0;
+];
+
+/** Omniglot alone has its own words for a father's sister's children. */
+const PHUPU_VARIANTS: Partial<Record<StepId, Word>> = {
+  dai: { devanagari: 'भानिज दाइ', roman: 'bhanij dai' },
+  bhai: { devanagari: 'भानिज भाइ', roman: 'bhanij bhai' },
+  didi: { devanagari: 'भान्जी दिदी', roman: 'bhanji didi' },
+  bahini: { devanagari: 'भान्जी बहिनी', roman: 'bhanji bahini' }
+};
+
+/** The brother or sister word for someone of this gender and age. */
+export function siblingStep(gender: Gender, age: 'older' | 'younger'): StepId {
+  if (gender === 'm') return age === 'older' ? 'dai' : 'bhai';
+  return age === 'older' ? 'didi' : 'bahini';
 }
 
-/**
- * Nepalgo: "Cousins use the same term as your siblings." Replaces the first cousin in the chain
- * with a brother or sister, asking for the cousin's age when it is not known yet.
- */
-export function collapseCousin(
-  links: readonly ChainLink[],
-  answers: DisambiguationAnswers
-): CollapseResult | null {
-  const steps = links.map((l) => l.step);
-  const start = steps.findIndex((_, i) => cousinLengthAt(steps, i) > 0);
-  if (start === -1) return null;
-
-  const end = start + cousinLengthAt(steps, start);
-  const { step: child, position } = links[end - 1];
-  const comparedTo = start === 0 ? 'you' : `your ${describeLinks(links.slice(0, start))}`;
-  const question: DisambiguationQuestion = {
-    key: makeQuestionKey('relativeAge', position),
-    id: 'relativeAge',
-    position,
-    prompt: `Is your ${describeLinks(links.slice(0, end))} older or younger than ${comparedTo}?`,
-    options: [
-      { value: 'older', label: 'Older' },
-      { value: 'younger', label: 'Younger' }
-    ]
-  };
-
-  const age = answers[question.key];
-  if (age !== 'older' && age !== 'younger') return { kind: 'question', question };
-
-  const isMale = STEPS_BY_ID[child].gender === 'm';
-  const sibling: StepId =
-    age === 'older' ? (isMale ? 'dai' : 'didi') : isMale ? 'bhai' : 'bahini';
+/** A cousin takes the brother or sister word, but is described through their parent. */
+export function makeCousinTerm(
+  branch: CousinBranch,
+  gender: Gender,
+  age: 'older' | 'younger',
+  sibling: Term
+): Term {
+  const child = gender === 'm' ? 'chhora' : 'chhori';
+  const description = gender === 'm' ? branch.son : branch.daughter;
+  const extra = branch.id === 'phupu' ? PHUPU_VARIANTS[siblingStep(gender, age)] : undefined;
   return {
-    kind: 'collapsed',
-    question,
-    links: [
-      ...links.slice(0, start),
-      { step: sibling, position, path: links.slice(start, end).flatMap((l) => l.path) },
-      ...links.slice(end)
-    ]
-  };
-}
-
-/**
- * The cousin rule is already one inference, so never stack it on a word that is itself
- * inferred or weakly sourced.
- */
-export function isSafeCousinBase(term: TermEntry): boolean {
-  return (
-    term.reviewStatus !== 'inferred' &&
-    term.reviewStatus !== 'single-source' &&
-    term.id !== 'amaju_husband'
-  );
-}
-
-/** Rewrites a term's label, reason and review note for a relative reached through a cousin. */
-export function makeViaCousinTerm(
-  base: TermEntry,
-  fullChain: readonly StepId[]
-): TermEntry {
-  const label = describeChainEnglish(fullChain);
-  const baseLabel = base.relationLabel.replace(/\s*\(.*\)$/, '');
-  const isCousin = base.id.startsWith('cousin_');
-  return {
-    ...base,
-    relationLabel: label.charAt(0).toUpperCase() + label.slice(1),
-    // "Uncle's son" would misdescribe a more distant cousin, so leave the description out.
-    descriptionDevanagari: isCousin ? undefined : base.descriptionDevanagari,
-    descriptionRoman: isCousin ? undefined : base.descriptionRoman,
-    reason: isCousin
-      ? `Nepali treats cousins like brothers and sisters, even distant ones, so you call this person ${base.roman}.`
-      : `Nepali treats cousins like brothers and sisters, so this person takes the same word as your ${baseLabel.charAt(0).toLowerCase()}${baseLabel.slice(1)}: ${base.roman}.`,
-    sources: [],
-    reviewStatus: 'inferred',
-    reviewNote: [
-      'Worked out from the rule that cousins use sibling words (Nepalgo, Bamsawali), not listed directly in our references.',
-      base.reviewNote
-    ]
-      .filter(Boolean)
-      .join(' ')
+    id: `cousin_${branch.id}_${gender}_${age}`,
+    section: 'cousins',
+    chains: branch.via.map((via) => `${via}.${child}`),
+    relationLabel: `${branch.label} ${gender === 'm' ? 'son' : 'daughter'}`,
+    search: 'cousin',
+    devanagari: sibling.devanagari,
+    roman: sibling.roman,
+    variants: [...(sibling.variants ?? []), ...(extra ? [{ ...extra, note: 'Omniglot' }] : [])],
+    description,
+    reason: `Nepali has no separate word for cousin, so you call ${age === 'older' ? 'an older' : 'a younger'} cousin ${sibling.roman} like a sibling and describe the relation as ${description.roman}.`,
+    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
+    ...(branch.id === 'phupu' && {
+      reviewStatus: 'disputed',
+      reviewNote:
+        'Bamsawali, Nepalgo, Naatri, and Nepalansh use sibling address (दाइ/भाइ/दिदी/बहिनी) with फुपूको छोरा/छोरी, while Omniglot lists भानिज दाइ/भाइ and भान्जी दिदी/बहिनी.'
+    })
   };
 }

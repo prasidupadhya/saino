@@ -1,8 +1,7 @@
-import type { CallBackResult, SpeakerGender } from '../kinship/index.ts';
+import type { CallBack, Gender } from '../kinship/index.ts';
 
 function describeYou(relationLabel: string): string {
-  const cleaned = relationLabel.replace(/\s*\((man|woman) speaking\)$/i, '');
-  return `You are their ${cleaned.charAt(0).toLowerCase()}${cleaned.slice(1)}`;
+  return `You are their ${relationLabel.charAt(0).toLowerCase()}${relationLabel.slice(1)}`;
 }
 
 /** The relative shouts back the word they use for you. */
@@ -10,8 +9,8 @@ export function CallbackBubble({
   callback,
   onSelectSpeaker
 }: {
-  callback: CallBackResult;
-  onSelectSpeaker: (speaker: SpeakerGender) => void;
+  callback: CallBack;
+  onSelectSpeaker: (speaker: Gender) => void;
 }) {
   return (
     <div className="bubble" data-testid="callback-box">
@@ -27,10 +26,10 @@ export function CallbackBubble({
             </span>
           </p>
           <p className="bubble-detail">
-            {callback.term.descriptionDevanagari && callback.term.descriptionRoman ? (
+            {callback.term.description ? (
               <>
-                Described as <span lang="ne">{callback.term.descriptionDevanagari}</span>{' '}
-                ({callback.term.descriptionRoman})
+                Described as <span lang="ne">{callback.term.description.devanagari}</span> (
+                {callback.term.description.roman})
               </>
             ) : (
               describeYou(callback.term.relationLabel)
@@ -60,7 +59,7 @@ export function CallbackBubble({
           </div>
         </>
       ) : (
-        <p className="bubble-detail">{callback.reason}</p>
+        <p className="bubble-detail">Saino does not have a verified word for their side yet.</p>
       )}
     </div>
   );

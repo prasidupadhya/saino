@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type {
-  DisambiguationAnswers,
-  QuestionKind,
-  ResolutionResult,
-  SpeakerGender,
-  StepId
+import {
+  genderAt,
+  type Answers,
+  type Gender,
+  type Question,
+  type Result,
+  type StepId
 } from '../kinship/index.ts';
 import { AnswerCard, ChangeAnswers } from './AnswerCard.tsx';
 import { BigWord, useWordSize } from './BigWord.tsx';
@@ -17,21 +18,21 @@ import { SisterSon, You } from './You.tsx';
 
 interface ResultStageProps {
   chain: readonly StepId[];
-  speaker: SpeakerGender | null;
-  answers: DisambiguationAnswers;
-  result: ResolutionResult;
+  speaker: Gender | null;
+  answers: Answers;
+  result: Result;
   focusResultSignal: number;
   trail: ReactNode;
-  onSelectSpeaker: (speaker: SpeakerGender) => void;
-  onAnswerQuestion: (questionKey: string, kind: QuestionKind, value: string) => void;
-  onLoadExample: (chain: StepId[], speakerOverride: SpeakerGender | null) => void;
+  onSelectSpeaker: (speaker: Gender) => void;
+  onAnswerQuestion: (question: Question, value: string) => void;
+  onLoadExample: (chain: StepId[], speakerOverride: Gender | null) => void;
 }
 
 const QUICK_EXAMPLES: {
   label: string;
   sub: string;
   chain: StepId[];
-  speakerOverride: SpeakerGender | null;
+  speakerOverride: Gender | null;
 }[] = [
   {
     label: 'आमा → दिदी → श्रीमान्',
@@ -76,7 +77,11 @@ function CopyLink() {
   );
 }
 
-function announce(result: ResolutionResult): string {
+const SELF_COPY = 'That chain loops right back to you.';
+const UNCOVERED_COPY =
+  'Saino does not cover this relation yet. We would rather say so plainly than guess a word.';
+
+function announce(result: Result): string {
   switch (result.kind) {
     case 'resolved': {
       const back =
@@ -88,10 +93,10 @@ function announce(result: ResolutionResult): string {
     case 'question':
       return result.question.prompt;
     case 'self':
-      return result.explanation;
+      return SELF_COPY;
     case 'uncovered':
-      return result.message;
-    default:
+      return UNCOVERED_COPY;
+    case 'empty':
       return '';
   }
 }
@@ -123,13 +128,10 @@ export function ResultStage({
   // A new answer drops a new word. The relative only climbs up again when it is someone else.
   const landKey = `${chain.join('.')}-${JSON.stringify(answers)}`;
 
-  // Only the question itself is a headline. Anything after it explains.
-  const prompt = result.kind === 'question' ? result.question.prompt : '';
-  const ask = prompt.slice(0, prompt.indexOf('?') + 1) || prompt;
-  const detail = prompt.slice(ask.length).trim();
-
   const relative =
-    result.kind === 'resolved' ? castFor(result.canonicalChain, result.targetGender) : null;
+    result.kind === 'resolved'
+      ? castFor(result.chain, genderAt(result.chain, speaker ?? 'm'))
+      : null;
 
   return (
     <>
@@ -167,19 +169,20 @@ export function ResultStage({
           </>
         ) : result.kind === 'question' ? (
           <>
-            {result.question.id === 'speaker' ? (
+            {result.question.kind === 'speaker' ? (
               <You speaker={speaker} />
             ) : (
               <Ledge who="hajurama" mood="idle" />
             )}
-            {title(ask)}
+            {title(result.question.prompt)}
             <p className="poster-copy">
-              {detail || 'Nepali uses a different word depending on this detail.'}
+              {(result.question.kind === 'speaker' ? result.question.detail : undefined) ||
+                'Nepali uses a different word depending on this detail.'}
             </p>
             <QuestionOptions
               question={result.question}
               selected={
-                result.question.id === 'speaker' ? speaker : answers[result.question.key]
+                result.question.kind === 'speaker' ? speaker : answers[result.question.position]
               }
               size="main"
               onAnswer={onAnswerQuestion}
@@ -189,13 +192,13 @@ export function ResultStage({
           <>
             <You speaker={speaker} />
             {title('That’s you')}
-            <p className="poster-copy">{result.explanation}</p>
+            <p className="poster-copy">{SELF_COPY}</p>
           </>
         ) : result.kind === 'uncovered' ? (
           <>
             <Ledge who="hajurbuba" mood="oops" />
             {title('Not\u00a0covered yet')}
-            <p className="poster-copy">{result.message}</p>
+            <p className="poster-copy">{UNCOVERED_COPY}</p>
           </>
         ) : (
           <>
@@ -228,10 +231,10 @@ export function ResultStage({
 
       {result.kind === 'resolved' ? (
         <AnswerCard result={result} answers={answers} onAnswerQuestion={onAnswerQuestion} />
-      ) : result.kind === 'self' && result.activeQuestions?.length ? (
+      ) : result.kind === 'self' && result.answered.length > 0 ? (
         <div className="poster-card answer-card">
           <ChangeAnswers
-            questions={result.activeQuestions}
+            questions={result.answered}
             answers={answers}
             onAnswerQuestion={onAnswerQuestion}
           />

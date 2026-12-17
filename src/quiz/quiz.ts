@@ -1,77 +1,234 @@
 import {
-  adaptChainForSpeaker,
-  describeChainEnglish,
+  adaptChain,
+  chainsOf,
+  COUSINS,
+  describeChain,
+  genderAt,
   resolveRelation,
-  type SpeakerGender,
+  TERMS,
+  type Answers,
+  type Gender,
   type StepId,
-  type TermEntry
+  type Term,
+  type Word
 } from '../kinship/index.ts';
 
 export const QUIZ_LENGTH = 10;
 
+type QuestionMode = 'forward' | 'back' | 'describe';
+
 interface PoolItem {
-  chain: string;
-  /** 'back' asks what the relative calls you. */
-  ask?: 'back';
-  /** Cousins only. */
-  age?: 'older' | 'younger';
+  chain: readonly StepId[];
+  mode: QuestionMode;
+  /** Position of the cousin step when the question specifies whether that cousin is older or younger. */
+  age?: { position: number; value: 'older' | 'younger' };
+  /** True when the prompt relies on the inferred cousin-as-sibling rule. */
+  viaCousin?: boolean;
 }
 
 /**
- * Challenge links store positions in this list, so only ever ADD to the end.
- * Wife and husband swap for the other speaker, so both friends get the same question.
- * Words our sources really argue about are left out: a quiz should not mark those wrong.
+ * Terms that sources genuinely argue about (different main word across saved pages) are skipped
+ * as quiz answers, except speaker-split traps where we filter out the other source's unsplit word.
  */
-const POOL: readonly PoolItem[] = [
-  { chain: 'didi.chhora' },
-  { chain: 'didi.chhori' },
-  { chain: 'bahini.chhora' },
-  { chain: 'bahini.chhori' },
-  { chain: 'buba.buba' },
-  { chain: 'ama.ama' },
-  { chain: 'buba.buba.buba' },
-  { chain: 'buba.dai' },
-  { chain: 'buba.dai.shrimati' },
-  { chain: 'buba.bhai' },
-  { chain: 'buba.bhai.shrimati' },
-  { chain: 'buba.didi' },
-  { chain: 'buba.bahini' },
-  { chain: 'buba.didi.shriman' },
-  { chain: 'ama.dai' },
-  { chain: 'ama.bhai' },
-  { chain: 'ama.bhai.shrimati' },
-  { chain: 'ama.didi' },
-  { chain: 'ama.didi.shriman' },
-  { chain: 'ama.bahini' },
-  { chain: 'dai.shrimati' },
-  { chain: 'didi.shriman' },
-  { chain: 'dai.chhora' },
-  { chain: 'bhai.chhori' },
-  { chain: 'chhora.shrimati' },
-  { chain: 'chhori.shriman' },
-  { chain: 'chhori.chhora' },
-  { chain: 'chhora.chhori' },
-  { chain: 'shrimati.buba' },
-  { chain: 'shrimati.ama' },
-  { chain: 'shrimati.dai' },
-  { chain: 'shrimati.bhai' },
-  { chain: 'shrimati.bahini' },
-  { chain: 'chhora.shrimati.buba' },
-  { chain: 'chhori.shriman.ama' },
-  { chain: 'ama.bhai.chhora', age: 'older' },
-  { chain: 'buba.bhai.chhori', age: 'older' },
-  { chain: 'ama.didi.chhora', age: 'younger' },
-  { chain: 'buba.didi.chhori', age: 'younger' },
-  { chain: 'ama.bhai', ask: 'back' },
-  { chain: 'buba.bhai', ask: 'back' },
-  { chain: 'buba.buba', ask: 'back' },
-  { chain: 'shrimati.buba', ask: 'back' },
-  { chain: 'dai.shrimati', ask: 'back' },
-  { chain: 'didi.shriman', ask: 'back' }
-];
+const SKIP_QUIZ_TERMS = new Set([
+  'jethisasu',
+  'amaju_husband',
+  'sanobuba',
+  'panati',
+  'panatini',
+  'bhaibuhari',
+  'bahinijwain',
+  'sadhu_dai',
+  'solti',
+  'soltini',
+  'jethan_didi',
+  'sala_wife',
+  'nandebhai',
+  'thulohajurbuba',
+  'kanchhahajurbuba',
+  'jethihajurama',
+  'kanchhihajurama',
+  'natibuhari',
+  'natijwain'
+]);
 
-/** Sister's children: the word that changes most between a man and a woman. */
-const SPEAKER_TRAPS = [0, 1, 2, 3];
+const SPEAKER_SPLIT_IDS = new Set([
+  'bhanja',
+  'bhanji',
+  'bhatija',
+  'bhatiji',
+  'bhada',
+  'bhadai',
+  'sister_chhora_f',
+  'sister_chhori_f'
+]);
+
+/** Extra wrong-answer exclusions so a quiz never marks another source's accepted word wrong. */
+const ALSO_ACCEPTED: Record<string, string[]> = {
+  bhada: ['भतिजा', 'भतिजो', 'भदाहा'],
+  bhadai: ['भतिजी', 'भदैनी'],
+  thuliama_maternal: ['सानीमा', 'सानीआमा'],
+  thulobuba_maternal: ['सानाबा', 'सानोबुबा']
+};
+
+function isQuizSafeTerm(term: Term, allowInferred: boolean): boolean {
+  if (SKIP_QUIZ_TERMS.has(term.id)) return false;
+  if (term.reviewStatus === 'single-source') return false;
+  if (term.reviewStatus === 'inferred' && !allowInferred) return false;
+  return true;
+}
+
+function answersFor(item: PoolItem): Answers {
+  return item.age ? { [item.age.position]: item.age.value } : {};
+}
+
+function chainFor(item: PoolItem, speaker: Gender): StepId[] {
+  return adaptChain(item.chain, speaker);
+}
+
+/** Canonicalizes spousal-side chains so man and woman share one pool slot (swapped via adaptChain). */
+function canonicalPoolKey(item: PoolItem): string {
+  const c = adaptChain(item.chain, 'm').join('.');
+  const agePart = item.age ? `@${item.age.position}:${item.age.value}` : '';
+  return `${item.mode}:${c}${agePart}`;
+}
+
+function buildPool(): readonly PoolItem[] {
+  const items: PoolItem[] = [];
+  const seen = new Set<string>();
+
+  const tryAdd = (item: PoolItem) => {
+    const key = canonicalPoolKey(item);
+    if (seen.has(key)) return;
+    const answers = answersFor(item);
+    for (const speaker of ['m', 'f'] as const) {
+      const chain = chainFor(item, speaker);
+      const res = resolveRelation(chain, speaker, answers);
+      if (res.kind !== 'resolved' || res.callback.kind !== 'resolved') return;
+      if (item.mode === 'describe') {
+        if (!res.term.description) return;
+      } else {
+        const target = item.mode === 'back' ? res.callback.term : res.term;
+        if (!isQuizSafeTerm(target, Boolean(item.viaCousin))) return;
+      }
+    }
+    seen.add(key);
+    items.push(item);
+  };
+
+  // 1. Classic speaker traps first (positions 0..3) so every quiz always gets a real speaker trap.
+  for (const chain of [
+    ['didi', 'chhora'],
+    ['didi', 'chhori'],
+    ['bahini', 'chhora'],
+    ['bahini', 'chhori']
+  ] as StepId[][]) {
+    tryAdd({ chain, mode: 'forward' });
+  }
+
+  // 2. Direct relations from TERMS (length >= 2) in both forward and call-back directions.
+  for (const term of TERMS) {
+    if (term.reviewStatus === 'inferred' || term.reviewStatus === 'single-source') continue;
+    for (const chain of chainsOf(term)) {
+      if (chain.length < 2) continue;
+      tryAdd({ chain, mode: 'forward' });
+      tryAdd({ chain, mode: 'back' });
+    }
+  }
+
+  // 3. Cousins: forward address (older/younger), call-back (older/younger), and relation description.
+  for (const cousin of COUSINS) {
+    for (const chain of chainsOf(cousin.older)) {
+      for (const value of ['older', 'younger'] as const) {
+        tryAdd({ chain, mode: 'forward', age: { position: 2, value } });
+        tryAdd({ chain, mode: 'back', age: { position: 2, value } });
+      }
+      tryAdd({ chain, mode: 'describe', age: { position: 2, value: 'older' } });
+    }
+  }
+
+  // 4. Real everyday 4-step relations through a cousin (spouse, children, parent's cousin, spouse's cousin).
+  const cousinChains = COUSINS.flatMap((c) => chainsOf(c.older));
+  for (const cChain of cousinChains) {
+    const childStep = cChain[2]!;
+    // Elder cousin's spouse (bhauju / bhinaju) — forward & back
+    const spouseStep: StepId = childStep === 'chhora' ? 'shrimati' : 'shriman';
+    tryAdd({
+      chain: [...cChain, spouseStep],
+      mode: 'forward',
+      age: { position: 2, value: 'older' },
+      viaCousin: true
+    });
+    tryAdd({
+      chain: [...cChain, spouseStep],
+      mode: 'back',
+      age: { position: 2, value: 'older' },
+      viaCousin: true
+    });
+
+    // Cousin's children (bhanja / bhanji / bhatija / bhatiji / bhada / bhadai / chhora / chhori)
+    for (const grandChild of ['chhora', 'chhori'] as const) {
+      tryAdd({
+        chain: [...cChain, grandChild],
+        mode: 'forward',
+        viaCousin: true
+      });
+    }
+  }
+
+  // Parent's cousins (father's cousin -> thulobuba/kaka/phupu; mother's cousin -> mama/thuliama/saniama)
+  const parentCousinSeeds: [StepId[], ('older' | 'younger')[]][] = [
+    [['buba', 'buba', 'dai', 'chhora'], ['older', 'younger']],
+    [['buba', 'buba', 'bhai', 'chhora'], ['older', 'younger']],
+    [['buba', 'buba', 'didi', 'chhora'], ['older', 'younger']],
+    [['buba', 'buba', 'dai', 'chhori'], []],
+    [['buba', 'buba', 'bhai', 'chhori'], []],
+    [['buba', 'ama', 'bhai', 'chhori'], []],
+    [['ama', 'buba', 'bhai', 'chhora'], []],
+    [['ama', 'ama', 'didi', 'chhora'], []],
+    [['ama', 'ama', 'bahini', 'chhora'], []],
+    [['ama', 'ama', 'didi', 'chhori'], ['older', 'younger']],
+    [['ama', 'buba', 'dai', 'chhori'], ['older', 'younger']],
+    [['ama', 'ama', 'bhai', 'chhori'], ['older', 'younger']]
+  ];
+  for (const [chain, ages] of parentCousinSeeds) {
+    if (ages.length === 0) {
+      tryAdd({ chain, mode: 'forward', viaCousin: true });
+      tryAdd({ chain, mode: 'back', viaCousin: true });
+    } else {
+      for (const value of ages) {
+        tryAdd({ chain, mode: 'forward', age: { position: 3, value }, viaCousin: true });
+        tryAdd({ chain, mode: 'back', age: { position: 3, value }, viaCousin: true });
+      }
+    }
+  }
+
+  // Spouse's cousins (wife's / husband's cousin -> jethan/sala/sali/jethaju/dewar/amaju/nanda)
+  for (const branch of [
+    ['buba', 'dai'],
+    ['buba', 'bhai'],
+    ['buba', 'didi'],
+    ['ama', 'bhai'],
+    ['ama', 'didi'],
+    ['ama', 'bahini']
+  ] as StepId[][]) {
+    for (const child of ['chhora', 'chhori'] as const) {
+      for (const value of ['older', 'younger'] as const) {
+        tryAdd({
+          chain: ['shrimati', ...branch, child],
+          mode: 'forward',
+          age: { position: 3, value },
+          viaCousin: true
+        });
+      }
+    }
+  }
+
+  return items;
+}
+
+export const QUIZ_POOL: readonly PoolItem[] = buildPool();
+export const QUIZ_POOL_SIZE = QUIZ_POOL.length;
 
 export interface QuizWord {
   devanagari: string;
@@ -85,46 +242,49 @@ export interface QuizQuestion {
   why: string;
   /** The relation, for opening it in the builder. */
   chain: StepId[];
-  answers: Record<string, string>;
+  answers: Answers;
 }
 
 interface Solved {
-  term: TermEntry;
-  gender: SpeakerGender;
+  term: Term;
+  word: Word;
+  gender: Gender;
+  generation: number;
 }
 
-function chainFor(item: PoolItem, speaker: SpeakerGender): StepId[] {
-  return adaptChainForSpeaker(item.chain.split('.') as StepId[], speaker);
+const solvedCache = { m: new Map<PoolItem, Solved>(), f: new Map<PoolItem, Solved>() };
+
+function stepGeneration(chain: readonly StepId[], mode: QuestionMode): number {
+  const up = chain.filter((s) => s === 'buba' || s === 'ama').length;
+  const down = chain.filter((s) => s === 'chhora' || s === 'chhori').length;
+  return mode === 'back' ? down - up : up - down;
 }
 
-function ageAnswers(item: PoolItem): Record<string, string> {
-  return item.age ? { 'relativeAge:2': item.age } : {};
-}
-
-const solved = { m: new Map<PoolItem, Solved>(), f: new Map<PoolItem, Solved>() };
-
-function solve(item: PoolItem, speaker: SpeakerGender): Solved {
-  const known = solved[speaker].get(item);
-  if (known) return known;
-  const result = resolveRelation(chainFor(item, speaker), speaker, ageAnswers(item));
-  if (result.kind !== 'resolved' || result.callback.kind !== 'resolved') {
-    throw new Error(`Quiz item has no single answer: ${item.chain}`);
+function solveItem(item: PoolItem, speaker: Gender): Solved {
+  const cached = solvedCache[speaker].get(item);
+  if (cached) return cached;
+  const chain = chainFor(item, speaker);
+  const res = resolveRelation(chain, speaker, answersFor(item));
+  if (res.kind !== 'resolved' || res.callback.kind !== 'resolved') {
+    throw new Error(`Quiz item has no single answer: ${item.chain.join('.')}`);
   }
-  const answer: Solved =
-    item.ask === 'back'
-      ? { term: result.callback.term, gender: speaker }
-      : { term: result.term, gender: result.targetGender };
-  solved[speaker].set(item, answer);
-  return answer;
+  const term = item.mode === 'back' ? res.callback.term : res.term;
+  const word = item.mode === 'describe' ? term.description! : { devanagari: term.devanagari, roman: term.roman };
+  const gender = item.mode === 'back' ? speaker : genderAt(chain, speaker);
+  const entry: Solved = { term, word, gender, generation: stepGeneration(chain, item.mode) };
+  solvedCache[speaker].set(item, entry);
+  return entry;
 }
 
-/** Steps up (parents) or down (children) the family tree, seen from whoever says the word. */
-function generation(item: PoolItem): number {
-  const steps = item.chain.split('.');
-  const up = steps.filter((s) => s === 'buba' || s === 'ama').length;
-  const down = steps.filter((s) => s === 'chhora' || s === 'chhori').length;
-  return item.ask === 'back' ? down - up : up - down;
-}
+/** Indices of speaker-dependent questions (man and woman get different Nepali words). */
+const SPEAKER_TRAP_INDICES: readonly number[] = QUIZ_POOL.flatMap((item, index) => {
+  if (item.mode === 'describe') return [];
+  const m = solveItem(item, 'm');
+  const f = solveItem(item, 'f');
+  return m.word.devanagari !== f.word.devanagari && item.chain[0] !== 'shrimati' && item.chain[0] !== 'shriman'
+    ? [index]
+    : [];
+});
 
 function makeRandom(seedText: string): () => number {
   let seed = 2166136261;
@@ -141,53 +301,112 @@ function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    [copy[i], copy[j]] = [copy[j]!, copy[i]!];
   }
   return copy;
 }
 
-// Many families call in-laws, nieces and nephews by these, so they are never "wrong" options.
+// Many families call in-laws, nieces and nephews by these, so they are never "wrong" options
+// unless the question itself is a sibling/cousin address question or speaker trap.
 const CLOSE_FAMILY = new Set(['दाइ', 'भाइ', 'दिदी', 'बहिनी', 'छोरा', 'छोरी']);
-const SIBLING_WORDS: QuizWord[] = [
+const SIBLING_WORDS: readonly QuizWord[] = [
   { devanagari: 'दाइ', roman: 'dai' },
   { devanagari: 'भाइ', roman: 'bhai' },
   { devanagari: 'दिदी', roman: 'didi' },
   { devanagari: 'बहिनी', roman: 'bahini' }
 ];
 
-function toWord({ devanagari, roman }: QuizWord): QuizWord {
+const COUSIN_DESCRIPTIONS: Record<Gender, readonly QuizWord[]> = {
+  m: COUSINS.filter((c) => c.older.id.includes('_m_')).map((c) => c.older.description!),
+  f: COUSINS.filter((c) => c.older.id.includes('_f_')).map((c) => c.older.description!)
+};
+
+/** Pre-indexed unique distractor candidates by gender and generation for O(1) option generation. */
+interface DistractorBank {
+  word: QuizWord;
+  gender: Gender;
+  generation: number;
+}
+
+const DISTRACTOR_BANK: readonly DistractorBank[] = (() => {
+  const byKey = new Map<string, DistractorBank>();
+  for (const term of TERMS) {
+    if (CLOSE_FAMILY.has(term.devanagari)) continue;
+    if (term.devanagari === 'बुबा' || term.devanagari === 'आमा') continue;
+    if (term.reviewStatus === 'single-source' || term.reviewStatus === 'inferred') continue;
+    const [chain] = chainsOf(term);
+    if (!chain || chain.length < 2) continue;
+    const gender = genderAt(chain, term.speaker ?? 'm');
+    const key = `${gender}:${term.devanagari}`;
+    if (!byKey.has(key)) {
+      byKey.set(key, {
+        word: { devanagari: term.devanagari, roman: term.roman },
+        gender,
+        generation: stepGeneration(chain, 'forward')
+      });
+    }
+  }
+  return [...byKey.values()];
+})();
+
+function toWord({ devanagari, roman }: Word): QuizWord {
   return { devanagari, roman };
 }
 
-function makeOptions(index: number, speaker: SpeakerGender, random: () => number): QuizWord[] {
-  const item = POOL[index];
-  if (item.age) return shuffle(SIBLING_WORDS, random);
+function makeOptions(index: number, speaker: Gender, random: () => number): QuizWord[] {
+  const item = QUIZ_POOL[index]!;
+  const solved = solveItem(item, speaker);
 
-  const { term, gender } = solve(item, speaker);
-  const options = [toWord(term)];
-  const add = (word: QuizWord) => {
-    const alsoRight =
-      term.variants.some((v) => v.devanagari === word.devanagari) ||
-      (!SPEAKER_TRAPS.includes(index) && term.reviewNote?.includes(word.devanagari));
-    if (alsoRight || options.some((o) => o.devanagari === word.devanagari)) return;
-    options.push(toWord(word));
+  if (item.mode === 'describe') {
+    const others = shuffle(
+      COUSIN_DESCRIPTIONS[solved.gender].filter((w) => w.devanagari !== solved.word.devanagari),
+      random
+    );
+    return shuffle([toWord(solved.word), ...others.slice(0, 3)], random);
+  }
+
+  if (item.chain.length === 3 && item.age) {
+    return shuffle(SIBLING_WORDS, random);
+  }
+
+  const { term, word, gender, generation } = solved;
+  const options: QuizWord[] = [toWord(word)];
+  const blocked = new Set<string>([
+    word.devanagari,
+    ...(term.variants ?? []).map((v) => v.devanagari),
+    ...(ALSO_ACCEPTED[term.id] ?? [])
+  ]);
+
+  const add = (candidate: Word) => {
+    if (blocked.has(candidate.devanagari)) return;
+    if (!SPEAKER_SPLIT_IDS.has(term.id) && term.reviewNote?.includes(candidate.devanagari)) return;
+    blocked.add(candidate.devanagari);
+    options.push(toWord(candidate));
   };
 
-  // The best wrong answer is the word the other speaker would use.
-  if (item.ask !== 'back') {
-    const other = solve(item, speaker === 'm' ? 'f' : 'm');
-    if (other.gender === gender) add(other.term);
+  // Best distractor: what the other speaker uses for the same relation.
+  if (item.mode === 'forward') {
+    const other = solveItem(item, speaker === 'm' ? 'f' : 'm');
+    if (other.gender === gender) add(other.word);
   }
-  // After that, people of the same generation are the hardest to tell apart.
-  const distance = (other: PoolItem) => Math.abs(generation(other) - generation(item));
-  const others = shuffle(POOL, random).sort((a, b) => distance(a) - distance(b));
-  for (const other of others) {
+
+  // Next best: same gender, closest generation.
+  const candidates = shuffle(
+    DISTRACTOR_BANK.filter((d) => d.gender === gender),
+    random
+  ).sort((a, b) => Math.abs(a.generation - generation) - Math.abs(b.generation - generation));
+
+  for (const candidate of candidates) {
     if (options.length === 4) break;
-    const candidate = solve(other, speaker);
-    if (candidate.gender === gender && !CLOSE_FAMILY.has(candidate.term.devanagari)) {
-      add(candidate.term);
-    }
+    add(candidate.word);
   }
+
+  // Fallback for sibling/child answers if needed
+  for (const fallback of SIBLING_WORDS) {
+    if (options.length === 4) break;
+    add(fallback);
+  }
+
   return shuffle(options, random);
 }
 
@@ -195,46 +414,131 @@ function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-function makeQuestion(index: number, speaker: SpeakerGender, seed: string): QuizQuestion {
-  const item = POOL[index];
+function buildPrompt(item: PoolItem, chain: StepId[]): string {
+  const person = `your ${describeChain(chain)}`;
+  if (item.mode === 'describe') {
+    return `How do you describe ${person} in Nepali?`;
+  }
+
+  if (!item.age) {
+    return item.mode === 'back'
+      ? `What does ${person} call you?`
+      : `What do you call ${person}?`;
+  }
+
+  const { position, value } = item.age;
+  // Direct 3-step cousin (position 2, chain length 3)
+  if (chain.length === 3 && position === 2) {
+    return item.mode === 'back'
+      ? `What does ${person} (${value} than you) call you?`
+      : `What do you call ${person}, who is ${value} than you?`;
+  }
+
+  // 4-step chain where position 2 is a cousin of the speaker (e.g. ama.bhai.chhora.shrimati)
+  if (position === 2) {
+    const pronoun = chain[2] === 'chhora' ? 'he' : 'she';
+    return item.mode === 'back'
+      ? `What does ${person} call you (if ${pronoun} is ${value} than you)?`
+      : `What do you call ${person} (if ${pronoun} is ${value} than you)?`;
+  }
+
+  // 4-step chain where position 3 is a cousin of the first node (father's, mother's, or spouse's cousin)
+  const anchor = describeChain(chain.slice(0, 1));
+  return item.mode === 'back'
+    ? `What does ${person} (${value} than your ${anchor}) call you?`
+    : `What do you call ${person}, who is ${value} than your ${anchor}?`;
+}
+
+function makeQuestion(index: number, speaker: Gender, seed: string): QuizQuestion {
+  const item = QUIZ_POOL[index]!;
   const chain = chainFor(item, speaker);
-  const { term } = solve(item, speaker);
-  const person = `your ${describeChainEnglish(chain)}`;
-  const relation = lowerFirst(term.relationLabel.replace(/ \(.*\)$/, ''));
+  const { term, word } = solveItem(item, speaker);
+  const relation = lowerFirst(term.relationLabel);
+
+  let why: string;
+  if (item.mode === 'describe') {
+    why = `In Nepali you call a cousin by a sibling word, and describe the relation as ${word.roman}.`;
+  } else if (item.mode === 'back') {
+    why = `To them you are their ${relation}, so they say ${term.roman}.`;
+  } else {
+    why = term.reason;
+  }
 
   return {
-    prompt:
-      item.ask === 'back'
-        ? `What does ${person} call you?`
-        : `What do you call ${person}${item.age ? `, who is ${item.age} than you` : ''}?`,
+    prompt: buildPrompt(item, chain),
     options: makeOptions(index, speaker, makeRandom(`${seed}/${index}`)),
-    answer: toWord(term),
-    why:
-      item.ask === 'back'
-        ? `To them you are their ${relation}, so they say ${term.roman}.`
-        : term.reason,
+    answer: toWord(word),
+    why,
     chain,
-    answers: ageAnswers(item)
+    answers: answersFor(item)
   };
 }
 
-/** Ten random questions as a short code: two base-36 characters for each place in POOL. */
-export function newQuizCode(random: () => number = Math.random): string {
-  const trap = SPEAKER_TRAPS[Math.floor(random() * SPEAKER_TRAPS.length)];
-  const rest = shuffle([...POOL.keys()].filter((i) => i !== trap), random);
-  return shuffle([trap, ...rest.slice(0, QUIZ_LENGTH - 1)], random)
+/**
+ * Ten diverse random questions as a short 20-char base-36 code (2 chars per index, up to 1,296 items).
+ * Pass `avoid` (recently played indices) to prevent back-to-back repeats across rounds.
+ */
+export function newQuizCode(
+  random: () => number = Math.random,
+  avoid: readonly number[] = []
+): string {
+  const avoidSet = new Set(avoid);
+  const freshTraps = SPEAKER_TRAP_INDICES.filter((i) => !avoidSet.has(i));
+  const trapPool = freshTraps.length > 0 ? freshTraps : SPEAKER_TRAP_INDICES;
+  const trap = trapPool[Math.floor(random() * trapPool.length)]!;
+
+  const chosen: number[] = [trap];
+  const answerCounts = new Map<string, number>();
+  const recordWord = (idx: number) => {
+    const w = solveItem(QUIZ_POOL[idx]!, 'm').word.devanagari;
+    answerCounts.set(w, (answerCounts.get(w) ?? 0) + 1);
+  };
+  recordWord(trap);
+
+  const allRest = [...QUIZ_POOL.keys()].filter((i) => i !== trap);
+  const freshRest = shuffle(
+    allRest.filter((i) => !avoidSet.has(i)),
+    random
+  );
+  const staleRest = shuffle(
+    allRest.filter((i) => avoidSet.has(i)),
+    random
+  );
+  const ordered = [...freshRest, ...staleRest];
+
+  // First pass: keep answers varied (at most 1 per Devanagari answer word) and cap cousin-rule chains at 3.
+  let cousinRuleCount = QUIZ_POOL[trap]!.viaCousin ? 1 : 0;
+  for (const idx of ordered) {
+    if (chosen.length === QUIZ_LENGTH) break;
+    const item = QUIZ_POOL[idx]!;
+    if (item.viaCousin && cousinRuleCount >= 3) continue;
+    const w = solveItem(item, 'm').word.devanagari;
+    if ((answerCounts.get(w) ?? 0) >= 1) continue;
+    chosen.push(idx);
+    recordWord(idx);
+    if (item.viaCousin) cousinRuleCount++;
+  }
+
+  // Fallback pass if pool/filter was tight
+  for (const idx of ordered) {
+    if (chosen.length === QUIZ_LENGTH) break;
+    if (chosen.includes(idx)) continue;
+    chosen.push(idx);
+  }
+
+  return shuffle(chosen, random)
     .map((i) => i.toString(36).padStart(2, '0'))
     .join('');
 }
 
-function decodeQuizCode(code: string): number[] | null {
+export function decodeQuizCode(code: string): number[] | null {
   if (!/^[0-9a-z]+$/.test(code) || code.length !== QUIZ_LENGTH * 2) return null;
   const indexes = code.match(/../g)!.map((pair) => parseInt(pair, 36));
-  const valid = indexes.every((i) => i < POOL.length) && new Set(indexes).size === QUIZ_LENGTH;
+  const valid = indexes.every((i) => i < QUIZ_POOL.length) && new Set(indexes).size === QUIZ_LENGTH;
   return valid ? indexes : null;
 }
 
-export function buildQuiz(code: string, speaker: SpeakerGender): QuizQuestion[] {
+export function buildQuiz(code: string, speaker: Gender): QuizQuestion[] {
   const indexes = decodeQuizCode(code);
   if (!indexes) throw new Error('Bad quiz code');
   return indexes.map((i) => makeQuestion(i, speaker, code));

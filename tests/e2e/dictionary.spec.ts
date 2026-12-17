@@ -38,6 +38,13 @@ for (const width of [360, 768, 1440]) {
     await expect(page.getByTestId('result-devanagari')).toHaveText('फुपू');
     await page.goBack();
     await expect(page.getByRole('searchbox', { name: 'Search' })).toBeVisible();
+
+    // Switching to Man and opening Mother-in-law opens सासू (never a broken link)
+    await page.getByRole('button', { name: 'Man', exact: true }).click();
+    await search.fill('mother-in-law');
+    await page.locator('[data-entry="sasu"] a').click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByTestId('result-devanagari')).toHaveText('सासू');
     expect(errors).toEqual([]);
   });
 

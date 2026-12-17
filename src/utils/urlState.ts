@@ -1,16 +1,17 @@
 import {
   isStepId,
-  isValidChainForSpeaker,
-  MAX_UI_STEPS,
-  type DisambiguationAnswers,
-  type SpeakerGender,
+  isValidChain,
+  MAX_STEPS,
+  type Answer,
+  type Answers,
+  type Gender,
   type StepId
 } from '../kinship/index.ts';
 
 export interface AppUrlState {
-  speaker: SpeakerGender | null;
+  speaker: Gender | null;
   chain: StepId[];
-  answers: DisambiguationAnswers;
+  answers: Answers;
 }
 
 export interface ParsedUrlResult {
@@ -18,24 +19,24 @@ export interface ParsedUrlResult {
   linkError: string | null;
 }
 
-const VALID_ANSWER_VALUES = new Set(['older', 'younger', 'self', 'same']);
-const VALID_ANSWER_KINDS = new Set(['relativeAge', 'selfOrSibling', 'parentBranch']);
+function normalizeAnswer(raw: string | null): Answer | null {
+  if (raw === 'older' || raw === 'younger' || raw === 'same') return raw;
+  if (raw === 'self') return 'same';
+  return null;
+}
 
-function parseAnswersParam(raw: string, chainLength: number): DisambiguationAnswers {
-  const answers: DisambiguationAnswers = {};
+function parseAnswersParam(raw: string, chainLength: number): Record<number, Answer> {
+  const answers: Record<number, Answer> = {};
   for (const entry of raw.split(',')) {
     const parts = entry.split(':');
-    if (parts.length !== 3) continue;
-    const [kind, posStr, val] = parts;
+    // Accept both compact "2:older" and legacy "relativeAge:2:older"
+    const posStr = parts.length === 2 ? parts[0] : parts.length === 3 ? parts[1] : null;
+    const valRaw = parts.length === 2 ? parts[1] : parts.length === 3 ? parts[2] : null;
+    if (posStr === null || valRaw === null) continue;
     const pos = Number(posStr);
-    if (
-      VALID_ANSWER_KINDS.has(kind) &&
-      Number.isInteger(pos) &&
-      pos >= 0 &&
-      pos < chainLength &&
-      VALID_ANSWER_VALUES.has(val)
-    ) {
-      answers[`${kind}:${pos}`] = val;
+    const val = normalizeAnswer(valRaw);
+    if (Number.isInteger(pos) && pos >= 0 && pos < chainLength && val !== null) {
+      answers[pos] = val;
     }
   }
   return answers;
@@ -45,7 +46,7 @@ export function parseUrlState(search: string): ParsedUrlResult {
   const params = new URLSearchParams(search);
 
   const meRaw = params.get('me');
-  let speaker: SpeakerGender | null = null;
+  let speaker: Gender | null = null;
   if (meRaw !== null) {
     if (meRaw === 'm' || meRaw === 'f') {
       speaker = meRaw;
@@ -61,10 +62,10 @@ export function parseUrlState(search: string): ParsedUrlResult {
   const chain: StepId[] = [];
   if (chainRaw !== null && chainRaw.length > 0) {
     const tokens = chainRaw.split('.');
-    if (tokens.length > MAX_UI_STEPS) {
+    if (tokens.length > MAX_STEPS) {
       return {
         state: { speaker, chain: [], answers: {} },
-        linkError: `This link has more than ${MAX_UI_STEPS} steps and could not be opened.`
+        linkError: `This link has more than ${MAX_STEPS} steps and could not be opened.`
       };
     }
     for (const token of tokens) {
@@ -77,7 +78,7 @@ export function parseUrlState(search: string): ParsedUrlResult {
       chain.push(token);
     }
 
-    if (!isValidChainForSpeaker(chain, speaker)) {
+    if (!isValidChain(chain, speaker)) {
       return {
         state: { speaker, chain: [], answers: {} },
         linkError: 'This link contains a step that does not match the chain or speaker.'
@@ -85,25 +86,18 @@ export function parseUrlState(search: string): ParsedUrlResult {
     }
   }
 
-  let answers: DisambiguationAnswers = {};
+  let answers: Record<number, Answer> = {};
   const packed = params.get('a');
   if (packed && chain.length > 0) {
     answers = parseAnswersParam(packed, chain.length);
   } else if (chain.length > 0) {
-    // Support short human-readable legacy params (?age=older, ?who=older, ?branch=older)
     const lastPos = chain.length - 1;
-    const age = params.get('age');
-    if (age === 'older' || age === 'younger') {
-      answers[`relativeAge:${lastPos}`] = age;
-    }
-    const who = params.get('who');
-    if (who === 'self' || who === 'older' || who === 'younger') {
-      answers[`selfOrSibling:${Math.min(1, lastPos)}`] = who;
-    }
-    const branch = params.get('branch');
-    if (branch === 'same' || branch === 'older' || branch === 'younger') {
-      answers[`parentBranch:${lastPos}`] = branch;
-    }
+    const age = normalizeAnswer(params.get('age'));
+    if (age && age !== 'same') answers[lastPos] = age;
+    const who = normalizeAnswer(params.get('who'));
+    if (who) answers[Math.min(1, lastPos)] = who;
+    const branch = normalizeAnswer(params.get('branch'));
+    if (branch) answers[lastPos] = branch;
   }
 
   return {
@@ -114,69 +108,45 @@ export function parseUrlState(search: string): ParsedUrlResult {
 
 export function serializeUrlState(state: AppUrlState): string {
   const params = new URLSearchParams();
-  if (state.speaker) {
-    params.set('me', state.speaker);
-  }
-  if (state.chain.length > 0) {
-    params.set('c', state.chain.join('.'));
-  }
+  if (state.speaker) params.set('me', state.speaker);
+  if (state.chain.length > 0) params.set('c', state.chain.join('.'));
 
-  const answerEntries = Object.entries(state.answers)
-    .filter(([key, val]) => {
-      const [kind, posStr] = key.split(':');
-      const pos = Number(posStr);
-      return (
-        VALID_ANSWER_KINDS.has(kind) &&
-        Number.isInteger(pos) &&
-        pos >= 0 &&
-        pos < state.chain.length &&
-        VALID_ANSWER_VALUES.has(val)
-      );
-    })
-    .sort(([a], [b]) => a.localeCompare(b));
+  const entries = Object.entries(state.answers)
+    .map(([posStr, val]) => [Number(posStr), val] as const)
+    .filter(([pos, val]) => Number.isInteger(pos) && pos >= 0 && pos < state.chain.length && normalizeAnswer(val) !== null)
+    .sort(([a], [b]) => a - b);
 
-  if (answerEntries.length > 0) {
-    params.set(
-      'a',
-      answerEntries.map(([key, val]) => `${key}:${val}`).join(',')
-    );
+  if (entries.length > 0) {
+    params.set('a', entries.map(([pos, val]) => `${pos}:${val}`).join(','));
   }
 
   const encoded = params.toString();
   return encoded ? `?${encoded}` : '';
 }
 
-/**
- * Keeps only answers whose original chain index still exists within nextLength.
- */
-export function pruneAnswersForLength(
-  answers: DisambiguationAnswers,
-  nextLength: number
-): DisambiguationAnswers {
-  const kept: DisambiguationAnswers = {};
-  for (const [key, val] of Object.entries(answers)) {
-    const pos = Number(key.split(':')[1]);
+/** Keeps only answers whose step still exists within nextLength. */
+export function pruneAnswersForLength(answers: Answers, nextLength: number): Answers {
+  const kept: Record<number, Answer> = {};
+  for (const [posStr, val] of Object.entries(answers)) {
+    const pos = Number(posStr);
     if (Number.isInteger(pos) && pos >= 0 && pos < nextLength) {
-      kept[key] = val;
+      kept[pos] = val;
     }
   }
   return kept;
 }
 
-/**
- * Keeps speaker-independent answers when switching speaker (dropping only selfOrSibling,
- * whose validity depends on the speaker's gender).
- */
+/** Keeps speaker-independent answers when switching speaker; clears "same" at root since self depends on gender. */
 export function pruneAnswersForSpeakerChange(
-  answers: DisambiguationAnswers,
+  answers: Answers,
   hadSpouseStep0Flipped: boolean
-): DisambiguationAnswers {
+): Answers {
   if (hadSpouseStep0Flipped) return {};
-  const kept: DisambiguationAnswers = {};
-  for (const [key, val] of Object.entries(answers)) {
-    if (!key.startsWith('selfOrSibling:')) {
-      kept[key] = val;
-    }
+  const kept: Record<number, Answer> = {};
+  for (const [posStr, val] of Object.entries(answers)) {
+    const pos = Number(posStr);
+    if (val === 'same' && pos <= 1) continue;
+    kept[pos] = val;
   }
   return kept;
 }

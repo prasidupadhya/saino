@@ -1,4 +1,4 @@
-import { MAX_UI_STEPS, STEPS_BY_ID, type StepId } from '../kinship/index.ts';
+import { MAX_STEPS, STEPS, type StepId } from '../kinship/index.ts';
 import { IconChevronRight } from './Icons.tsx';
 
 interface ChainBarProps {
@@ -8,7 +8,7 @@ interface ChainBarProps {
 
 export function ChainBar({ chain, onJumpTo }: ChainBarProps) {
   if (chain.length === 0) return null;
-  const left = MAX_UI_STEPS - chain.length;
+  const left = MAX_STEPS - chain.length;
 
   return (
     <section className="chain-trail" aria-label="Current relation chain">
@@ -22,7 +22,7 @@ export function ChainBar({ chain, onJumpTo }: ChainBarProps) {
       </button>
 
       {chain.map((stepId, index) => {
-        const step = STEPS_BY_ID[stepId];
+        const step = STEPS[stepId];
         const isLast = index === chain.length - 1;
         return (
           <span key={`${stepId}-${index}`} className="chain-segment">

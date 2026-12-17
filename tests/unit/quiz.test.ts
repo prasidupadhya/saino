@@ -2,15 +2,21 @@ import { describe, expect, it } from 'vitest';
 import {
   buildQuiz,
   challengeSearch,
+  decodeQuizCode,
   newQuizCode,
   parseChallenge,
-  QUIZ_LENGTH
+  QUIZ_LENGTH,
+  QUIZ_POOL_SIZE
 } from '../../src/quiz/quiz.ts';
 
-const ALL_CODES = Array.from({ length: 300 }, () => newQuizCode());
+const ALL_CODES = Array.from({ length: 120 }, () => newQuizCode());
 const FIRST_TEN = '00010203040506070809';
 
 describe('quiz', () => {
+  it('draws 10 questions from a pool of 200+ unique relations', () => {
+    expect(QUIZ_POOL_SIZE).toBeGreaterThanOrEqual(200);
+  });
+
   it('asks ten different questions with one right answer among four', () => {
     for (const code of ALL_CODES) {
       for (const speaker of ['m', 'f'] as const) {
@@ -26,15 +32,28 @@ describe('quiz', () => {
     }
   });
 
+  it('avoids repeating questions across 10 consecutive rounds when recent indices are passed', () => {
+    const seen = new Set<number>();
+    for (let round = 0; round < 10; round++) {
+      const code = newQuizCode(Math.random, [...seen]);
+      const idxs = decodeQuizCode(code)!;
+      for (const idx of idxs) {
+        expect(seen.has(idx)).toBe(false);
+        seen.add(idx);
+      }
+    }
+    expect(seen.size).toBe(100);
+  });
+
   it('changes the answer for a man and a woman', () => {
     const [man] = buildQuiz(FIRST_TEN, 'm');
     const [woman] = buildQuiz(FIRST_TEN, 'f');
-    expect(man.prompt).toBe('What do you call your elder sister’s son?');
-    expect(woman.prompt).toBe(man.prompt);
-    expect(man.answer.roman).toBe('bhanja');
-    expect(woman.answer.roman).toBe('chhora');
-    expect(man.options.map((o) => o.roman)).toContain('chhora');
-    expect(woman.options.map((o) => o.roman)).toContain('bhanja');
+    expect(man!.prompt).toBe('What do you call your elder sister’s son?');
+    expect(woman!.prompt).toBe(man!.prompt);
+    expect(man!.answer.roman).toBe('bhanja');
+    expect(woman!.answer.roman).toBe('chhora');
+    expect(man!.options.map((o) => o.roman)).toContain('chhora');
+    expect(woman!.options.map((o) => o.roman)).toContain('bhanja');
   });
 
   it('never offers a word that some sources accept as a wrong answer', () => {

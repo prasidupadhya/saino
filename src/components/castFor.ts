@@ -1,8 +1,8 @@
-import type { SpeakerGender, StepId } from '../kinship/index.ts';
+import type { Gender, StepId } from '../kinship/index.ts';
 import type { MascotWho } from './Mascot.tsx';
 
 /** Picks the cartoon relative who looks about right for the person at the end of a chain. */
-export function castFor(chain: readonly StepId[], gender: SpeakerGender): MascotWho {
+export function castFor(chain: readonly StepId[], gender: Gender): MascotWho {
   let generation = 0;
   for (const step of chain) {
     if (step === 'buba' || step === 'ama') generation += 1;

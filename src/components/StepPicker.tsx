@@ -1,16 +1,16 @@
 import {
-  getAvailableNextSteps,
-  MAX_UI_STEPS,
-  STEPS_BY_ID,
-  type SpeakerGender,
-  type StepDef,
+  canAddStep,
+  MAX_STEPS,
+  STEPS,
+  type Gender,
+  type Step,
   type StepId
 } from '../kinship/index.ts';
 import { IconUndo } from './Icons.tsx';
 
 interface StepPickerProps {
   chain: readonly StepId[];
-  speaker: SpeakerGender | null;
+  speaker: Gender | null;
   onAddStep: (step: StepId) => void;
   onUndo: () => void;
   onReset: () => void;
@@ -23,7 +23,7 @@ const KEYS: readonly (StepId | 'spouse')[] = [
   'bhai', 'bahini', 'chhori'
 ];
 
-function StepKey({ step, onAddStep }: { step: StepDef; onAddStep: (step: StepId) => void }) {
+function StepKey({ step, onAddStep }: { step: Step; onAddStep: (step: StepId) => void }) {
   return (
     <button type="button" className="key" data-step={step.id} onClick={() => onAddStep(step.id)}>
       <span className="key-word">
@@ -35,9 +35,13 @@ function StepKey({ step, onAddStep }: { step: StepDef; onAddStep: (step: StepId)
 }
 
 export function StepPicker({ chain, speaker, onAddStep, onUndo, onReset }: StepPickerProps) {
-  const nextSteps = getAvailableNextSteps(chain, speaker);
-  const spouse = nextSteps.find((step) => step.group === 'spouse');
-  const lastStep = chain.length > 0 ? STEPS_BY_ID[chain[chain.length - 1]] : null;
+  const atLimit = chain.length >= MAX_STEPS;
+  const spouse: Step | undefined = canAddStep(chain, 'shrimati', speaker)
+    ? STEPS.shrimati
+    : canAddStep(chain, 'shriman', speaker)
+      ? STEPS.shriman
+      : undefined;
+  const lastStep = chain.length > 0 ? STEPS[chain[chain.length - 1]!] : null;
 
   return (
     <section className="picker" aria-label="Next relation step">
@@ -70,15 +74,15 @@ export function StepPicker({ chain, speaker, onAddStep, onUndo, onReset }: StepP
         ) : null}
       </div>
 
-      {nextSteps.length === 0 ? (
+      {atLimit ? (
         <p className="picker-limit">
-          That’s {MAX_UI_STEPS} steps, the most Saino can follow. Undo one or start over.
+          That’s {MAX_STEPS} steps, the most Saino can follow. Undo one or start over.
         </p>
       ) : (
         <div className="keys">
           {KEYS.map((key) => {
             if (key !== 'spouse') {
-              return <StepKey key={key} step={STEPS_BY_ID[key]} onAddStep={onAddStep} />;
+              return <StepKey key={key} step={STEPS[key]} onAddStep={onAddStep} />;
             }
             if (spouse) return <StepKey key={key} step={spouse} onAddStep={onAddStep} />;
             return (

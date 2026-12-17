@@ -1,11 +1,4 @@
-import type {
-  DisambiguationAnswers,
-  DisambiguationQuestion,
-  QuestionKind,
-  ResolutionResult,
-  ReviewStatus,
-  TermEntry
-} from '../kinship/index.ts';
+import type { Answers, PersonQuestion, Question, Result, ReviewStatus, Term } from '../kinship/index.ts';
 import { IconAlert } from './Icons.tsx';
 import { QuestionOptions } from './QuestionOptions.tsx';
 
@@ -16,7 +9,7 @@ const REVIEW_HEADING: Record<ReviewStatus, string> = {
 };
 
 /** The status is always on show. Opening it gives the full note. */
-function ReviewNotice({ term, callback = false }: { term: TermEntry; callback?: boolean }) {
+function ReviewNotice({ term, callback = false }: { term: Term; callback?: boolean }) {
   if (!term.reviewStatus || !term.reviewNote) return null;
   return (
     <details className="review-flag">
@@ -33,9 +26,9 @@ function ReviewNotice({ term, callback = false }: { term: TermEntry; callback?: 
 }
 
 interface AnswerCardProps {
-  result: Extract<ResolutionResult, { kind: 'resolved' }>;
-  answers: DisambiguationAnswers;
-  onAnswerQuestion: (questionKey: string, kind: QuestionKind, value: string) => void;
+  result: Extract<Result, { kind: 'resolved' }>;
+  answers: Answers;
+  onAnswerQuestion: (question: Question, value: string) => void;
 }
 
 export function ChangeAnswers({
@@ -43,16 +36,16 @@ export function ChangeAnswers({
   answers,
   onAnswerQuestion
 }: {
-  questions: DisambiguationQuestion[] | undefined;
-  answers: DisambiguationAnswers;
+  questions: readonly PersonQuestion[];
+  answers: Answers;
   onAnswerQuestion: AnswerCardProps['onAnswerQuestion'];
 }) {
-  return questions?.map((question) => (
-    <div key={question.key} className="change-answer">
+  return questions.map((question) => (
+    <div key={question.position} className="change-answer">
       <p>{question.prompt}</p>
       <QuestionOptions
         question={question}
-        selected={answers[question.key]}
+        selected={answers[question.position]}
         size="small"
         onAnswer={onAnswerQuestion}
       />
@@ -61,7 +54,8 @@ export function ChangeAnswers({
 }
 
 export function AnswerCard({ result, answers, onAnswerQuestion }: AnswerCardProps) {
-  const { term, callback, activeQuestions } = result;
+  const { term, callback, answered } = result;
+  const variants = term.variants ?? [];
 
   return (
     <section className="poster-card answer-card" aria-label="Why this word">
@@ -69,17 +63,17 @@ export function AnswerCard({ result, answers, onAnswerQuestion }: AnswerCardProp
         {term.reason}
       </p>
 
-      {term.descriptionDevanagari && term.descriptionRoman ? (
+      {term.description ? (
         <p className="answer-line">
           Say <strong lang="ne">{term.devanagari}</strong> to their face. Describe the relation as{' '}
-          <strong lang="ne">{term.descriptionDevanagari}</strong> {term.descriptionRoman}.
+          <strong lang="ne">{term.description.devanagari}</strong> {term.description.roman}.
         </p>
       ) : null}
 
-      {term.variants.length > 0 ? (
+      {variants.length > 0 ? (
         <p className="answer-line">
           Also said:{' '}
-          {term.variants.map((variant, i) => (
+          {variants.map((variant, i) => (
             <span key={`${variant.devanagari}-${variant.roman}`}>
               {i > 0 ? ', ' : ''}
               <strong lang="ne">{variant.devanagari}</strong> {variant.roman}
@@ -90,7 +84,7 @@ export function AnswerCard({ result, answers, onAnswerQuestion }: AnswerCardProp
       ) : null}
 
       <ChangeAnswers
-        questions={activeQuestions}
+        questions={answered}
         answers={answers}
         onAnswerQuestion={onAnswerQuestion}
       />

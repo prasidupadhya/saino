@@ -1,113 +1,90 @@
-import type { SpeakerGender, StepDef, StepId } from './types.ts';
+import type { Gender, StepId } from './types.ts';
 
-export const STEP_LIST: readonly StepDef[] = [
-  { id: 'buba', devanagari: 'बुबा', roman: 'buba', english: 'Father', gender: 'm', group: 'parents' },
-  { id: 'ama', devanagari: 'आमा', roman: 'ama', english: 'Mother', gender: 'f', group: 'parents' },
-  { id: 'dai', devanagari: 'दाइ', roman: 'dai', english: 'Elder brother', gender: 'm', group: 'siblings' },
-  { id: 'bhai', devanagari: 'भाइ', roman: 'bhai', english: 'Younger brother', gender: 'm', group: 'siblings' },
-  { id: 'didi', devanagari: 'दिदी', roman: 'didi', english: 'Elder sister', gender: 'f', group: 'siblings' },
-  { id: 'bahini', devanagari: 'बहिनी', roman: 'bahini', english: 'Younger sister', gender: 'f', group: 'siblings' },
-  { id: 'shriman', devanagari: 'श्रीमान्', roman: 'shriman', english: 'Husband', gender: 'm', group: 'spouse' },
-  { id: 'shrimati', devanagari: 'श्रीमती', roman: 'shrimati', english: 'Wife', gender: 'f', group: 'spouse' },
-  { id: 'chhora', devanagari: 'छोरा', roman: 'chhora', english: 'Son', gender: 'm', group: 'children' },
-  { id: 'chhori', devanagari: 'छोरी', roman: 'chhori', english: 'Daughter', gender: 'f', group: 'children' }
-] as const;
+type StepGroup = 'parent' | 'sibling' | 'spouse' | 'child';
 
-export const STEPS_BY_ID: Record<StepId, StepDef> = Object.fromEntries(
-  STEP_LIST.map((step) => [step.id, step])
-) as Record<StepId, StepDef>;
+export interface Step {
+  id: StepId;
+  devanagari: string;
+  roman: string;
+  english: string;
+  gender: Gender;
+  group: StepGroup;
+}
 
-export const MAX_UI_STEPS = 8;
+export const STEPS: Record<StepId, Step> = {
+  buba: { id: 'buba', devanagari: 'बुबा', roman: 'buba', english: 'Father', gender: 'm', group: 'parent' },
+  ama: { id: 'ama', devanagari: 'आमा', roman: 'ama', english: 'Mother', gender: 'f', group: 'parent' },
+  dai: { id: 'dai', devanagari: 'दाइ', roman: 'dai', english: 'Elder brother', gender: 'm', group: 'sibling' },
+  bhai: { id: 'bhai', devanagari: 'भाइ', roman: 'bhai', english: 'Younger brother', gender: 'm', group: 'sibling' },
+  didi: { id: 'didi', devanagari: 'दिदी', roman: 'didi', english: 'Elder sister', gender: 'f', group: 'sibling' },
+  bahini: { id: 'bahini', devanagari: 'बहिनी', roman: 'bahini', english: 'Younger sister', gender: 'f', group: 'sibling' },
+  shriman: { id: 'shriman', devanagari: 'श्रीमान्', roman: 'shriman', english: 'Husband', gender: 'm', group: 'spouse' },
+  shrimati: { id: 'shrimati', devanagari: 'श्रीमती', roman: 'shrimati', english: 'Wife', gender: 'f', group: 'spouse' },
+  chhora: { id: 'chhora', devanagari: 'छोरा', roman: 'chhora', english: 'Son', gender: 'm', group: 'child' },
+  chhori: { id: 'chhori', devanagari: 'छोरी', roman: 'chhori', english: 'Daughter', gender: 'f', group: 'child' }
+};
+
+export const MAX_STEPS = 8;
 
 export function isStepId(value: string): value is StepId {
-  return Object.hasOwn(STEPS_BY_ID, value);
+  return Object.hasOwn(STEPS, value);
 }
 
-export function getCurrentNodeGender(
-  chain: readonly StepId[],
-  speaker: SpeakerGender | null
-): SpeakerGender | null {
-  if (chain.length === 0) {
-    return speaker;
-  }
-  return STEPS_BY_ID[chain[chain.length - 1]].gender;
+/** Gender of the person at the end of the chain. An empty chain ends at the speaker. */
+export function genderAt<G extends Gender | null>(chain: readonly StepId[], speaker: G): Gender | G {
+  const last = chain.at(-1);
+  return last ? STEPS[last].gender : speaker;
 }
 
-/**
- * Returns only the next steps that make sense from the current point in the chain.
- * - Enforces gender-matched spouse (husband only for female node, wife only for male node).
- * - Blocks immediate spouse bounce-back (shriman -> shrimati or shrimati -> shriman).
- * - When speaker gender is not yet chosen at step 0, omits spouse buttons until speaker is chosen.
- */
-export function getAvailableNextSteps(
-  chain: readonly StepId[],
-  speaker: SpeakerGender | null
-): StepDef[] {
-  if (chain.length >= MAX_UI_STEPS) {
-    return [];
-  }
-
-  const currentGender = getCurrentNodeGender(chain, speaker);
-  const lastStep = chain.length > 0 ? chain[chain.length - 1] : null;
-
-  return STEP_LIST.filter((step) => {
-    if (step.id === 'shriman') {
-      if (currentGender !== 'f') return false;
-      if (lastStep === 'shrimati') return false;
-    }
-    if (step.id === 'shrimati') {
-      if (currentGender !== 'm') return false;
-      if (lastStep === 'shriman') return false;
-    }
-    return true;
-  });
+/** Husbands follow women, wives follow men, and a spouse's spouse would only go straight back. */
+export function canAddStep(chain: readonly StepId[], step: StepId, speaker: Gender | null): boolean {
+  if (chain.length >= MAX_STEPS) return false;
+  if (STEPS[step].group !== 'spouse') return true;
+  const last = chain.at(-1);
+  if (last && STEPS[last].group === 'spouse') return false;
+  return genderAt(chain, speaker) === (step === 'shriman' ? 'f' : 'm');
 }
 
-/**
- * Validates that every step in a chain is legally reachable from step 0 for the given speaker.
- */
-export function isValidChainForSpeaker(
-  chain: readonly StepId[],
-  speaker: SpeakerGender | null
-): boolean {
-  if (chain.length > MAX_UI_STEPS) return false;
-  for (let i = 0; i < chain.length; i++) {
-    const prefix = chain.slice(0, i);
-    const allowed = getAvailableNextSteps(prefix, speaker);
-    if (!allowed.some((s) => s.id === chain[i])) {
-      return false;
-    }
-  }
-  return true;
+export function isValidChain(chain: readonly StepId[], speaker: Gender | null): boolean {
+  return chain.every((step, i) => canAddStep(chain.slice(0, i), step, speaker));
 }
 
-export function formatChainNepali(chain: readonly StepId[]): string {
-  return chain.map((id) => STEPS_BY_ID[id].devanagari).join(' → ');
+/** "mother’s elder sister’s husband" */
+export function describeChain(chain: readonly StepId[]): string {
+  return chain.map((id) => STEPS[id].english.toLowerCase()).join('’s ');
 }
 
-export function formatChainRoman(chain: readonly StepId[]): string {
-  return chain.map((id) => STEPS_BY_ID[id].roman).join(' → ');
+/** A man's wife becomes a woman's husband when the speaker changes. Only the first step can be one. */
+export function adaptChain(chain: readonly StepId[], speaker: Gender): StepId[] {
+  const [first, ...rest] = chain;
+  if (first === undefined) return [];
+  const isSpouse = STEPS[first].group === 'spouse';
+  return [isSpouse ? (speaker === 'm' ? 'shrimati' : 'shriman') : first, ...rest];
 }
 
-/** Plain English for a chain, e.g. "mother’s elder sister’s husband". */
-export function describeChainEnglish(chain: readonly StepId[]): string {
-  return chain.map((id) => STEPS_BY_ID[id].english.toLowerCase()).join('’s ');
-}
-
-/**
- * Keeps a chain valid when the speaker toggles between man and woman.
- * Only step 0 can be a gender-specific spouse step (shriman / shrimati).
- */
-export function adaptChainForSpeaker(
-  chain: readonly StepId[],
-  newSpeaker: SpeakerGender
-): StepId[] {
-  if (chain.length === 0) return [];
-  const next = [...chain];
-  if (newSpeaker === 'm' && next[0] === 'shriman') {
-    next[0] = 'shrimati';
-  } else if (newSpeaker === 'f' && next[0] === 'shrimati') {
-    next[0] = 'shriman';
-  }
-  return next;
+/** The same chain walked from the other end: what the speaker is to the person it leads to. */
+export function invertChain(chain: readonly StepId[], speaker: Gender): StepId[] {
+  return chain
+    .map((step, i): StepId => {
+      const isMan = genderAt(chain.slice(0, i), speaker) === 'm';
+      switch (step) {
+        case 'buba':
+        case 'ama':
+          return isMan ? 'chhora' : 'chhori';
+        case 'chhora':
+        case 'chhori':
+          return isMan ? 'buba' : 'ama';
+        case 'dai':
+        case 'didi':
+          return isMan ? 'bhai' : 'bahini';
+        case 'bhai':
+        case 'bahini':
+          return isMan ? 'dai' : 'didi';
+        case 'shriman':
+          return 'shrimati';
+        case 'shrimati':
+          return 'shriman';
+      }
+    })
+    .reverse();
 }

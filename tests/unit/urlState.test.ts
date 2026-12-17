@@ -11,25 +11,33 @@ describe('URL state roundtrip, validation, and answer pruning', () => {
     const encoded = serializeUrlState({
       speaker: 'f',
       chain: ['ama', 'bhai', 'chhora'],
-      answers: { 'relativeAge:2': 'older' }
+      answers: { 2: 'older' }
     });
-    expect(encoded).toBe('?me=f&c=ama.bhai.chhora&a=relativeAge%3A2%3Aolder');
+    expect(encoded).toBe('?me=f&c=ama.bhai.chhora&a=2%3Aolder');
     expect(parseUrlState(encoded)).toEqual({
       state: {
         speaker: 'f',
         chain: ['ama', 'bhai', 'chhora'],
-        answers: { 'relativeAge:2': 'older' }
+        answers: { 2: 'older' }
       },
       linkError: null
     });
   });
 
-  it('supports legacy ?age=older parameter on cousin links', () => {
+  it('keeps backward compatibility with legacy ?age=older and ?a=relativeAge:2:older links', () => {
     expect(parseUrlState('?me=m&c=ama.bhai.chhora&age=older')).toEqual({
       state: {
         speaker: 'm',
         chain: ['ama', 'bhai', 'chhora'],
-        answers: { 'relativeAge:2': 'older' }
+        answers: { 2: 'older' }
+      },
+      linkError: null
+    });
+    expect(parseUrlState('?me=m&c=ama.bhai.chhora&a=relativeAge:2:younger')).toEqual({
+      state: {
+        speaker: 'm',
+        chain: ['ama', 'bhai', 'chhora'],
+        answers: { 2: 'younger' }
       },
       linkError: null
     });
@@ -50,13 +58,11 @@ describe('URL state roundtrip, validation, and answer pruning', () => {
   });
 
   it('prunes answers cleanly on trim and speaker change without wiping valid answers', () => {
-    expect(
-      pruneAnswersForLength({ 'selfOrSibling:1': 'older', 'relativeAge:3': 'younger' }, 2)
-    ).toEqual({ 'selfOrSibling:1': 'older' });
+    expect(pruneAnswersForLength({ 1: 'older', 3: 'younger' }, 2)).toEqual({ 1: 'older' });
 
-    expect(
-      pruneAnswersForSpeakerChange({ 'relativeAge:2': 'older', 'selfOrSibling:1': 'self' }, false)
-    ).toEqual({ 'relativeAge:2': 'older' });
+    expect(pruneAnswersForSpeakerChange({ 2: 'older', 1: 'same' }, false)).toEqual({
+      2: 'older'
+    });
   });
 
   it('produces empty string for default state', () => {

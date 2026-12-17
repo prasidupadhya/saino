@@ -1,4 +1,10 @@
-import type { GlossaryEntry, ReviewStatus, SpeakerGender, TermEntry } from '../kinship/index.ts';
+import {
+  adaptChain,
+  type Gender,
+  type GlossaryEntry,
+  type ReviewStatus,
+  type Term
+} from '../kinship/index.ts';
 import { serializeUrlState } from '../utils/urlState.ts';
 
 const STATUS_LABEL: Record<ReviewStatus, string> = {
@@ -7,7 +13,7 @@ const STATUS_LABEL: Record<ReviewStatus, string> = {
   inferred: 'Our inference'
 };
 
-function Words({ terms }: { terms: TermEntry[] }) {
+function Words({ terms }: { terms: Term[] }) {
   return terms.map((term, i) => (
     <span key={term.devanagari} className="glossary-back-word">
       {i > 0 ? 'or ' : ''}
@@ -19,12 +25,12 @@ function Words({ terms }: { terms: TermEntry[] }) {
   ));
 }
 
-function CallBack({ entry, speaker }: { entry: GlossaryEntry; speaker: SpeakerGender | null }) {
-  const who = speaker ?? (entry.speakerScope === 'both' ? null : entry.speakerScope);
+function CallBack({ entry, speaker }: { entry: GlossaryEntry; speaker: Gender | null }) {
+  const who = speaker ?? entry.speaker ?? null;
   if (who) return <Words terms={entry.callBacks[who]} />;
 
   const { m, f } = entry.callBacks;
-  const key = (terms: TermEntry[]) => terms.map((t) => t.devanagari).join();
+  const key = (terms: Term[]) => terms.map((t) => t.devanagari).join();
   if (key(m) === key(f)) return <Words terms={m} />;
 
   return (
@@ -44,14 +50,18 @@ export function GlossaryRow({
   speaker
 }: {
   entry: GlossaryEntry;
-  speaker: SpeakerGender | null;
+  speaker: Gender | null;
 }) {
   const [first] = entry.words;
+  const linkSpeaker: Gender = entry.speaker ?? speaker ?? 'm';
+  // Adapt step-0 spouse so Mother-in-law / Father-in-law / Spouse's grandparents never open broken links.
+  const linkChain = adaptChain(entry.chain, linkSpeaker);
   const href = `./${serializeUrlState({
-    speaker: entry.speakerScope === 'both' ? (speaker ?? entry.chainSpeaker) : entry.speakerScope,
-    chain: entry.chain,
+    speaker: linkSpeaker,
+    chain: linkChain,
     answers: {}
   })}`;
+  const variants = first.variants ?? [];
 
   return (
     <li className="glossary-row" data-entry={entry.id}>
@@ -73,24 +83,24 @@ export function GlossaryRow({
         <a className="glossary-link" href={href}>
           {entry.relation}
         </a>
-        {speaker === null && entry.speakerScope !== 'both' ? (
+        {speaker === null && entry.speaker ? (
           <p className="glossary-detail">
-            {entry.speakerScope === 'm' ? 'A man says this' : 'A woman says this'}
+            {entry.speaker === 'm' ? 'A man says this' : 'A woman says this'}
           </p>
         ) : null}
-        {first.descriptionDevanagari ? (
+        {first.description ? (
           <p className="glossary-detail">
             Described as{' '}
             <span className="devanagari" lang="ne">
-              {first.descriptionDevanagari}
+              {first.description.devanagari}
             </span>{' '}
-            {first.descriptionRoman}
+            {first.description.roman}
           </p>
         ) : null}
-        {entry.words.length === 1 && first.variants.length > 0 ? (
+        {entry.words.length === 1 && variants.length > 0 ? (
           <p className="glossary-detail">
             Also{' '}
-            {first.variants.map((v, i) => (
+            {variants.map((v, i) => (
               <span key={`${v.devanagari}-${v.roman}`}>
                 {i > 0 ? ', ' : ''}
                 <span className="devanagari" lang="ne">

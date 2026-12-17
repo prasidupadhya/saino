@@ -1,40 +1,38 @@
 export type {
-  CallBackResult,
-  DisambiguationAnswers,
-  DisambiguationOption,
-  DisambiguationQuestion,
-  QuestionKind,
-  ResolutionResult,
+  Answer,
+  Answers,
+  CallBack,
+  Gender,
+  PersonQuestion,
+  Question,
+  Result,
   ReviewStatus,
+  SectionId,
   SourceKey,
-  SpeakerGender,
-  StepDef,
-  StepGroup,
   StepId,
-  TermEntry,
-  TermVariant
+  Term,
+  Word
 } from './types.ts';
 
 export {
-  adaptChainForSpeaker,
-  describeChainEnglish,
-  formatChainNepali,
-  formatChainRoman,
-  getAvailableNextSteps,
-  getCurrentNodeGender,
+  adaptChain,
+  canAddStep,
+  describeChain,
+  genderAt,
+  invertChain,
   isStepId,
-  isValidChainForSpeaker,
-  MAX_UI_STEPS,
-  STEP_LIST,
-  STEPS_BY_ID
+  isValidChain,
+  MAX_STEPS,
+  STEPS,
+  type Step
 } from './steps.ts';
 
-export { buildCousinTerm, getAllReviewableTerms, TERMS } from './terms.ts';
-export { invertChain, makeQuestionKey, reduceChain } from './reduce.ts';
+export { TERMS, type TermId } from './terms.ts';
+export { chainsOf, COUSINS, findCousin, findTerm, type Cousin } from './lookup.ts';
 export { resolveRelation } from './resolve.ts';
 export {
   buildGlossary,
-  getCallBackTerms,
+  callBacksOf,
   matchesGlossaryQuery,
   type GlossaryEntry,
   type GlossarySection

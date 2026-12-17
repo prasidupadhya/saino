@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adaptChain,
   buildGlossary,
-  isValidChainForSpeaker,
+  isValidChain,
   matchesGlossaryQuery,
   resolveRelation,
   TERMS
 } from '../../src/kinship/index.ts';
+import { parseUrlState, serializeUrlState } from '../../src/utils/urlState.ts';
 
 const entries = buildGlossary().flatMap((s) => s.entries);
 
@@ -13,29 +15,39 @@ describe('dictionary', () => {
   it('lists every word once, plus all twelve cousins', () => {
     const ids = entries.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.filter((id) => !id.startsWith('cousin_')).sort()).toEqual(Object.keys(TERMS).sort());
+    expect(ids.filter((id) => !id.startsWith('cousin_')).sort()).toEqual(
+      TERMS.map((t) => t.id).sort()
+    );
     expect(ids.filter((id) => id.startsWith('cousin_'))).toHaveLength(12);
   });
 
-  it.each(entries.map((e) => [e.id, e] as const))('%s opens the same word in the builder', (_id, entry) => {
-    expect(isValidChainForSpeaker(entry.chain, entry.chainSpeaker)).toBe(true);
-    let first = resolveRelation(entry.chain, entry.chainSpeaker);
-    if (first.kind === 'question') {
-      first = resolveRelation(entry.chain, entry.chainSpeaker, { [first.question.key]: 'older' });
-    }
-    expect(first.kind === 'resolved' && first.term.id).toBe(entry.words[0].id);
+  it.each(entries.map((e) => [e.id, e] as const))(
+    '%s opens a valid builder link for every allowed speaker (never broken)',
+    (_id, entry) => {
+      for (const speaker of ['m', 'f'] as const) {
+        if (entry.speaker && entry.speaker !== speaker) continue;
+        const linkChain = adaptChain(entry.chain, speaker);
+        expect(isValidChain(linkChain, speaker)).toBe(true);
 
-    for (const speaker of ['m', 'f'] as const) {
-      if (entry.speakerScope !== 'both' && entry.speakerScope !== speaker) continue;
-      expect(entry.callBacks[speaker].length).toBeGreaterThan(0);
+        // Verify the serialized URL itself parses cleanly with zero linkError!
+        const parsed = parseUrlState(serializeUrlState({ speaker, chain: linkChain, answers: {} }));
+        expect(parsed.linkError).toBeNull();
+
+        let first = resolveRelation(linkChain, speaker);
+        if (first.kind === 'question' && first.question.kind === 'person') {
+          first = resolveRelation(linkChain, speaker, { [first.question.position]: 'older' });
+        }
+        expect(first.kind === 'resolved' && first.term.id).toBe(entry.words[0]!.id);
+        expect(entry.callBacks[speaker].length).toBeGreaterThan(0);
+      }
     }
-  });
+  );
 
   it('cousin call-backs match the builder', () => {
     for (const entry of entries.filter((e) => e.id.startsWith('cousin_'))) {
       for (const speaker of ['m', 'f'] as const) {
-        const backs = ['older', 'younger'].map((age) => {
-          const r = resolveRelation(entry.chain, speaker, { 'relativeAge:2': age });
+        const backs = (['older', 'younger'] as const).map((age) => {
+          const r = resolveRelation(entry.chain, speaker, { 2: age });
           return r.kind === 'resolved' && r.callback.kind === 'resolved' && r.callback.term.devanagari;
         });
         expect(backs).toEqual(entry.callBacks[speaker].map((t) => t.devanagari));

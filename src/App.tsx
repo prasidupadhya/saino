@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  adaptChainForSpeaker,
-  MAX_UI_STEPS,
+  adaptChain,
+  MAX_STEPS,
   resolveRelation,
-  type DisambiguationAnswers,
-  type QuestionKind,
-  type SpeakerGender,
+  type Answer,
+  type Answers,
+  type Gender,
+  type Question,
   type StepId
 } from './kinship/index.ts';
 import { ChainBar } from './components/ChainBar.tsx';
@@ -60,11 +61,10 @@ export function App() {
   }, []);
 
   const handleSpeakerChange = useCallback(
-    (nextSpeaker: SpeakerGender) => {
+    (nextSpeaker: Gender) => {
       if (state.speaker === nextSpeaker) return;
-      const adaptedChain = adaptChainForSpeaker(state.chain, nextSpeaker);
-      const step0Flipped =
-        state.chain.length > 0 && adaptedChain[0] !== state.chain[0];
+      const adaptedChain = adaptChain(state.chain, nextSpeaker);
+      const step0Flipped = state.chain.length > 0 && adaptedChain[0] !== state.chain[0];
       const nextAnswers = pruneAnswersForSpeakerChange(state.answers, step0Flipped);
       commitState({
         speaker: nextSpeaker,
@@ -83,8 +83,7 @@ export function App() {
         chain: nextChain,
         answers: pruneAnswersForLength(state.answers, nextChain.length)
       });
-      // These taps remove the button that was tapped, so focus moves to the answer instead.
-      if (nextChain.length >= MAX_UI_STEPS || step === 'shriman' || step === 'shrimati') {
+      if (nextChain.length >= MAX_STEPS || step === 'shriman' || step === 'shrimati') {
         setFocusResultSignal((n) => n + 1);
       }
     },
@@ -126,15 +125,17 @@ export function App() {
   );
 
   const handleAnswerQuestion = useCallback(
-    (questionKey: string, kind: QuestionKind, value: string) => {
-      if (kind === 'speaker' && (value === 'm' || value === 'f')) {
-        handleSpeakerChange(value);
-        setFocusResultSignal((n) => n + 1);
+    (question: Question, value: string) => {
+      if (question.kind === 'speaker') {
+        if (value === 'm' || value === 'f') {
+          handleSpeakerChange(value);
+          setFocusResultSignal((n) => n + 1);
+        }
         return;
       }
-      const nextAnswers: DisambiguationAnswers = {
+      const nextAnswers: Answers = {
         ...state.answers,
-        [questionKey]: value
+        [question.position]: value as Answer
       };
       commitState({
         speaker: state.speaker,
@@ -147,11 +148,7 @@ export function App() {
   );
 
   const handleLoadExample = useCallback(
-    (
-      chain: StepId[],
-      speakerOverride: SpeakerGender | null,
-      answers: DisambiguationAnswers = {}
-    ) => {
+    (chain: StepId[], speakerOverride: Gender | null, answers: Answers = {}) => {
       commitState({
         speaker: state.speaker ?? speakerOverride,
         chain,

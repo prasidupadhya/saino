@@ -1,5 +1,5 @@
 import { useState, type RefObject } from 'react';
-import type { SpeakerGender } from '../kinship/index.ts';
+import type { Gender } from '../kinship/index.ts';
 import { challengeSearch, type QuizQuestion } from '../quiz/quiz.ts';
 import { serializeUrlState } from '../utils/urlState.ts';
 import { useWordSize } from './BigWord.tsx';
@@ -9,7 +9,7 @@ import { QuizPips } from './QuizPips.tsx';
 
 interface QuizResultProps {
   code: string;
-  speaker: SpeakerGender;
+  speaker: Gender;
   questions: QuizQuestion[];
   picks: string[];
   score: number;

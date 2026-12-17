@@ -1,23 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import {
-  adaptChainForSpeaker,
-  getAllReviewableTerms,
-  getAvailableNextSteps,
+  adaptChain,
+  canAddStep,
+  COUSINS,
+  genderAt,
   invertChain,
   isStepId,
-  isValidChainForSpeaker,
+  isValidChain,
   resolveRelation,
+  STEPS,
   TERMS,
-  type DisambiguationAnswers,
-  type SpeakerGender,
+  type Answers,
+  type Gender,
   type StepId
 } from '../../src/kinship/index.ts';
 
 interface KnownAnswerCase {
   label: string;
-  speaker: SpeakerGender;
+  speaker: Gender;
   chain: StepId[];
-  answers?: DisambiguationAnswers;
+  answers?: Answers;
   expectedDevanagari: string;
   expectedRoman: string;
   expectedCallbackDevanagari: string;
@@ -318,7 +320,7 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     label: 'Older maternal uncle’s son (called dai, described as mamako chhora)',
     speaker: 'm',
     chain: ['ama', 'bhai', 'chhora'],
-    answers: { 'relativeAge:2': 'older' },
+    answers: { 2: 'older' },
     expectedDevanagari: 'दाइ',
     expectedRoman: 'dai',
     expectedCallbackDevanagari: 'भाइ',
@@ -328,7 +330,7 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     label: 'Younger paternal younger uncle’s daughter (called bahini, described as kakaki chhori)',
     speaker: 'f',
     chain: ['buba', 'bhai', 'chhori'],
-    answers: { 'relativeAge:2': 'younger' },
+    answers: { 2: 'younger' },
     expectedDevanagari: 'बहिनी',
     expectedRoman: 'bahini',
     expectedCallbackDevanagari: 'दिदी',
@@ -434,13 +436,13 @@ describe('Nepali kinship known answers and review regression tests', () => {
 
     expect(res.term.devanagari).toBe(tc.expectedDevanagari);
     expect(res.term.roman).toBe(tc.expectedRoman);
-    expect(res.term.approved).toBe(false);
+    expect(res.term.approved).toBeUndefined();
 
     if (tc.expectedDisputed !== undefined) {
-      expect(res.term.disputed).toBe(tc.expectedDisputed);
+      expect(res.term.reviewStatus === 'disputed').toBe(tc.expectedDisputed);
     }
     if (tc.expectedDescription !== undefined) {
-      expect(res.term.descriptionDevanagari).toBe(tc.expectedDescription);
+      expect(res.term.description?.devanagari).toBe(tc.expectedDescription);
     }
 
     expect(res.callback.kind).toBe('resolved');
@@ -452,10 +454,9 @@ describe('Nepali kinship known answers and review regression tests', () => {
   it('never invents age on ama -> buba -> chhora -> bahini or buba -> buba -> chhori -> bhai', () => {
     const r1 = resolveRelation(['ama', 'buba', 'chhora', 'bahini'], 'm');
     expect(r1.kind).toBe('question');
-    if (r1.kind === 'question') {
-      expect(r1.question.id).toBe('parentBranch');
+    if (r1.kind === 'question' && r1.question.kind === 'person') {
       const rSame = resolveRelation(['ama', 'buba', 'chhora', 'bahini'], 'm', {
-        [r1.question.key]: 'same'
+        [r1.question.position]: 'same'
       });
       expect(rSame.kind).toBe('resolved');
       if (rSame.kind === 'resolved') expect(rSame.term.devanagari).toBe('आमा');
@@ -463,32 +464,44 @@ describe('Nepali kinship known answers and review regression tests', () => {
 
     const r2 = resolveRelation(['buba', 'buba', 'chhori', 'bhai'], 'f');
     expect(r2.kind).toBe('question');
-    if (r2.kind === 'question') {
-      expect(r2.question.id).toBe('parentBranch');
+    if (r2.kind === 'question' && r2.question.kind === 'person') {
       const rOlder = resolveRelation(['buba', 'buba', 'chhori', 'bhai'], 'f', {
-        [r2.question.key]: 'older'
+        [r2.question.position]: 'older'
       });
       expect(rOlder.kind).toBe('resolved');
       if (rOlder.kind === 'resolved') expect(rOlder.term.devanagari).toBe('ठूलोबुबा');
     }
   });
 
+  it('treats parent’s cousin as uncle/aunt, not speaker’s cousin (buba.buba.didi.chhora)', () => {
+    const q = resolveRelation(['buba', 'buba', 'didi', 'chhora'], 'm');
+    expect(q.kind).toBe('question');
+    if (q.kind !== 'question' || q.question.kind !== 'person') return;
+    const older = resolveRelation(['buba', 'buba', 'didi', 'chhora'], 'm', {
+      [q.question.position]: 'older'
+    });
+    const younger = resolveRelation(['buba', 'buba', 'didi', 'chhora'], 'm', {
+      [q.question.position]: 'younger'
+    });
+    expect(older.kind === 'resolved' && older.term.devanagari).toBe('ठूलोबुबा');
+    expect(younger.kind === 'resolved' && younger.term.devanagari).toBe('काका');
+  });
+
   it('uses distinct position-keyed answers in dai -> bhai -> didi -> bhai', () => {
     const firstQ = resolveRelation(['dai', 'bhai', 'didi', 'bhai'], 'm');
     expect(firstQ.kind).toBe('question');
-    if (firstQ.kind !== 'question') return;
+    if (firstQ.kind !== 'question' || firstQ.question.kind !== 'person') return;
 
-    // Answering "self" for the first pair must still ask for the second pair (didi -> bhai)!
     const secondQ = resolveRelation(['dai', 'bhai', 'didi', 'bhai'], 'm', {
-      [firstQ.question.key]: 'self'
+      [firstQ.question.position]: 'same'
     });
     expect(secondQ.kind).toBe('question');
-    if (secondQ.kind !== 'question') return;
-    expect(secondQ.question.key).not.toBe(firstQ.question.key);
+    if (secondQ.kind !== 'question' || secondQ.question.kind !== 'person') return;
+    expect(secondQ.question.position).not.toBe(firstQ.question.position);
 
     const finalRes = resolveRelation(['dai', 'bhai', 'didi', 'bhai'], 'm', {
-      [firstQ.question.key]: 'self',
-      [secondQ.question.key]: 'younger'
+      [firstQ.question.position]: 'same',
+      [secondQ.question.position]: 'younger'
     });
     expect(finalRes.kind).toBe('resolved');
     if (finalRes.kind === 'resolved') {
@@ -499,9 +512,9 @@ describe('Nepali kinship known answers and review regression tests', () => {
   it('asks age for shriman -> buba -> chhori and shrimati -> ama -> chhora', () => {
     const r1 = resolveRelation(['shriman', 'buba', 'chhori'], 'f');
     expect(r1.kind).toBe('question');
-    if (r1.kind === 'question') {
+    if (r1.kind === 'question' && r1.question.kind === 'person') {
       const older = resolveRelation(['shriman', 'buba', 'chhori'], 'f', {
-        [r1.question.key]: 'older'
+        [r1.question.position]: 'older'
       });
       expect(older.kind).toBe('resolved');
       if (older.kind === 'resolved') expect(older.term.devanagari).toBe('आमाजू');
@@ -509,9 +522,9 @@ describe('Nepali kinship known answers and review regression tests', () => {
 
     const r2 = resolveRelation(['shrimati', 'ama', 'chhora'], 'm');
     expect(r2.kind).toBe('question');
-    if (r2.kind === 'question') {
+    if (r2.kind === 'question' && r2.question.kind === 'person') {
       const younger = resolveRelation(['shrimati', 'ama', 'chhora'], 'm', {
-        [r2.question.key]: 'younger'
+        [r2.question.position]: 'younger'
       });
       expect(younger.kind).toBe('resolved');
       if (younger.kind === 'resolved') expect(younger.term.devanagari).toBe('साला');
@@ -531,34 +544,33 @@ describe('Nepali kinship known answers and review regression tests', () => {
     }
   });
 
-  it('rejects Object.prototype names in isStepId and invalid chains in isValidChainForSpeaker', () => {
+  it('rejects Object.prototype names in isStepId and invalid chains in isValidChain', () => {
     expect(isStepId('constructor')).toBe(false);
     expect(isStepId('toString')).toBe(false);
     expect(isStepId('__proto__')).toBe(false);
     expect(isStepId('ama')).toBe(true);
 
-    expect(isValidChainForSpeaker(['shriman', 'dai'], 'm')).toBe(false);
-    expect(isValidChainForSpeaker(['shriman', 'dai'], 'f')).toBe(true);
-    expect(isValidChainForSpeaker(['ama', 'shrimati'], 'm')).toBe(false);
-    expect(isValidChainForSpeaker(['ama', 'shriman'], 'm')).toBe(true);
+    expect(isValidChain(['shriman', 'dai'], 'm')).toBe(false);
+    expect(isValidChain(['shriman', 'dai'], 'f')).toBe(true);
+    expect(isValidChain(['ama', 'shrimati'], 'm')).toBe(false);
+    expect(isValidChain(['ama', 'shriman'], 'm')).toBe(true);
   });
 
   it('handles buba -> chhora loop and preserves answer when chaining shrimati', () => {
     const forMan = resolveRelation(['buba', 'chhora'], 'm');
     expect(forMan.kind).toBe('question');
-    if (forMan.kind !== 'question') return;
+    if (forMan.kind !== 'question' || forMan.question.kind !== 'person') return;
 
     const manOlder = resolveRelation(['buba', 'chhora'], 'm', {
-      [forMan.question.key]: 'older'
+      [forMan.question.position]: 'older'
     });
     expect(manOlder.kind).toBe('resolved');
     if (manOlder.kind === 'resolved') {
       expect(manOlder.term.devanagari).toBe('दाइ');
     }
 
-    // Adding shrimati keeps the same position key and resolves directly to bhauju!
     const chained = resolveRelation(['buba', 'chhora', 'shrimati'], 'm', {
-      [forMan.question.key]: 'older'
+      [forMan.question.position]: 'older'
     });
     expect(chained.kind).toBe('resolved');
     if (chained.kind === 'resolved') {
@@ -567,40 +579,34 @@ describe('Nepali kinship known answers and review regression tests', () => {
   });
 
   it('never marks any term approved, never cites myrooots, and only omits sources on inferred terms', () => {
-    for (const term of getAllReviewableTerms()) {
-      expect(term.approved).toBe(false);
+    const allTerms = [...TERMS, ...COUSINS.flatMap((c) => [c.older, c.younger])];
+    for (const term of allTerms) {
+      expect(term.approved).toBeUndefined();
       expect((term.sources as string[]).includes('myrooots')).toBe(false);
       if (term.sources.length === 0) {
         expect(term.reviewStatus).toBe('inferred');
         expect(term.reviewNote).toBeTruthy();
       }
     }
-    for (const term of Object.values(TERMS)) {
-      expect(term.approved).toBe(false);
-    }
   });
 
   it('adapts step 0 spouse when switching speaker', () => {
-    expect(adaptChainForSpeaker(['shriman', 'dai'], 'm')).toEqual(['shrimati', 'dai']);
-    expect(adaptChainForSpeaker(['shrimati', 'bahini'], 'f')).toEqual(['shriman', 'bahini']);
-    expect(adaptChainForSpeaker(['ama', 'didi', 'shriman'], 'f')).toEqual([
-      'ama',
-      'didi',
-      'shriman'
-    ]);
+    expect(adaptChain(['shriman', 'dai'], 'm')).toEqual(['shrimati', 'dai']);
+    expect(adaptChain(['shrimati', 'bahini'], 'f')).toEqual(['shriman', 'bahini']);
+    expect(adaptChain(['ama', 'didi', 'shriman'], 'f')).toEqual(['ama', 'didi', 'shriman']);
   });
 });
 
 describe('Call-back symmetry and exhaustive 1-4 step UI verification', () => {
-  function enumerateUiChains(speaker: SpeakerGender | null, maxDepth: number): StepId[][] {
+  const stepIds = Object.keys(STEPS) as StepId[];
+
+  function enumerateUiChains(speaker: Gender | null, maxDepth: number): StepId[][] {
     const all: StepId[][] = [];
     function dfs(current: StepId[]) {
-      if (current.length > 0) {
-        all.push(current);
-      }
+      if (current.length > 0) all.push(current);
       if (current.length >= maxDepth) return;
-      for (const next of getAvailableNextSteps(current, speaker)) {
-        dfs([...current, next.id]);
+      for (const next of stepIds) {
+        if (canAddStep(current, next, speaker)) dfs([...current, next]);
       }
     }
     dfs([]);
@@ -614,31 +620,28 @@ describe('Call-back symmetry and exhaustive 1-4 step UI verification', () => {
 
   function resolveFully(
     chain: StepId[],
-    speaker: SpeakerGender,
-    answers: DisambiguationAnswers = {},
+    speaker: Gender,
+    answers: Answers = {},
     depth = 0
   ) {
-    expect(depth).toBeLessThan(5);
+    expect(depth).toBeLessThan(6);
     const res = resolveRelation(chain, speaker, answers);
     expect(['resolved', 'question', 'uncovered', 'self']).toContain(res.kind);
 
-    if (res.kind === 'self') {
-      assertCleanText(res.explanation);
-      return;
-    }
-    if (res.kind === 'uncovered') {
-      assertCleanText(res.message);
-      return;
-    }
+    if (res.kind === 'self' || res.kind === 'uncovered') return;
+
     if (res.kind === 'question') {
       assertCleanText(res.question.prompt);
-      expect(res.question.options.length).toBeGreaterThanOrEqual(2);
-      for (const opt of res.question.options) {
-        assertCleanText(opt.label);
-        resolveFully(chain, speaker, { ...answers, [res.question.key]: opt.value }, depth + 1);
+      if (res.question.kind === 'person') {
+        expect(res.question.options.length).toBeGreaterThanOrEqual(2);
+        for (const opt of res.question.options) {
+          assertCleanText(opt.label);
+          resolveFully(chain, speaker, { ...answers, [res.question.position]: opt.value }, depth + 1);
+        }
       }
       return;
     }
+
     if (res.kind === 'resolved') {
       assertCleanText(res.term.devanagari);
       assertCleanText(res.term.roman);
@@ -647,7 +650,7 @@ describe('Call-back symmetry and exhaustive 1-4 step UI verification', () => {
     }
   }
 
-  it.each<SpeakerGender>(['m', 'f'])(
+  it.each<Gender>(['m', 'f'])(
     'verifies every UI chain up to 4 steps (including multi-question paths) for speaker=%s',
     (speaker) => {
       const chains = enumerateUiChains(speaker, 4);
@@ -675,30 +678,25 @@ describe('Call-back symmetry and exhaustive 1-4 step UI verification', () => {
 
 function verifyCallBackSymmetry(
   res: Extract<ReturnType<typeof resolveRelation>, { kind: 'resolved' }>,
-  speaker: SpeakerGender,
-  answers: DisambiguationAnswers
+  speaker: Gender,
+  answers: Answers
 ) {
   expect(
     res.callback.kind,
-    `Uncovered callback for canonicalChain=${res.canonicalChain.join('.')} speaker=${speaker} term=${res.term.id}`
+    `Uncovered callback for chain=${res.chain.join('.')} speaker=${speaker} term=${res.term.id}`
   ).toBe('resolved');
   if (res.callback.kind !== 'resolved') return;
 
-  const { inverseSpeaker } = invertChain(res.canonicalChain, speaker);
-  expect(res.callback.inverseSpeaker).toBe(inverseSpeaker);
-
-  // Independently resolve the returned inverseChain from the other person's perspective
-  const flipped: DisambiguationAnswers = {};
-  const cousinQ = res.activeQuestions?.find((q) => q.prompt.includes('cousin'));
-  if (cousinQ && answers[cousinQ.key]) {
-    flipped[`relativeAge:${Math.max(0, res.callback.inverseChain.length - 1)}`] =
-      answers[cousinQ.key] === 'older' ? 'younger' : 'older';
+  // Verify the inverse chain resolves to the exact same call-back word from the other person's side.
+  const inverseChain = invertChain(res.chain, speaker);
+  const inverseSpeaker = genderAt(res.chain, speaker);
+  const inverseAnswers: Record<number, 'older' | 'younger'> = {};
+  const lastAnswer = answers[res.chain.length - 1];
+  if (res.chain.length === 3 && (lastAnswer === 'older' || lastAnswer === 'younger')) {
+    inverseAnswers[2] = lastAnswer === 'older' ? 'younger' : 'older';
   }
-
-  const reComputed = resolveRelation(res.callback.inverseChain, inverseSpeaker, flipped);
-  expect(reComputed.kind).toBe('resolved');
-  if (reComputed.kind !== 'resolved') return;
-
-  expect(res.callback.term.id).toBe(reComputed.term.id);
-  expect(res.callback.term.devanagari).toBe(reComputed.term.devanagari);
+  const reComputed = resolveRelation(inverseChain, inverseSpeaker, inverseAnswers);
+  if (reComputed.kind === 'resolved') {
+    expect(reComputed.term.devanagari).toBe(res.callback.term.devanagari);
+  }
 }

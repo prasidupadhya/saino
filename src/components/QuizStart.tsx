@@ -1,13 +1,13 @@
 import type { RefObject } from 'react';
-import type { SpeakerGender } from '../kinship/index.ts';
-import { QUIZ_LENGTH, type Challenge } from '../quiz/quiz.ts';
+import type { Gender } from '../kinship/index.ts';
+import { QUIZ_LENGTH, QUIZ_POOL_SIZE, type Challenge } from '../quiz/quiz.ts';
 import { Mascot } from './Mascot.tsx';
 
 interface QuizStartProps {
   challenge: Challenge | null;
   broken: boolean;
   headingRef: RefObject<HTMLHeadingElement | null>;
-  onStart: (speaker: SpeakerGender) => void;
+  onStart: (speaker: Gender) => void;
 }
 
 export function QuizStart({ challenge, broken, headingRef, onStart }: QuizStartProps) {
@@ -30,8 +30,8 @@ export function QuizStart({ challenge, broken, headingRef, onStart }: QuizStartP
       </h1>
       <p className="poster-copy">
         {challenge
-          ? 'You get the same 10 questions. Are you a man or a woman? Some answers change.'
-          : '10 questions. Are you a man or a woman? A man calls his sister’s son bhanja, a woman says chhora.'}
+          ? `You get the same ${QUIZ_LENGTH} questions. Are you a man or a woman? Some answers change.`
+          : `${QUIZ_LENGTH} questions drawn from ${QUIZ_POOL_SIZE}. Are you a man or a woman? A man calls his sister’s son bhanja, a woman says chhora.`}
       </p>
       <div className="options">
         <button type="button" className="pill-primary" onClick={() => onStart('m')}>

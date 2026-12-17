@@ -1,4 +1,4 @@
-export type SpeakerGender = 'm' | 'f';
+export type Gender = 'm' | 'f';
 
 export type StepId =
   | 'buba'
@@ -12,120 +12,85 @@ export type StepId =
   | 'chhora'
   | 'chhori';
 
-export type StepGroup = 'parents' | 'siblings' | 'spouse' | 'children';
+export type SourceKey = 'bamsawali' | 'omniglot' | 'nepalgo' | 'naatri-blog' | 'nepalansh';
 
-export interface StepDef {
-  id: StepId;
-  devanagari: string;
-  roman: string;
-  english: string;
-  gender: SpeakerGender;
-  group: StepGroup;
-}
-
-export type SourceKey =
-  | 'bamsawali'
-  | 'omniglot'
-  | 'nepalgo'
-  | 'naatri-blog'
-  | 'nepalansh'
-  | 'ling-app';
-
+/** Why a word needs a second look. No status means the sources agree. */
 export type ReviewStatus = 'disputed' | 'single-source' | 'inferred';
 
-export interface TermVariant {
+export type SectionId =
+  | 'home'
+  | 'grandparents'
+  | 'father'
+  | 'mother'
+  | 'cousins'
+  | 'siblings'
+  | 'grandchildren'
+  | 'spouse'
+  | 'wife'
+  | 'husband';
+
+export interface Word {
   devanagari: string;
   roman: string;
-  note?: string;
 }
 
-export interface TermEntry {
+export interface Term extends Word {
   id: string;
+  /** Who this is, in English: "Mother’s elder sister". */
   relationLabel: string;
-  speakerScope: 'both' | 'm' | 'f';
-  devanagari: string;
-  roman: string;
-  variants: TermVariant[];
-  /** Present when the word used to address someone to their face differs from how the relation is described. */
-  descriptionDevanagari?: string;
-  descriptionRoman?: string;
-  /** Plain one-sentence explanation of why this word is used. */
+  section: SectionId;
+  /** The chains this word answers, see terms.ts. */
+  chains: string[];
+  /** Set when only a man or only a woman says this word. */
+  speaker?: Gender;
+  /** Other English words people search for. */
+  search?: string;
+  variants?: (Word & { note?: string })[];
+  /** How to describe the relation, when that differs from what you say to their face. */
+  description?: Word;
+  /** Why this word is used, in one plain sentence. */
   reason: string;
-  /** Saved reference sources that explicitly list this term (empty when inferred). */
+  /** Saved pages that list this word. Empty when we worked it out ourselves. */
   sources: SourceKey[];
-  /** Starts false for every term; only a Nepali speaker marks terms approved. */
-  approved: false;
-  /** True only when two or more saved sources actively disagree on this relation. */
-  disputed: boolean;
-  /** Distinguishes genuine source disagreement from single-source or inferred terms. */
   reviewStatus?: ReviewStatus;
-  /** Plain note shown to the user and included in the review table. */
   reviewNote?: string;
+  approved?: true;
 }
 
-export type QuestionKind = 'speaker' | 'relativeAge' | 'selfOrSibling' | 'parentBranch';
+/** 'same' means the chain came back to the person it left, such as "father’s son" meaning you. */
+export type Answer = 'same' | 'older' | 'younger';
 
-export interface DisambiguationOption {
-  value: string;
-  label: string;
-  nepaliHint?: string;
-}
+/** Answers by the position of the step they are about, so no two people share one. */
+export type Answers = Readonly<Record<number, Answer>>;
 
-export interface DisambiguationQuestion {
-  /** Position-scoped key (e.g. "selfOrSibling:0" or "relativeAge:2") so distinct people never share one answer. */
-  key: string;
-  id: QuestionKind;
-  /** Original chain index where this question applies. */
-  position: number;
-  prompt: string;
-  options: DisambiguationOption[];
-}
-
-/** Map from position-scoped question key (e.g. "relativeAge:2") to chosen option value. */
-export type DisambiguationAnswers = Record<string, string>;
-
-export type CallBackResult =
+export type Question =
+  | { kind: 'speaker'; prompt: string; detail?: string }
   | {
-      kind: 'resolved';
-      term: TermEntry;
-      inverseChain: StepId[];
-      inverseSpeaker: SpeakerGender;
-    }
-  | {
-      kind: 'needs-speaker';
+      kind: 'person';
+      position: number;
       prompt: string;
-    }
-  | {
-      kind: 'uncovered';
-      reason: string;
+      options: { value: Answer; label: string; nepaliHint?: string }[];
     };
 
-export type ResolutionResult =
-  | {
-      kind: 'empty';
-    }
-  | {
-      kind: 'self';
-      explanation: string;
-      canonicalChain: StepId[];
-      activeQuestions?: DisambiguationQuestion[];
-    }
-  | {
-      kind: 'question';
-      question: DisambiguationQuestion;
-      canonicalChain: StepId[];
-    }
+export type PersonQuestion = Extract<Question, { kind: 'person' }>;
+
+export type CallBack =
+  | { kind: 'resolved'; term: Term }
+  | { kind: 'needs-speaker' }
+  | { kind: 'uncovered' };
+
+export type Result =
+  | { kind: 'empty' }
+  | { kind: 'question'; question: Question }
+  | { kind: 'uncovered' }
+  /** The chain leads back to the person asking. */
+  | { kind: 'self'; answered: PersonQuestion[] }
   | {
       kind: 'resolved';
-      term: TermEntry;
-      canonicalChain: StepId[];
-      targetGender: SpeakerGender;
-      callback: CallBackResult;
-      /** Questions already answered along this chain that can be toggled inline. */
-      activeQuestions?: DisambiguationQuestion[];
-    }
-  | {
-      kind: 'uncovered';
-      canonicalChain: StepId[];
-      message: string;
+      term: Term;
+      /** The chain with every loop and detour taken out. */
+      chain: StepId[];
+      callback: CallBack;
+      /** Questions behind this answer, so they can be changed. */
+      answered: PersonQuestion[];
     };

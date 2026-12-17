@@ -1,11 +1,11 @@
-import type { SpeakerGender } from '../kinship/index.ts';
+import type { Gender } from '../kinship/index.ts';
 import { serializeUrlState } from '../utils/urlState.ts';
 
 interface HeaderProps {
   page: 'builder' | 'dictionary' | 'quiz';
-  speaker: SpeakerGender | null;
+  speaker: Gender | null;
   /** Leave out to hide the Man / Woman switch. */
-  onSpeakerChange?: (speaker: SpeakerGender) => void;
+  onSpeakerChange?: (speaker: Gender) => void;
 }
 
 export function Header({ page, speaker, onSpeakerChange }: HeaderProps) {

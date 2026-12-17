@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { STEPS_BY_ID } from '../kinship/index.ts';
+import { STEPS } from '../kinship/index.ts';
 import type { QuizQuestion } from '../quiz/quiz.ts';
 import { castFor } from './castFor.ts';
 import { Confetti } from './Confetti.tsx';
@@ -32,7 +32,7 @@ export function QuizQuestionCard({
   const nextRef = useRef<HTMLButtonElement>(null);
   const { answer, options, why, chain } = question;
   const isRight = picked === answer.devanagari;
-  const relative = castFor(chain, STEPS_BY_ID[chain[chain.length - 1]].gender);
+  const relative = castFor(chain, STEPS[chain[chain.length - 1]!].gender);
 
   useEffect(() => {
     if (picked !== null) nextRef.current?.focus();

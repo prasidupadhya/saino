@@ -4,13 +4,13 @@ import { GlossaryRow } from './components/GlossaryRow.tsx';
 import { Ledge, Mascot, type MascotWho } from './components/Mascot.tsx';
 import { You } from './components/You.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
-import { buildGlossary, matchesGlossaryQuery, type SpeakerGender } from './kinship/index.ts';
+import { buildGlossary, matchesGlossaryQuery, type Gender, type SectionId } from './kinship/index.ts';
 import { parseUrlState, serializeUrlState } from './utils/urlState.ts';
 
 const GLOSSARY = buildGlossary();
 
 /** Who leans on each list. */
-const SECTION_CAST: Record<string, MascotWho> = {
+const SECTION_CAST: Record<SectionId, MascotWho> = {
   home: 'ama',
   grandparents: 'hajurbuba',
   father: 'mama',
@@ -28,7 +28,7 @@ export function DictionaryPage() {
   const [query, setQuery] = useState('');
   const search = useDeferredValue(query.trim());
 
-  function handleSpeakerChange(next: SpeakerGender) {
+  function handleSpeakerChange(next: Gender) {
     setSpeaker(next);
     const params = serializeUrlState({ speaker: next, chain: [], answers: {} });
     window.history.replaceState(null, '', `${window.location.pathname}${params}`);
@@ -38,7 +38,7 @@ export function DictionaryPage() {
     ...section,
     entries: section.entries.filter(
       (entry) =>
-        (speaker === null || entry.speakerScope === 'both' || entry.speakerScope === speaker) &&
+        (speaker === null || !entry.speaker || entry.speaker === speaker) &&
         (search === '' || matchesGlossaryQuery(entry, search))
     )
   })).filter((section) => section.entries.length > 0);
