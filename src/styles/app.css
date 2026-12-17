@@ -125,8 +125,7 @@ h1:focus {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  /* The text face sits high in its line, so pills get more room on top. */
-  padding: 10px 18px 6px;
+  padding: 8px 18px;
   border: var(--line) solid var(--ink);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -134,7 +133,7 @@ h1:focus {
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
-  transition: transform 140ms var(--ease-out), background-color 140ms, color 140ms;
+  transition: transform 80ms var(--ease-out);
 }
 
 .pill-primary {
@@ -160,7 +159,7 @@ h1:focus {
 
 .tag {
   display: inline-block;
-  padding: 5px 11px 1px;
+  padding: 3px 11px;
   border: 2px solid var(--ink);
   border-radius: var(--radius-pill);
   font-weight: 700;
@@ -256,7 +255,7 @@ h1:focus {
 
 .mascot {
   display: block;
-  height: 112px;
+  height: 104px;
   aspect-ratio: 180 / 192;
 }
 
@@ -264,6 +263,47 @@ h1:focus {
 .ledge {
   margin-bottom: var(--space-3);
   border-bottom: var(--line) solid var(--ink);
+}
+
+/* The man and woman who stand for you. Only what is picked stays up. */
+.you {
+  --mascot-height: 104px;
+  --overlap: calc(var(--mascot-height) * -0.3); /* shoulder to shoulder */
+  --slot: calc(var(--mascot-height) * 180 / 192 + var(--overlap));
+  gap: 0;
+  /* Tall enough for either bubble, so the line never moves. */
+  min-height: calc(var(--mascot-height) + var(--line));
+}
+
+.perch.you .mascot {
+  height: var(--mascot-height);
+  margin: 0 var(--overlap) 0 0;
+}
+
+.you .bubble {
+  margin: 0 0 14px calc(14px - var(--overlap));
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.you .bubble::before {
+  bottom: 16px;
+}
+
+.you[data-speaker='f'] [data-who='man'] .m-rise,
+.you[data-speaker='m'] [data-who='woman'] .m-rise {
+  transform: translateY(196px);
+}
+
+/* No raised hand to leave room for yet. */
+.you[data-speaker='both'] .bubble {
+  translate: calc(var(--overlap) * 0.5);
+}
+
+.you[data-speaker='f'] [data-who='woman'],
+.you:not([data-speaker='both']) .bubble {
+  translate: calc(-1 * var(--slot));
 }
 
 /* One accent at a time: the bubble matches what the relative wears. */
@@ -386,7 +426,6 @@ h1:focus {
 }
 
 .speaker-label {
-  padding-top: 4px;
   font-size: 0.9375rem;
   white-space: nowrap;
 }
@@ -406,11 +445,10 @@ h1:focus {
 .segment-btn {
   min-height: 44px;
   margin-block: -3px;
-  padding: 7px 10px 3px;
+  padding: 5px 10px;
   border: 0;
   background: transparent;
   font-weight: 700;
-  transition: background-color 140ms, color 140ms;
 }
 
 .segment-btn + .segment-btn {
@@ -465,7 +503,7 @@ h1:focus {
 
 .picker {
   margin-inline: calc(-1 * var(--gutter));
-  padding: 4px 12px 12px;
+  padding: 4px var(--gutter) 14px;
   background: var(--shade);
   color: var(--bone);
 }
@@ -477,11 +515,9 @@ h1:focus {
   justify-content: space-between;
   gap: 8px;
   min-height: 52px;
-  padding-left: 4px;
 }
 
 .picker-title {
-  padding-top: 4px;
   font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.2;
@@ -519,13 +555,13 @@ h1:focus {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 8px 1px 3px;
+  padding: 5px 1px 6px;
   border: 0;
   border-radius: 27px;
   background: var(--bone);
   color: var(--ink);
   line-height: 1.2;
-  transition: transform 140ms var(--ease-out), background-color 140ms;
+  transition: transform 80ms var(--ease-out);
 }
 
 .key-word {
@@ -546,15 +582,21 @@ h1:focus {
 }
 
 .key-empty {
-  display: grid;
-  place-items: center;
-  padding: 6px 10px 2px;
-  border: 2px dashed #8f8ec2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #a3a2d0;
   border-radius: 27px;
-  font-size: 0.8125rem;
-  font-stretch: 78%;
-  line-height: 1.15;
-  text-align: center;
+  line-height: 1.2;
+}
+
+.key-empty .key-word {
+  font-size: 1rem;
+}
+
+.key-empty .key-english {
+  color: inherit;
 }
 
 .picker-limit {
@@ -581,10 +623,13 @@ h1:focus {
 
 .word-caption {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  column-gap: 8px;
+  gap: 16px;
+}
+
+.share-btn {
+  flex: none;
 }
 
 .word-roman {
@@ -595,7 +640,6 @@ h1:focus {
 }
 
 .word-relation {
-  width: 100%;
   font-weight: 600;
 }
 
@@ -635,11 +679,10 @@ h1:focus {
 }
 
 .example {
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
   text-align: left;
-  gap: 2px 10px;
-  padding-block: 9px 7px;
 }
 
 .example-sub {
@@ -748,6 +791,24 @@ h1:focus {
     padding-inline: 8px;
   }
 
+  :root {
+    --gutter: 10px;
+  }
+
+  .key-word {
+    font-size: 1rem;
+  }
+
+  .key-roman {
+    font-size: 0.8125rem;
+    font-stretch: 75%;
+  }
+
+  .you .bubble {
+    padding-inline: 10px;
+    font-size: 0.875rem;
+  }
+
   .picker-actions svg {
     display: none;
   }
@@ -785,8 +846,23 @@ h1:focus {
   }
 
   .bubble-lead,
-  .bubble-detail {
+  .bubble-detail,
+  .you .bubble {
     font-size: 1.125rem;
+  }
+
+  .you {
+    --mascot-height: 180px;
+  }
+
+  .you .bubble {
+    max-width: 17em;
+    margin: 0 0 32px calc(20px - var(--overlap));
+  }
+
+  .word-caption {
+    justify-content: flex-start;
+    gap: 28px;
   }
 
   .bubble-word {
@@ -868,6 +944,10 @@ h1:focus {
     --mascot-height: 190px;
   }
 
+  .you {
+    --mascot-height: 230px;
+  }
+
   .picker-limit {
     min-height: 198px;
   }
@@ -884,9 +964,11 @@ h1:focus {
     font-size: 1.25rem;
   }
 
+}
+
+@media (min-width: 1360px) {
   .examples {
-    display: flex;
-    flex-wrap: wrap;
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 

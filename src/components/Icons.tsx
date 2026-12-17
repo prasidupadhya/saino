@@ -1,6 +1,6 @@
 export function IconUndo() {
   return (
-    <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 2.75 20 20" fill="none" aria-hidden="true">
       <path
         d="M6.5 6.5L3 10l3.5 3.5M3.5 10H12a4.5 4.5 0 110 9H9"
         stroke="currentColor"

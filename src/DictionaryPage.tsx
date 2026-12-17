@@ -2,6 +2,7 @@ import { useDeferredValue, useState } from 'react';
 import { Header } from './components/Header.tsx';
 import { GlossaryRow } from './components/GlossaryRow.tsx';
 import { Ledge, Mascot, type MascotWho } from './components/Mascot.tsx';
+import { You } from './components/You.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
 import { buildGlossary, matchesGlossaryQuery, type SpeakerGender } from './kinship/index.ts';
 import { parseUrlState, serializeUrlState } from './utils/urlState.ts';
@@ -54,11 +55,14 @@ export function DictionaryPage() {
 
       <main id="dictionary" className="dictionary container">
         <div className="dictionary-intro">
-          <h1 className="big-line">What to call everyone</h1>
-          <p className="poster-copy">
-            Every relation Saino knows, and what each person calls you back. Tap a relation to see
-            why that word is used.
-          </p>
+          <div>
+            <h1 className="big-line">What to call everyone</h1>
+            <p className="poster-copy">
+              Every relation Saino knows, and what each person calls you back. Tap a relation to see
+              why that word is used.
+            </p>
+          </div>
+          <You speaker={speaker} />
         </div>
 
         <div className="dictionary-search">

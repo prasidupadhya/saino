@@ -258,6 +258,51 @@ test('shared links, bad-link safety, answer persistence, speaker traps, and keyb
   expect(errors).toEqual([]);
 });
 
+test('Man and Woman change who stands on the line, and nothing else moves', async ({ page }) => {
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const you = page.getByTestId('you');
+    // How much of each person shows above the line, once settled
+    const showing = () =>
+      you.evaluate((el) => {
+        el.getAnimations({ subtree: true }).forEach((a) => a.finish());
+        const line = el.getBoundingClientRect().bottom;
+        return ['man', 'woman'].filter(
+          (who) => el.querySelector(`[data-who="${who}"] .m-rise`)!.getBoundingClientRect().top < line - 20
+        );
+      });
+    const title = page.getByRole('heading', { level: 1 });
+
+    expect(await showing()).toEqual(['man', 'woman']);
+    await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+    const top = (await title.boundingBox())!.y;
+    await page.getByRole('button', { name: 'Man', exact: true }).click();
+    expect(await showing()).toEqual(['man']);
+    await expect(you).toContainText('भान्जा');
+    await page.getByRole('button', { name: 'Woman', exact: true }).click();
+    expect(await showing()).toEqual(['woman']);
+    await expect(you).toContainText('छोरा');
+    expect((await title.boundingBox())!.y).toBe(top);
+  }
+});
+
+test('a tap shows the whole answer at once', async ({ page }) => {
+  await page.goto('/?me=m&c=buba');
+  await page.locator('button[data-step="ama"]').click();
+  // The word, the relative and the bubble never wait, and settle fast. Waving may go on longer.
+  const waits = await page.evaluate(() =>
+    ['.big-word', '.perch .m-rise', '.bubble'].flatMap((selector) =>
+      document.querySelector(selector)!.getAnimations().map((a) => a.effect!.getComputedTiming())
+    ).map(({ delay, endTime }) => [delay, Number(endTime)])
+  );
+  for (const [delay, end] of waits) {
+    expect(delay).toBe(0);
+    expect(end).toBeLessThanOrEqual(200);
+  }
+});
+
 test('every word fits its poster on a phone, and the relatives never move', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const words = [

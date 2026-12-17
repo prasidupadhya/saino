@@ -13,6 +13,7 @@ import { castFor } from './castFor.ts';
 import { IconCheck, IconLink } from './Icons.tsx';
 import { Ledge, Mascot } from './Mascot.tsx';
 import { QuestionOptions } from './QuestionOptions.tsx';
+import { SisterSon, You } from './You.tsx';
 
 interface ResultStageProps {
   chain: readonly StepId[];
@@ -119,8 +120,16 @@ export function ResultStage({
     </h1>
   );
 
-  // Remount only when the answer changes, so the word lands once per answer.
+  // A new answer drops a new word. The relative only climbs up again when it is someone else.
   const landKey = `${chain.join('.')}-${JSON.stringify(answers)}`;
+
+  // Only the question itself is a headline. Anything after it explains.
+  const prompt = result.kind === 'question' ? result.question.prompt : '';
+  const ask = prompt.slice(0, prompt.indexOf('?') + 1) || prompt;
+  const detail = prompt.slice(ask.length).trim();
+
+  const relative =
+    result.kind === 'resolved' ? castFor(result.canonicalChain, result.targetGender) : null;
 
   return (
     <>
@@ -131,33 +140,42 @@ export function ResultStage({
 
         {result.kind === 'resolved' ? (
           <>
-            <div className="word-box" style={wordSize} key={landKey}>
+            <div className="word-box" style={wordSize}>
               <div className="word-shelf">
                 <BigWord
+                  key={landKey}
                   text={result.term.devanagari}
                   lang="ne"
                   testId="result-devanagari"
                   headingRef={headingRef}
                 />
                 <div className="perch">
-                  <Mascot who={castFor(result.canonicalChain, result.targetGender)} mood="happy" />
+                  {relative ? <Mascot key={relative} who={relative} mood="happy" /> : null}
                   <CallbackBubble callback={result.callback} onSelectSpeaker={onSelectSpeaker} />
                 </div>
               </div>
             </div>
             <div className="word-caption">
-              <p className="word-roman" data-testid="result-roman">
-                {result.term.roman}
-              </p>
+              <div>
+                <p className="word-roman" data-testid="result-roman">
+                  {result.term.roman}
+                </p>
+                <p className="word-relation">{result.term.relationLabel}</p>
+              </div>
               <CopyLink key={landKey} />
-              <p className="word-relation">{result.term.relationLabel}</p>
             </div>
           </>
         ) : result.kind === 'question' ? (
           <>
-            <Ledge who="hajurama" mood="idle" />
-            {title(result.question.prompt)}
-            <p className="poster-copy">Nepali uses a different word depending on this detail.</p>
+            {result.question.id === 'speaker' ? (
+              <You speaker={speaker} />
+            ) : (
+              <Ledge who="hajurama" mood="idle" />
+            )}
+            {title(ask)}
+            <p className="poster-copy">
+              {detail || 'Nepali uses a different word depending on this detail.'}
+            </p>
             <QuestionOptions
               question={result.question}
               selected={
@@ -169,7 +187,7 @@ export function ResultStage({
           </>
         ) : result.kind === 'self' ? (
           <>
-            <Ledge who={speaker === 'f' ? 'bhanji' : 'bhanja'} mood="cheer" />
+            <You speaker={speaker} />
             {title('That’s you')}
             <p className="poster-copy">{result.explanation}</p>
           </>
@@ -181,7 +199,9 @@ export function ResultStage({
           </>
         ) : (
           <>
-            <Ledge who="maiju" mood="idle" />
+            <You speaker={speaker}>
+              <SisterSon speaker={speaker} />
+            </You>
             {title('What do I call them?')}
             <p className="poster-copy">
               Tap relatives one step at a time. You get the Nepali word, why it is used, and what

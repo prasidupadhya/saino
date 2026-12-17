@@ -83,7 +83,10 @@ export function StepPicker({ chain, speaker, onAddStep, onUndo, onReset }: StepP
             if (spouse) return <StepKey key={key} step={spouse} onAddStep={onAddStep} />;
             return (
               <p key={key} className="key-empty">
-                {lastStep === null ? 'For a spouse, pick Man or Woman' : null}
+                <span className="key-word">Spouse</span>
+                <span className="key-english">
+                  {lastStep === null ? 'Man or woman?' : 'Already added'}
+                </span>
               </p>
             );
           })}

@@ -1,7 +1,9 @@
-import { useRef, type ReactNode } from 'react';
+import { memo, useRef, type ReactNode } from 'react';
 import { useGaze } from './useGaze.ts';
 
 export type MascotWho =
+  | 'man'
+  | 'woman'
   | 'hajurbuba'
   | 'hajurama'
   | 'ama'
@@ -43,6 +45,45 @@ const SHOULDERS = 'M34 204V172c0-18 16-28 38-30h36c22 2 38 12 38 30v32z';
 
 /* Every relative is cut flat at the bottom, so they can lean on any top edge. */
 const CAST: Record<MascotWho, Relative> = {
+  man: {
+    skin: '#c98758',
+    sleeve: MAGENTA,
+    rx: 38,
+    body: (
+      <>
+        <path d={SHOULDERS} fill={MAGENTA} />
+        <path d="M72 142q18 20 36 0l6 3-6 59H72l-6-59z" fill={BONE} />
+        <path d="M66 144l8 60M114 144l-8 60" fill="none" />
+      </>
+    ),
+    hair: (
+      <path
+        d="M52 88q-8-30 4-42 4-16 26-18 34-8 44 12 10 16 2 48l-6-20q-10-2-16-12-18 12-38 10-12 8-16 22z"
+        fill={INK}
+      />
+    )
+  },
+  woman: {
+    skin: '#d79c70',
+    sleeve: MATCHA,
+    rx: 36,
+    behind: <path d="M50 66q-18 34-9 70 14 10 26-2h46q12 12 26 2 9-36-9-70z" fill={INK} />,
+    body: (
+      <>
+        <path d={SHOULDERS} fill={MATCHA} />
+        <path d="M74 142q16 22 32 0l10 3q-26 46-52 0z" fill={BUTTER} />
+        <path d="M66 158l-8 46h22l4-32z" fill={BUTTER} />
+      </>
+    ),
+    hair: <path d="M52 98q-12-60 38-62 50 2 38 62-2-30-22-40-12 14-34 16-16 4-20 24z" fill={INK} />,
+    over: (
+      <>
+        <circle cx="54" cy="114" r="5" fill={YELLOW} />
+        <circle cx="126" cy="114" r="5" fill={YELLOW} />
+        <circle cx="90" cy="70" r="3.5" fill={RED} stroke="none" />
+      </>
+    )
+  },
   hajurbuba: {
     skin: '#cf9064',
     sleeve: BONE,
@@ -300,7 +341,7 @@ function Arm({
  * rise (whole figure), act (bounce), arm, hand, head, back (hair behind), eyes, pupils, mouth.
  * Decorative, so always pair it with real text.
  */
-export function Mascot({ who, mood = 'idle', className }: MascotProps) {
+export const Mascot = memo(function Mascot({ who, mood = 'idle', className }: MascotProps) {
   const { skin, sleeve, rx, behind, body, hair, over } = CAST[who];
   const ref = useRef<SVGSVGElement>(null);
   useGaze(ref);
@@ -351,7 +392,7 @@ export function Mascot({ who, mood = 'idle', className }: MascotProps) {
       </g>
     </svg>
   );
-}
+});
 
 /** A relative leaning on a line, for above an English heading. */
 export function Ledge(props: MascotProps) {

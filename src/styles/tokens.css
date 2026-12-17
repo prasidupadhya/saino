@@ -12,9 +12,9 @@
   --red: #c94245;
   --ink-soft: #4b4866; /* secondary text on bone, 8:1 */
 
-  /* Two web fonts. Anek is also used at 75-90% width. */
+  /* Two web fonts, see fonts.css. Anek is also used at 75-90% width. */
   --font-display: 'Baloo 2', 'Kohinoor Devanagari', 'Arial Rounded MT Bold', sans-serif;
-  --font-text: 'Anek Devanagari', 'Kohinoor Devanagari', system-ui, sans-serif;
+  --font-text: 'Anek Latin Text', 'Baloo 2', 'Kohinoor Devanagari', system-ui, sans-serif;
 
   --line: 3px;
   --radius-card: 6px;

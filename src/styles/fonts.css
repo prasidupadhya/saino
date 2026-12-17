@@ -1,0 +1,31 @@
+/*
+ * Two fonts, served with the site so nothing waits on another server. Both are SIL OFL 1.1.
+ * Anek sets the English; Nepali words fall through to Baloo 2, so a word looks the same everywhere.
+ */
+@font-face {
+  font-family: 'Anek Latin Text';
+  src: url('@fontsource-variable/anek-devanagari/files/anek-devanagari-latin-wdth-normal.woff2') format('woff2');
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+02BB-02BC, U+2000-206F;
+  /* Its own numbers put letters 16% too high. These centre capitals in the line. */
+  ascent-override: 116%;
+  descent-override: 54%;
+}
+
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+02BB-02BC, U+2000-206F;
+}
+
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('@fontsource/baloo-2/files/baloo-2-devanagari-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+200C-200D, U+25CC;
+}

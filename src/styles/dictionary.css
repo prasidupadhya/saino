@@ -23,7 +23,7 @@
   grid-column: 1 / -1;
   width: 100%;
   min-height: 52px;
-  padding: 12px 22px 6px;
+  padding: 9px 22px;
   border: var(--line) solid var(--ink);
   border-radius: var(--radius-pill);
   background: var(--bone);
@@ -43,6 +43,11 @@
 
 .dictionary-count {
   font-variant-numeric: tabular-nums;
+}
+
+/* A phone has no room beside the headline, and the list matters more. */
+.dictionary-intro .you {
+  display: none;
 }
 
 /* On a phone the sections are one row you swipe, cut off at the edge to show there is more. */
@@ -182,7 +187,39 @@
     max-width: 1136px;
   }
 
+  .dictionary-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-5);
+    --line-size: clamp(60px, 7vw, 96px);
+  }
+
+  /* They lean on the search panel, above the list's own relatives. */
+  .dictionary-intro .you {
+    display: flex;
+    flex: none;
+    order: 1;
+    margin: 0 24px 0 0;
+    border: 0;
+  }
+
+  /* On the right here, so whoever stays keeps to the right. */
+  .dictionary-intro .you [data-who='woman'] {
+    margin-right: 0;
+    translate: none;
+  }
+
+  .dictionary-intro .you[data-speaker='m'] [data-who='man'] {
+    translate: var(--slot);
+  }
+
+  .dictionary-intro .poster-copy {
+    margin-bottom: var(--space-5);
+  }
+
   .dictionary-search {
+    margin-top: 0;
     margin-inline: 0;
     padding-inline: var(--space-5);
     border-radius: var(--radius-card);
