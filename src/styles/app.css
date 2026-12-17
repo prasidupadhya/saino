@@ -473,7 +473,7 @@ h1:focus {
 }
 
 .footer-inner p {
-  max-width: 70ch;
+  max-width: none;
 }
 
 /* ---------- Builder ---------- */
