@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  formatChainNepali,
-  type DisambiguationAnswers,
-  type QuestionKind,
-  type ResolutionResult,
-  type ReviewStatus,
-  type SpeakerGender,
-  type StepId,
-  type TermEntry
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type {
+  DisambiguationAnswers,
+  QuestionKind,
+  ResolutionResult,
+  SpeakerGender,
+  StepId
 } from '../kinship/index.ts';
-import { IconAlert, IconCheck, IconLink } from './Icons.tsx';
+import { AnswerCard, ChangeAnswers } from './AnswerCard.tsx';
+import { BigWord, useWordSize } from './BigWord.tsx';
+import { CallbackBubble } from './CallbackBubble.tsx';
+import { castFor } from './castFor.ts';
+import { IconCheck, IconLink } from './Icons.tsx';
+import { Ledge, Mascot } from './Mascot.tsx';
+import { QuestionOptions } from './QuestionOptions.tsx';
 
 interface ResultStageProps {
   chain: readonly StepId[];
@@ -17,13 +20,10 @@ interface ResultStageProps {
   answers: DisambiguationAnswers;
   result: ResolutionResult;
   focusResultSignal: number;
+  trail: ReactNode;
   onSelectSpeaker: (speaker: SpeakerGender) => void;
   onAnswerQuestion: (questionKey: string, kind: QuestionKind, value: string) => void;
-  onLoadExample: (
-    chain: StepId[],
-    speakerOverride: SpeakerGender | null,
-    answers?: DisambiguationAnswers
-  ) => void;
+  onLoadExample: (chain: StepId[], speakerOverride: SpeakerGender | null) => void;
 }
 
 const QUICK_EXAMPLES: {
@@ -40,7 +40,7 @@ const QUICK_EXAMPLES: {
   },
   {
     label: 'दिदी → छोरा',
-    sub: 'As a man: sister’s son (changes for a woman)',
+    sub: 'Sister’s son, said by a man',
     chain: ['didi', 'chhora'],
     speakerOverride: 'm'
   },
@@ -52,38 +52,47 @@ const QUICK_EXAMPLES: {
   }
 ];
 
-function getReviewHeading(status: ReviewStatus | undefined): string {
-  if (status === 'disputed') return 'Sources disagree:';
-  if (status === 'single-source') return 'Limited reference:';
-  return 'Inferred for review:';
-}
+function CopyLink() {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
-function formatCallBackPerspective(relationLabel: string): string {
-  const cleaned = relationLabel.replace(/\s*\((man|woman) speaking\)$/i, '');
-  return `You are their ${cleaned.charAt(0).toLowerCase()}${cleaned.slice(1)}`;
-}
-
-function ReviewNotice({
-  term,
-  prefix
-}: {
-  term: TermEntry;
-  prefix?: string;
-}) {
-  if (!term.reviewStatus || !term.reviewNote) return null;
-  const heading = prefix
-    ? `${prefix} (${getReviewHeading(term.reviewStatus).replace(':', '')}):`
-    : getReviewHeading(term.reviewStatus);
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopyState('copied');
+      window.setTimeout(() => setCopyState('idle'), 2000);
+    } catch {
+      setCopyState('failed');
+    }
+  }
 
   return (
-    <div className="review-flag" role="note">
-      <IconAlert />
-      <div>
-        <strong>{heading}</strong>{' '}
-        <span className="review-flag-body">{term.reviewNote}</span>
-      </div>
-    </div>
+    <button type="button" className="pill-primary share-btn" onClick={handleCopyLink}>
+      {copyState === 'copied' ? <IconCheck /> : <IconLink />}
+      <span aria-live="polite">
+        {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy link'}
+      </span>
+    </button>
   );
+}
+
+function announce(result: ResolutionResult): string {
+  switch (result.kind) {
+    case 'resolved': {
+      const back =
+        result.callback.kind === 'resolved'
+          ? ` They call you back ${result.callback.term.devanagari}, ${result.callback.term.roman}.`
+          : '';
+      return `${result.term.devanagari}, ${result.term.roman}.${back}`;
+    }
+    case 'question':
+      return result.question.prompt;
+    case 'self':
+      return result.explanation;
+    case 'uncovered':
+      return result.message;
+    default:
+      return '';
+  }
 }
 
 export function ResultStage({
@@ -92,344 +101,122 @@ export function ResultStage({
   answers,
   result,
   focusResultSignal,
+  trail,
   onSelectSpeaker,
   onAnswerQuestion,
   onLoadExample
 }: ResultStageProps) {
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const wordSize = useWordSize(result.kind === 'resolved' ? result.term.devanagari : '');
 
   useEffect(() => {
-    setCopyState('idle');
-  }, [chain, speaker, answers]);
-
-  useEffect(() => {
-    if (focusResultSignal > 0) {
-      headingRef.current?.focus();
-    }
+    if (focusResultSignal > 0) headingRef.current?.focus();
   }, [focusResultSignal]);
 
-  async function handleCopyLink() {
-    const shareUrl = window.location.href;
-    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
-      setCopyState('failed');
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopyState('copied');
-      window.setTimeout(() => setCopyState('idle'), 2000);
-    } catch {
-      setCopyState('failed');
-    }
-  }
+  const title = (text: string) => (
+    <h1 className="big-line" ref={headingRef} tabIndex={-1} data-long={text.length > 30}>
+      {text}
+    </h1>
+  );
 
-  const revealKey = `${result.kind}-${chain.join('.')}-${speaker ?? 'u'}-${JSON.stringify(answers)}`;
-
-  const announcement =
-    result.kind === 'resolved'
-      ? `${result.term.devanagari}, ${result.term.roman}. ${
-          result.callback.kind === 'resolved'
-            ? `They call you back ${result.callback.term.devanagari}, ${result.callback.term.roman}.`
-            : ''
-        }`
-      : result.kind === 'question'
-        ? result.question.prompt
-        : result.kind === 'self'
-          ? result.explanation
-          : result.kind === 'uncovered'
-            ? result.message
-            : '';
+  // Remount only when the answer changes, so the word lands once per answer.
+  const landKey = `${chain.join('.')}-${JSON.stringify(answers)}`;
 
   return (
-    <section className="result-column" aria-label="Relation result">
-      <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {announcement}
-      </div>
-
-      {result.kind === 'empty' ? (
-        <div className="result-card">
-          <div>
-            <h1 className="empty-stage-title" ref={headingRef} tabIndex={-1}>
-              Build a Nepali family relation
-            </h1>
-            <p className="empty-stage-copy">
-              Pick Man or Woman at the top, then tap relatives one step at a time to see the Nepali
-              word, why it is used, and what they call you back.
-            </p>
-          </div>
-
-          <div className="examples-list" role="group" aria-label="Try an example">
-            {QUICK_EXAMPLES.map((ex) => (
-              <button
-                key={ex.label}
-                type="button"
-                className="example-pill"
-                onClick={() => onLoadExample(ex.chain, ex.speakerOverride)}
-              >
-                <span className="devanagari" lang="ne">
-                  {ex.label}
-                </span>
-                <span className="example-pill-sub">{ex.sub}</span>
-              </button>
-            ))}
-          </div>
+    <>
+      <section className="poster" data-kind={result.kind} aria-label="Relation result">
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {announce(result)}
         </div>
-      ) : result.kind === 'self' ? (
-        <div className="result-card">
-          <h1 className="status-title" ref={headingRef} tabIndex={-1}>
-            That’s you
-          </h1>
-          <p className="status-copy">{result.explanation}</p>
-          {result.activeQuestions?.map((q) => (
-            <div key={q.key} className="question-box question-box-inline">
-              <p className="question-prompt">{q.prompt}</p>
-              <div className="question-options">
-                {q.options.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className="option-pill"
-                    aria-pressed={answers[q.key] === opt.value}
-                    onClick={() => onAnswerQuestion(q.key, q.id, opt.value)}
-                  >
-                    <span>{opt.label}</span>
-                    {opt.nepaliHint ? (
-                      <span className="option-pill-hint" lang="ne">
-                        {opt.nepaliHint}
-                      </span>
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : result.kind === 'question' ? (
-        <div className="result-card">
-          <div>
-            <h1 className="status-title" ref={headingRef} tabIndex={-1}>
-              One quick question
-            </h1>
-            <p className="status-copy">
-              Nepali uses a different word depending on this detail.
-            </p>
-          </div>
 
-          <div className="question-box">
-            <p className="question-prompt">{result.question.prompt}</p>
-            <div className="question-options">
-              {result.question.options.map((opt) => {
-                const selectedValue =
-                  result.question.id === 'speaker' ? speaker : answers[result.question.key];
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className="option-pill"
-                    aria-pressed={selectedValue === opt.value}
-                    onClick={() =>
-                      onAnswerQuestion(result.question.key, result.question.id, opt.value)
-                    }
-                  >
-                    <span>{opt.label}</span>
-                    {opt.nepaliHint ? (
-                      <span className="option-pill-hint" lang="ne">
-                        {opt.nepaliHint}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      ) : result.kind === 'uncovered' ? (
-        <div className="result-card">
-          <h1 className="status-title" ref={headingRef} tabIndex={-1}>
-            Not covered yet
-          </h1>
-          <p className="status-copy">{result.message}</p>
-          <p className="status-copy">
-            Chain built:{' '}
-            <span className="devanagari" lang="ne">
-              {formatChainNepali(chain)}
-            </span>
-          </p>
-        </div>
-      ) : (
-        <div className="result-card">
-          <div className="result-top-row">
-            <div className="word-stack result-reveal" key={revealKey}>
-              <h1
-                className="hero-devanagari"
-                lang="ne"
-                data-testid="result-devanagari"
-                ref={headingRef}
-                tabIndex={-1}
-              >
-                {result.term.devanagari}
-              </h1>
-              <div className="hero-roman-row">
-                <span className="hero-roman" data-testid="result-roman">
-                  {result.term.roman}
-                </span>
-                <span className="hero-relation-label">{result.term.relationLabel}</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="share-btn"
-              onClick={handleCopyLink}
-              aria-label="Copy link to this relation"
-            >
-              {copyState === 'copied' ? <IconCheck /> : <IconLink />}
-              <span>
-                {copyState === 'copied'
-                  ? 'Copied'
-                  : copyState === 'failed'
-                    ? 'Copy failed'
-                    : 'Copy link'}
-              </span>
-            </button>
-          </div>
-
-          {result.term.descriptionDevanagari && result.term.descriptionRoman ? (
-            <div className="description-strip" role="group" aria-label="How to describe the relation">
-              <span className="split-label">
-                Call them <strong className="devanagari" lang="ne">{result.term.devanagari}</strong> to
-                their face · Describe the relation as
-              </span>
-              <span className="description-value">
-                <span className="devanagari" lang="ne">
-                  {result.term.descriptionDevanagari}
-                </span>{' '}
-                <span className="split-roman">{result.term.descriptionRoman}</span>
-              </span>
-            </div>
-          ) : null}
-
-          <p className="reason-text" data-testid="result-reason">
-            {result.term.reason}
-          </p>
-
-          <div className="callback-box" data-testid="callback-box">
-            {result.callback.kind === 'resolved' ? (
-              <div className="callback-meta">
-                <span className="callback-heading">They call you back</span>
-                <div className="callback-word-row">
-                  <span className="callback-devanagari" lang="ne" data-testid="callback-devanagari">
-                    {result.callback.term.devanagari}
-                  </span>
-                  <span className="callback-roman" data-testid="callback-roman">
-                    {result.callback.term.roman}
-                  </span>
-                </div>
-                {result.callback.term.descriptionDevanagari &&
-                result.callback.term.descriptionRoman ? (
-                  <p className="callback-detail">
-                    Described as{' '}
-                    <span className="devanagari" lang="ne">
-                      {result.callback.term.descriptionDevanagari}
-                    </span>{' '}
-                    ({result.callback.term.descriptionRoman})
-                  </p>
-                ) : (
-                  <p className="callback-detail">
-                    {formatCallBackPerspective(result.callback.term.relationLabel)}
-                  </p>
-                )}
-              </div>
-            ) : result.callback.kind === 'needs-speaker' ? (
-              <div className="callback-meta" style={{ width: '100%' }}>
-                <span className="callback-heading">They call you back</span>
-                <p className="callback-detail">{result.callback.prompt}</p>
-                <div className="question-options" style={{ marginTop: 8 }}>
-                  <button
-                    type="button"
-                    className="option-pill"
-                    aria-pressed={false}
-                    onClick={() => onSelectSpeaker('m')}
-                  >
-                    I am a Man
-                  </button>
-                  <button
-                    type="button"
-                    className="option-pill"
-                    aria-pressed={false}
-                    onClick={() => onSelectSpeaker('f')}
-                  >
-                    I am a Woman
-                  </button>
+        {result.kind === 'resolved' ? (
+          <>
+            <div className="word-box" style={wordSize} key={landKey}>
+              <div className="word-shelf">
+                <BigWord
+                  text={result.term.devanagari}
+                  lang="ne"
+                  testId="result-devanagari"
+                  headingRef={headingRef}
+                />
+                <div className="perch">
+                  <Mascot who={castFor(result.canonicalChain, result.targetGender)} mood="happy" />
+                  <CallbackBubble callback={result.callback} onSelectSpeaker={onSelectSpeaker} />
                 </div>
               </div>
-            ) : (
-              <div className="callback-meta">
-                <span className="callback-heading">They call you back</span>
-                <p className="callback-detail">{result.callback.reason}</p>
-              </div>
-            )}
-          </div>
-
-          {result.term.variants.length > 0 ? (
-            <div className="variants-block" role="group" aria-label="Other common versions">
-              <span className="variants-label">Also said:</span>
-              {result.term.variants.map((variant) => (
-                <span
-                  key={`${variant.devanagari}-${variant.roman}`}
-                  className="variant-chip"
+            </div>
+            <div className="word-caption">
+              <p className="word-roman" data-testid="result-roman">
+                {result.term.roman}
+              </p>
+              <CopyLink key={landKey} />
+              <p className="word-relation">{result.term.relationLabel}</p>
+            </div>
+          </>
+        ) : result.kind === 'question' ? (
+          <>
+            <Ledge who="hajurama" mood="idle" />
+            {title(result.question.prompt)}
+            <p className="poster-copy">Nepali uses a different word depending on this detail.</p>
+            <QuestionOptions
+              question={result.question}
+              selected={
+                result.question.id === 'speaker' ? speaker : answers[result.question.key]
+              }
+              size="main"
+              onAnswer={onAnswerQuestion}
+            />
+          </>
+        ) : result.kind === 'self' ? (
+          <>
+            <Ledge who={speaker === 'f' ? 'bhanji' : 'bhanja'} mood="cheer" />
+            {title('That’s you')}
+            <p className="poster-copy">{result.explanation}</p>
+          </>
+        ) : result.kind === 'uncovered' ? (
+          <>
+            <Ledge who="hajurbuba" mood="oops" />
+            {title('Not\u00a0covered yet')}
+            <p className="poster-copy">{result.message}</p>
+          </>
+        ) : (
+          <>
+            <Ledge who="maiju" mood="idle" />
+            {title('What do I call them?')}
+            <p className="poster-copy">
+              Tap relatives one step at a time. You get the Nepali word, why it is used, and what
+              they call you back.
+            </p>
+            <div className="examples" role="group" aria-label="Try an example">
+              {QUICK_EXAMPLES.map((example) => (
+                <button
+                  key={example.label}
+                  type="button"
+                  className="pill-outline example"
+                  onClick={() => onLoadExample(example.chain, example.speakerOverride)}
                 >
-                  <span className="devanagari" lang="ne">
-                    {variant.devanagari}
-                  </span>
-                  <span>{variant.roman}</span>
-                  {variant.note ? <span className="variant-note">({variant.note})</span> : null}
-                </span>
+                  <span lang="ne">{example.label}</span>
+                  <span className="example-sub">{example.sub}</span>
+                </button>
               ))}
             </div>
-          ) : null}
+          </>
+        )}
 
-          {result.activeQuestions?.map((q) => (
-            <div key={q.key} className="question-box question-box-inline">
-              <p className="question-prompt">{q.prompt}</p>
-              <div className="question-options">
-                {q.options.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className="option-pill"
-                    aria-pressed={answers[q.key] === opt.value}
-                    onClick={() => onAnswerQuestion(q.key, q.id, opt.value)}
-                  >
-                    <span>{opt.label}</span>
-                    {opt.nepaliHint ? (
-                      <span className="option-pill-hint" lang="ne">
-                        {opt.nepaliHint}
-                      </span>
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+        {trail}
+      </section>
 
-          <ReviewNotice term={result.term} />
-
-          {result.callback.kind === 'resolved' &&
-          result.callback.term.reviewStatus &&
-          result.callback.term.reviewNote ? (
-            <ReviewNotice
-              term={result.callback.term}
-              prefix={`Call-back (${result.callback.term.roman})`}
-            />
-          ) : null}
-
-          <div className="draft-meta-row">
-            <span className="draft-pill">Draft · awaiting Nepali speaker review</span>
-          </div>
+      {result.kind === 'resolved' ? (
+        <AnswerCard result={result} answers={answers} onAnswerQuestion={onAnswerQuestion} />
+      ) : result.kind === 'self' && result.activeQuestions?.length ? (
+        <div className="poster-card answer-card">
+          <ChangeAnswers
+            questions={result.activeQuestions}
+            answers={answers}
+            onAnswerQuestion={onAnswerQuestion}
+          />
         </div>
-      )}
-    </section>
+      ) : null}
+    </>
   );
 }

@@ -83,7 +83,8 @@ export function App() {
         chain: nextChain,
         answers: pruneAnswersForLength(state.answers, nextChain.length)
       });
-      if (nextChain.length >= MAX_UI_STEPS) {
+      // These taps remove the button that was tapped, so focus moves to the answer instead.
+      if (nextChain.length >= MAX_UI_STEPS || step === 'shriman' || step === 'shrimati') {
         setFocusResultSignal((n) => n + 1);
       }
     },
@@ -98,6 +99,7 @@ export function App() {
       chain: nextChain,
       answers: pruneAnswersForLength(state.answers, nextChain.length)
     });
+    if (nextChain.length === 0) setFocusResultSignal((n) => n + 1);
   }, [commitState, state.answers, state.chain, state.speaker]);
 
   const handleReset = useCallback(() => {
@@ -106,6 +108,7 @@ export function App() {
       chain: [],
       answers: {}
     });
+    setFocusResultSignal((n) => n + 1);
   }, [commitState, state.speaker]);
 
   const handleJumpTo = useCallback(
@@ -117,6 +120,7 @@ export function App() {
         chain: nextChain,
         answers: pruneAnswersForLength(state.answers, nextChain.length)
       });
+      setFocusResultSignal((n) => n + 1);
     },
     [commitState, state.answers, state.chain, state.speaker]
   );
@@ -169,26 +173,21 @@ export function App() {
 
       <main id="builder" className="workspace container">
         {linkError ? (
-          <div className="review-flag link-error-banner" role="alert">
+          <div className="poster-card link-error" role="alert">
             <IconAlert />
-            <div>
-              <strong>Link could not be opened:</strong> {linkError}
-            </div>
+            <p>
+              <strong>That link is broken.</strong> {linkError} Start a new one below.
+            </p>
           </div>
         ) : null}
-
-        <ChainBar
-          chain={state.chain}
-          onUndo={handleUndo}
-          onReset={handleReset}
-          onJumpTo={handleJumpTo}
-        />
 
         <div className="workspace-grid">
           <StepPicker
             chain={state.chain}
             speaker={state.speaker}
             onAddStep={handleAddStep}
+            onUndo={handleUndo}
+            onReset={handleReset}
           />
 
           <ResultStage
@@ -197,6 +196,7 @@ export function App() {
             answers={state.answers}
             result={result}
             focusResultSignal={focusResultSignal}
+            trail={<ChainBar chain={state.chain} onJumpTo={handleJumpTo} />}
             onSelectSpeaker={handleSpeakerChange}
             onAnswerQuestion={handleAnswerQuestion}
             onLoadExample={handleLoadExample}

@@ -10,6 +10,8 @@ async function assertNoHorizontalOverflow(page: Page) {
 }
 
 async function assertNoOverlapInSelectors(page: Page, selectors: string[]) {
+  // Measure where things end up, not halfway through landing.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
   const boxes = [];
   for (const sel of selectors) {
     const loc = page.locator(sel);
@@ -55,7 +57,7 @@ for (const vp of VIEWPORTS) {
     await page.evaluate(() => document.fonts.ready);
 
     await assertNoHorizontalOverflow(page);
-    await assertNoOverlapInSelectors(page, ['.brand-mark', '.speaker-bar']);
+    await assertNoOverlapInSelectors(page, ['.brand-mark', '.site-nav', '.speaker-bar']);
 
     // Verify first relative button is well above the fold even at 360x800
     const firstStepBox = await page.locator('button[data-step="buba"]').boundingBox();
@@ -95,7 +97,20 @@ for (const vp of VIEWPORTS) {
     await expect(page.locator('.review-flag')).toHaveCount(2);
 
     await assertNoHorizontalOverflow(page);
-    await assertNoOverlapInSelectors(page, ['.word-stack', '.share-btn']);
+    await assertNoOverlapInSelectors(page, [
+      '.picker',
+      '.bubble',
+      '.big-word',
+      '.word-roman',
+      '.word-relation',
+      '.share-btn',
+      '.chain-trail',
+      '.answer-card'
+    ]);
+    // Right after a tap, the word, the call-back and the next relatives are all on screen
+    for (const selector of ['.big-word', '.bubble', 'button[data-step="chhori"]']) {
+      await expect(page.locator(selector)).toBeInViewport({ ratio: 1 });
+    };
     await page.screenshot({
       path: `${SCREENSHOT_DIR}/ama-didi-shriman-${vp.name}.png`,
       fullPage: true,
@@ -125,7 +140,7 @@ for (const vp of VIEWPORTS) {
 
     // Start over resets chain cleanly
     await page.getByRole('button', { name: 'Start over' }).click();
-    await expect(page.getByRole('heading', { name: 'Build a Nepali family relation' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What do I call them?' })).toBeVisible();
 
     await assertNoHorizontalOverflow(page);
     expect(errors).toEqual([]);
@@ -143,7 +158,7 @@ test('shared links, bad-link safety, answer persistence, speaker traps, and keyb
   // 1. Bad prototype link does not crash the app
   await page.goto('/?c=constructor');
   await page.waitForLoadState('networkidle');
-  await expect(page.getByRole('alert')).toContainText('could not be opened');
+  await expect(page.getByRole('alert')).toContainText('link is broken');
   await expect(page.locator('button[data-step="ama"]')).toBeVisible();
 
   // 2. Impossible speaker/spouse link is rejected cleanly
@@ -231,7 +246,46 @@ test('shared links, bad-link safety, answer persistence, speaker traps, and keyb
   const undoBtn = page.getByRole('button', { name: 'Undo last step' });
   await undoBtn.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Build a Nepali family relation' })).toBeVisible();
+  // Undo goes away with the last step, so focus must land on the heading, not be lost
+  await expect(page.getByRole('heading', { name: 'What do I call them?' })).toBeFocused();
+
+  // The husband key goes away once used, so focus moves to the word
+  await page.goto('/?me=f');
+  await page.locator('button[data-step="shriman"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('result-devanagari')).toBeFocused();
 
   expect(errors).toEqual([]);
+});
+
+test('every word fits its poster on a phone, and the relatives never move', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const words = [
+    ['ठूलोबुबा', '?me=m&c=ama.didi.shriman'],
+    ['श्रीमान्', '?me=f&c=shriman'],
+    ['ज्वाइँ', '?me=m&c=chhori.shriman'],
+    ['भान्जी', '?me=m&c=didi.chhori'],
+    ['कान्छीहजुरआमा', '?me=m&c=buba.buba.bhai.shrimati'],
+    ['भदै', '?me=f&c=dai.chhori']
+  ];
+  const keyTops = new Set<number>();
+  for (const [word, search] of words) {
+    await page.goto(`/${search}`);
+    const heading = page.getByTestId('result-devanagari');
+    await expect(heading).toHaveText(word);
+    await page.evaluate(() => document.fonts.ready);
+    await expect
+      .poll(() =>
+        heading.evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const text = range.getBoundingClientRect();
+          return text.left >= 0 && text.right <= document.documentElement.clientWidth;
+        })
+      )
+      .toBe(true);
+    keyTops.add((await page.locator('button[data-step="buba"]').boundingBox())!.y);
+  }
+  expect(keyTops.size).toBe(1);
+  expect([...keyTops][0]).toBeLessThan(350);
 });

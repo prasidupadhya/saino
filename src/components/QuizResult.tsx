@@ -2,6 +2,9 @@ import { useState, type RefObject } from 'react';
 import type { SpeakerGender } from '../kinship/index.ts';
 import { challengeSearch, type QuizQuestion } from '../quiz/quiz.ts';
 import { serializeUrlState } from '../utils/urlState.ts';
+import { useWordSize } from './BigWord.tsx';
+import { Mascot, type MascotMood, type MascotWho } from './Mascot.tsx';
+import { QuizPips } from './QuizPips.tsx';
 
 interface QuizResultProps {
   code: string;
@@ -27,6 +30,17 @@ function verdict(score: number, friendScore: number | null, total: number): stri
   return 'Time to call your hajurama and ask.';
 }
 
+/** Who turns up for this score. Nobody looks cross: low scores get a friendly wave. */
+function reaction(score: number, friendScore: number | null): [MascotWho, MascotMood] {
+  if (friendScore !== null) {
+    if (score > friendScore) return ['bhanji', 'cheer'];
+    return score < friendScore ? ['bhanja', 'oops'] : ['maiju', 'happy'];
+  }
+  if (score === 10) return ['hajurbuba', 'cheer'];
+  if (score >= 7) return ['mama', 'cheer'];
+  return score >= 4 ? ['maiju', 'idle'] : ['hajurama', 'happy'];
+}
+
 export function QuizResult({
   code,
   speaker,
@@ -40,6 +54,9 @@ export function QuizResult({
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const total = questions.length;
   const link = `${window.location.origin}${window.location.pathname}${challengeSearch({ code, score })}`;
+  const scoreText = `${score}/${total}`;
+  const scoreSize = useWordSize(scoreText);
+  const [who, mood] = reaction(score, friendScore);
   const missed = questions.filter((q, i) => q.answer.devanagari !== picks[i]);
 
   async function handleChallenge() {
@@ -59,17 +76,26 @@ export function QuizResult({
   }
 
   return (
-    <section className="quiz-card quiz-result">
-      <h1 className="quiz-score" ref={headingRef} tabIndex={-1} data-testid="quiz-score">
-        {score}/{total}
-      </h1>
-      <p className="quiz-verdict">{verdict(score, friendScore, total)}</p>
+    <section className="quiz-result">
+      <div className="word-box" style={scoreSize}>
+        <div className="word-shelf">
+          <h1 className="big-word" ref={headingRef} tabIndex={-1} data-testid="quiz-score">
+            {scoreText}
+          </h1>
+          <div className="perch ledge">
+            <Mascot who={who} mood={mood} />
+            <p className="bubble">{verdict(score, friendScore, total)}</p>
+          </div>
+        </div>
+      </div>
+      <QuizPips picks={questions.map((q, i) => q.answer.devanagari === picks[i])} />
+      <p className="quiz-subject">on Nepali family words</p>
 
-      <div className="quiz-result-actions">
-        <button type="button" className="quiz-primary" onClick={handleChallenge}>
+      <div className="options">
+        <button type="button" className="pill-primary" onClick={handleChallenge}>
           Challenge a friend
         </button>
-        <button type="button" className="quiz-secondary" onClick={onPlayAgain}>
+        <button type="button" className="pill-outline" onClick={onPlayAgain}>
           Play a new quiz
         </button>
       </div>
@@ -89,19 +115,17 @@ export function QuizResult({
 
       {missed.length > 0 ? (
         <div className="quiz-missed">
-          <h2>Words to learn</h2>
-          <ul>
+          <h2 className="section-title">Words to learn</h2>
+          <ul className="poster-card">
             {missed.map((q) => (
               <li key={q.prompt}>
+                <p className="bubble-word">
+                  <span lang="ne">{q.answer.devanagari}</span>{' '}
+                  <span className="bubble-roman">{q.answer.roman}</span>
+                </p>
                 <a href={`./${serializeUrlState({ speaker, chain: q.chain, answers: q.answers })}`}>
                   {q.prompt}
                 </a>
-                <span>
-                  <span className="devanagari" lang="ne">
-                    {q.answer.devanagari}
-                  </span>{' '}
-                  {q.answer.roman}
-                </span>
               </li>
             ))}
           </ul>

@@ -89,3 +89,26 @@ test('quiz by keyboard, and a broken challenge link', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByText('Question 2 of 10')).toBeVisible();
 });
+
+test('a question fits on a phone, and answering does not move it', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(`/quiz.html?q=${CODE}&s=5`);
+  await page.getByRole('button', { name: 'I’m a man' }).click();
+  for (const [i, question] of buildQuiz(CODE, 'm').entries()) {
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText(question.prompt);
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    const options = page.locator('.quiz-option');
+    for (let n = 0; n < 4; n++) await expect(options.nth(n)).toBeInViewport({ ratio: 1 });
+    const before = await options.first().boundingBox();
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+
+    await options.first().click();
+    const next = page.getByRole('button', { name: i === 9 ? 'See my score' : 'Next question' });
+    await expect(next).toBeInViewport({ ratio: 1 });
+    expect((await options.first().boundingBox())!.y).toBe(before!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await next.click();
+  }
+});

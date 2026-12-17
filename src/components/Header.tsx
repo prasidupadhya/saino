@@ -18,7 +18,6 @@ export function Header({ page, speaker, onSpeakerChange }: HeaderProps) {
           <span className="brand-nepali" lang="ne" translate="no">
             साइनो
           </span>
-          <span className="brand-dot" aria-hidden="true" />
           <span className="brand-roman" translate="no">
             Saino
           </span>

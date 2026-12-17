@@ -59,7 +59,9 @@ export function QuizPage() {
             question={game.questions[game.current]}
             number={game.current + 1}
             total={game.questions.length}
-            score={score}
+            picks={game.questions.map((q, i) =>
+              i < game.picks.length ? q.answer.devanagari === game.picks[i] : null
+            )}
             picked={game.picks[game.current] ?? null}
             headingRef={headingRef}
             onPick={(word) => setGame({ ...game, picks: [...game.picks, word] })}

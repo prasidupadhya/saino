@@ -1,11 +1,26 @@
 import { useDeferredValue, useState } from 'react';
 import { Header } from './components/Header.tsx';
 import { GlossaryRow } from './components/GlossaryRow.tsx';
+import { Ledge, Mascot, type MascotWho } from './components/Mascot.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
 import { buildGlossary, matchesGlossaryQuery, type SpeakerGender } from './kinship/index.ts';
 import { parseUrlState, serializeUrlState } from './utils/urlState.ts';
 
 const GLOSSARY = buildGlossary();
+
+/** Who leans on each list. */
+const SECTION_CAST: Record<string, MascotWho> = {
+  home: 'ama',
+  grandparents: 'hajurbuba',
+  father: 'mama',
+  mother: 'maiju',
+  cousins: 'bhanji',
+  siblings: 'bhanja',
+  grandchildren: 'bhanji',
+  spouse: 'hajurama',
+  wife: 'maiju',
+  husband: 'mama'
+};
 
 export function DictionaryPage() {
   const [speaker, setSpeaker] = useState(() => parseUrlState(window.location.search).state.speaker);
@@ -39,8 +54,8 @@ export function DictionaryPage() {
 
       <main id="dictionary" className="dictionary container">
         <div className="dictionary-intro">
-          <h1 className="dictionary-title">What to call everyone</h1>
-          <p className="status-copy">
+          <h1 className="big-line">What to call everyone</h1>
+          <p className="poster-copy">
             Every relation Saino knows, and what each person calls you back. Tap a relation to see
             why that word is used.
           </p>
@@ -48,6 +63,10 @@ export function DictionaryPage() {
 
         <div className="dictionary-search">
           <label htmlFor="dictionary-query">Search</label>
+          <p className="dictionary-count" role="status">
+            {count} {count === 1 ? 'relation' : 'relations'}
+            {audience}
+          </p>
           <input
             id="dictionary-query"
             type="search"
@@ -57,19 +76,17 @@ export function DictionaryPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <p className="dictionary-count" role="status">
-            {count} {count === 1 ? 'relation' : 'relations'}
-            {audience}
-          </p>
         </div>
 
         {sections.length === 0 ? (
           <div className="dictionary-empty">
-            <p>
+            <Ledge who="hajurbuba" mood="oops" />
+            <p className="big-line">Nobody here</p>
+            <p className="poster-copy">
               No relation matches “{search}”{audience}. Try the English word, or build the relation
               step by step.
             </p>
-            <button type="button" className="action-pill" onClick={() => setQuery('')}>
+            <button type="button" className="pill-primary" onClick={() => setQuery('')}>
               Clear search
             </button>
           </div>
@@ -78,7 +95,7 @@ export function DictionaryPage() {
             {search === '' ? (
               <nav className="dictionary-jump" aria-label="Sections">
                 {sections.map((section) => (
-                  <a key={section.id} className="action-pill" href={`#${section.id}`}>
+                  <a key={section.id} className="pill-outline" href={`#${section.id}`}>
                     {section.title}
                   </a>
                 ))}
@@ -86,8 +103,11 @@ export function DictionaryPage() {
             ) : null}
             {sections.map((section) => (
               <section key={section.id} id={section.id} className="glossary-section">
-                <h2 className="glossary-heading">{section.title}</h2>
-                <ul className="glossary-list">
+                <div className="glossary-top">
+                  <h2 className="section-title">{section.title}</h2>
+                  <Mascot who={SECTION_CAST[section.id]} mood="idle" />
+                </div>
+                <ul className="poster-card glossary-list">
                   {section.entries.map((entry) => (
                     <GlossaryRow key={entry.id} entry={entry} speaker={speaker} />
                   ))}
