@@ -101,14 +101,21 @@ function ageAnswers(item: PoolItem): Record<string, string> {
   return item.age ? { 'relativeAge:2': item.age } : {};
 }
 
+const solved = { m: new Map<PoolItem, Solved>(), f: new Map<PoolItem, Solved>() };
+
 function solve(item: PoolItem, speaker: SpeakerGender): Solved {
+  const known = solved[speaker].get(item);
+  if (known) return known;
   const result = resolveRelation(chainFor(item, speaker), speaker, ageAnswers(item));
   if (result.kind !== 'resolved' || result.callback.kind !== 'resolved') {
     throw new Error(`Quiz item has no single answer: ${item.chain}`);
   }
-  return item.ask === 'back'
-    ? { term: result.callback.term, gender: speaker }
-    : { term: result.term, gender: result.targetGender };
+  const answer: Solved =
+    item.ask === 'back'
+      ? { term: result.callback.term, gender: speaker }
+      : { term: result.term, gender: result.targetGender };
+  solved[speaker].set(item, answer);
+  return answer;
 }
 
 /** Steps up (parents) or down (children) the family tree, seen from whoever says the word. */
