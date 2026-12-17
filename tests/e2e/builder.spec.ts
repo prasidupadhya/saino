@@ -11,7 +11,7 @@ async function assertNoHorizontalOverflow(page: Page) {
 
 async function assertNoOverlapInSelectors(page: Page, selectors: string[]) {
   // Measure where things end up, not halfway through landing.
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
   const boxes = [];
   for (const sel of selectors) {
     const loc = page.locator(sel);

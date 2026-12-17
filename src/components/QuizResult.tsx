@@ -3,6 +3,7 @@ import type { SpeakerGender } from '../kinship/index.ts';
 import { challengeSearch, type QuizQuestion } from '../quiz/quiz.ts';
 import { serializeUrlState } from '../utils/urlState.ts';
 import { useWordSize } from './BigWord.tsx';
+import { Confetti } from './Confetti.tsx';
 import { Mascot, type MascotMood, type MascotWho } from './Mascot.tsx';
 import { QuizPips } from './QuizPips.tsx';
 
@@ -85,6 +86,7 @@ export function QuizResult({
           <div className="perch ledge">
             <Mascot who={who} mood={mood} />
             <p className="bubble">{verdict(score, friendScore, total)}</p>
+            {mood === 'cheer' ? <Confetti pieces={26} /> : null}
           </div>
         </div>
       </div>

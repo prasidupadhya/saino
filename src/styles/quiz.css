@@ -371,30 +371,3 @@
     color: var(--ink);
   }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .quiz-option-mark,
-  .quiz-after[data-open='true'] .quiz-verdict {
-    animation: pop 200ms var(--ease-land);
-  }
-
-  .quiz-lineup .mascot {
-    transform-origin: bottom;
-    animation: peek 240ms var(--ease-land) backwards;
-  }
-
-  .quiz-lineup .mascot:nth-child(2) {
-    animation-delay: 50ms;
-  }
-
-  .quiz-question .perch .mascot[data-mood='cheer'],
-  .quiz-question .perch .mascot[data-mood='oops'] {
-    animation-name: react;
-  }
-}
-
-@keyframes react {
-  from {
-    transform: scaleY(0.8);
-  }
-}

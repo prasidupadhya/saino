@@ -2,6 +2,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { STEPS_BY_ID } from '../kinship/index.ts';
 import type { QuizQuestion } from '../quiz/quiz.ts';
 import { castFor } from './castFor.ts';
+import { Confetti } from './Confetti.tsx';
 import { IconCheck, IconCross } from './Icons.tsx';
 import { Mascot } from './Mascot.tsx';
 import { QuizPips } from './QuizPips.tsx';
@@ -44,7 +45,7 @@ export function QuizQuestionCard({
           Question {number} of {total}
         </span>
         <span>Score {picks.filter(Boolean).length}</span>
-        <QuizPips picks={picks} />
+        <QuizPips picks={picks} fresh={picked === null ? undefined : number - 1} />
       </div>
 
       <div className="perch">
@@ -52,6 +53,7 @@ export function QuizQuestionCard({
         <h1 className="bubble" ref={headingRef} tabIndex={-1}>
           {question.prompt}
         </h1>
+        {isRight ? <Confetti /> : null}
       </div>
 
       <div className="quiz-options" role="group" aria-label="Answers">
