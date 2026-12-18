@@ -477,6 +477,7 @@ h1:focus {
 
 .footer-inner p {
   max-width: none;
+  text-align: center;
 }
 
 /* ---------- Builder ---------- */
