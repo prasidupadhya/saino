@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildHref, parseRoute } from '../../src/router.tsx';
 import {
   parseUrlState,
   pruneAnswersForLength,
@@ -67,5 +68,60 @@ describe('URL state roundtrip, validation, and answer pruning', () => {
 
   it('produces empty string for default state', () => {
     expect(serializeUrlState({ speaker: null, chain: [], answers: {} })).toBe('');
+  });
+});
+
+describe('clean route parsing and URL building', () => {
+  it('parses root, extensionless, trailing-slash, and legacy .html routes', () => {
+    expect(parseRoute('/', '')).toEqual({ base: '/', page: 'builder', search: '' });
+    expect(parseRoute('/index.html', '?me=m')).toEqual({
+      base: '/',
+      page: 'builder',
+      search: '?me=m'
+    });
+    expect(parseRoute('/dictionary', '?me=f')).toEqual({
+      base: '/',
+      page: 'dictionary',
+      search: '?me=f'
+    });
+    expect(parseRoute('/dictionary/', '')).toEqual({
+      base: '/',
+      page: 'dictionary',
+      search: ''
+    });
+    expect(parseRoute('/dictionary.html', '?me=m')).toEqual({
+      base: '/',
+      page: 'dictionary',
+      search: '?me=m'
+    });
+    expect(parseRoute('/quiz', '?q=abc&s=5')).toEqual({
+      base: '/',
+      page: 'quiz',
+      search: '?q=abc&s=5'
+    });
+    expect(parseRoute('/quiz.html', '?q=abc&s=5')).toEqual({
+      base: '/',
+      page: 'quiz',
+      search: '?q=abc&s=5'
+    });
+  });
+
+  it('preserves subpath deployments such as GitHub Pages /saino/', () => {
+    expect(parseRoute('/saino/', '')).toEqual({ base: '/saino/', page: 'builder', search: '' });
+    expect(parseRoute('/saino/quiz', '?q=abc&s=5')).toEqual({
+      base: '/saino/',
+      page: 'quiz',
+      search: '?q=abc&s=5'
+    });
+    expect(buildHref('/saino/', 'builder', '?me=m')).toBe('/saino/?me=m');
+    expect(buildHref('/saino/', 'dictionary', '?me=m')).toBe('/saino/dictionary?me=m');
+    expect(buildHref('/saino/', 'quiz', '?q=abc&s=5')).toBe('/saino/quiz?q=abc&s=5');
+  });
+
+  it('builds extensionless root URLs', () => {
+    expect(buildHref('/', 'builder')).toBe('/');
+    expect(buildHref('/', 'builder', '?me=f')).toBe('/?me=f');
+    expect(buildHref('/', 'dictionary')).toBe('/dictionary');
+    expect(buildHref('/', 'quiz', '?q=abc&s=7')).toBe('/quiz?q=abc&s=7');
   });
 });

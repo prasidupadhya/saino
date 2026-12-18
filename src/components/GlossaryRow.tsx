@@ -5,6 +5,7 @@ import {
   type ReviewStatus,
   type Term
 } from '../kinship/index.ts';
+import { RouteLink } from '../router.tsx';
 import { serializeUrlState } from '../utils/urlState.ts';
 
 const STATUS_LABEL: Record<ReviewStatus, string> = {
@@ -56,11 +57,11 @@ export function GlossaryRow({
   const linkSpeaker: Gender = entry.speaker ?? speaker ?? 'm';
   // Adapt step-0 spouse so Mother-in-law / Father-in-law / Spouse's grandparents never open broken links.
   const linkChain = adaptChain(entry.chain, linkSpeaker);
-  const href = `./${serializeUrlState({
+  const linkSearch = serializeUrlState({
     speaker: linkSpeaker,
     chain: linkChain,
     answers: {}
-  })}`;
+  });
   const variants = first.variants ?? [];
 
   return (
@@ -80,9 +81,9 @@ export function GlossaryRow({
       </div>
 
       <div className="glossary-meaning">
-        <a className="glossary-link" href={href}>
+        <RouteLink className="glossary-link" page="builder" search={linkSearch}>
           {entry.relation}
-        </a>
+        </RouteLink>
         {speaker === null && entry.speaker ? (
           <p className="glossary-detail">
             {entry.speaker === 'm' ? 'A man says this' : 'A woman says this'}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   adaptChain,
   MAX_STEPS,
@@ -15,6 +15,7 @@ import { IconAlert } from './components/Icons.tsx';
 import { ResultStage } from './components/ResultStage.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
 import { StepPicker } from './components/StepPicker.tsx';
+import { useRouter } from './router.tsx';
 import {
   parseUrlState,
   pruneAnswersForLength,
@@ -23,42 +24,17 @@ import {
   type AppUrlState
 } from './utils/urlState.ts';
 
-function readInitialUrl() {
-  if (typeof window === 'undefined') {
-    return {
-      state: { speaker: null, chain: [], answers: {} } as AppUrlState,
-      linkError: null as string | null
-    };
-  }
-  return parseUrlState(window.location.search);
-}
-
 export function App() {
-  const initial = readInitialUrl();
-  const [state, setState] = useState<AppUrlState>(initial.state);
-  const [linkError, setLinkError] = useState<string | null>(initial.linkError);
+  const { route, navigate } = useRouter();
+  const { state, linkError } = useMemo(() => parseUrlState(route.search), [route.search]);
   const [focusResultSignal, setFocusResultSignal] = useState(0);
 
-  const commitState = useCallback((next: AppUrlState) => {
-    setState(next);
-    setLinkError(null);
-    const nextSearch = serializeUrlState(next);
-    const targetUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
-    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (targetUrl !== currentUrl) {
-      window.history.pushState(next, '', targetUrl);
-    }
-  }, []);
-
-  useEffect(() => {
-    function handlePopState() {
-      const parsed = parseUrlState(window.location.search);
-      setState(parsed.state);
-      setLinkError(parsed.linkError);
-    }
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  const commitState = useCallback(
+    (next: AppUrlState) => {
+      navigate('builder', serializeUrlState(next), { scrollTop: false });
+    },
+    [navigate]
+  );
 
   const handleSpeakerChange = useCallback(
     (nextSpeaker: Gender) => {

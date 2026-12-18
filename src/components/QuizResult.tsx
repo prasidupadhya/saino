@@ -1,6 +1,7 @@
 import { useState, type RefObject } from 'react';
 import type { Gender } from '../kinship/index.ts';
 import { challengeSearch, type QuizQuestion } from '../quiz/quiz.ts';
+import { buildHref, RouteLink, useRouter } from '../router.tsx';
 import { serializeUrlState } from '../utils/urlState.ts';
 import { useWordSize } from './BigWord.tsx';
 import { Confetti } from './Confetti.tsx';
@@ -52,9 +53,10 @@ export function QuizResult({
   headingRef,
   onPlayAgain
 }: QuizResultProps) {
+  const { route } = useRouter();
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const total = questions.length;
-  const link = `${window.location.origin}${window.location.pathname}${challengeSearch({ code, score })}`;
+  const link = `${window.location.origin}${buildHref(route.base, 'quiz', challengeSearch({ code, score }))}`;
   const scoreText = `${score}/${total}`;
   const scoreSize = useWordSize(scoreText);
   const [who, mood] = reaction(score, friendScore);
@@ -125,9 +127,12 @@ export function QuizResult({
                   <span lang="ne">{q.answer.devanagari}</span>{' '}
                   <span className="bubble-roman">{q.answer.roman}</span>
                 </p>
-                <a href={`./${serializeUrlState({ speaker, chain: q.chain, answers: q.answers })}`}>
+                <RouteLink
+                  page="builder"
+                  search={serializeUrlState({ speaker, chain: q.chain, answers: q.answers })}
+                >
                   {q.prompt}
-                </a>
+                </RouteLink>
               </li>
             ))}
           </ul>

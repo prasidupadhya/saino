@@ -13,6 +13,7 @@ import {
   QUIZ_POOL_SIZE,
   type QuizQuestion
 } from './quiz/quiz.ts';
+import { useRouter } from './router.tsx';
 
 interface Game {
   code: string;
@@ -55,7 +56,8 @@ function startGame(code: string, speaker: Gender): Game {
 }
 
 export function QuizPage() {
-  const [{ challenge, broken }] = useState(() => parseChallenge(window.location.search));
+  const { route } = useRouter();
+  const [{ challenge, broken }] = useState(() => parseChallenge(route.search));
   const [game, setGame] = useState<Game | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 

@@ -1,10 +1,11 @@
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { Header } from './components/Header.tsx';
 import { GlossaryRow } from './components/GlossaryRow.tsx';
 import { Ledge, Mascot, type MascotWho } from './components/Mascot.tsx';
 import { You } from './components/You.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
 import { buildGlossary, matchesGlossaryQuery, type Gender, type SectionId } from './kinship/index.ts';
+import { useRouter } from './router.tsx';
 import { parseUrlState, serializeUrlState } from './utils/urlState.ts';
 
 const GLOSSARY = buildGlossary();
@@ -24,14 +25,14 @@ const SECTION_CAST: Record<SectionId, MascotWho> = {
 };
 
 export function DictionaryPage() {
-  const [speaker, setSpeaker] = useState(() => parseUrlState(window.location.search).state.speaker);
+  const { route, navigate } = useRouter();
+  const speaker = useMemo(() => parseUrlState(route.search).state.speaker, [route.search]);
   const [query, setQuery] = useState('');
   const search = useDeferredValue(query.trim());
 
   function handleSpeakerChange(next: Gender) {
-    setSpeaker(next);
     const params = serializeUrlState({ speaker: next, chain: [], answers: {} });
-    window.history.replaceState(null, '', `${window.location.pathname}${params}`);
+    navigate('dictionary', params, { scrollTop: false, replace: true });
   }
 
   const sections = GLOSSARY.map((section) => ({

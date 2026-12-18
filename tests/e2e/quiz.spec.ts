@@ -44,12 +44,13 @@ for (const width of [360, 768, 1440]) {
 
     await page.goto('/');
     await page.getByRole('link', { name: 'Quiz' }).click();
+    await expect(page).toHaveURL(/\/quiz$/);
     await expect(page.getByRole('button', { name: 'I’m a man' })).toBeVisible();
     await noOverflow();
     await shot('start');
 
     // A man gets 7 and challenges a friend
-    await page.goto(`/quiz.html?q=${CODE}&s=5`);
+    await page.goto(`/quiz?q=${CODE}&s=5`);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Your friend got 5 out of 10');
     await play(page, 'm', 3);
     await expect(page.getByTestId('quiz-score')).toHaveText('7/10');
@@ -61,6 +62,8 @@ for (const width of [360, 768, 1440]) {
     await expect(page.getByText('Link copied')).toBeVisible();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain('7/10');
+    expect(copied).toContain('/quiz?q=');
+    expect(copied).not.toContain('.html');
 
     // The friend is a woman: same questions, her own answers
     await page.goto(copied.match(/http\S+/)![0]);
@@ -75,8 +78,9 @@ for (const width of [360, 768, 1440]) {
   });
 }
 
-test('quiz by keyboard, and a broken challenge link', async ({ page }) => {
+test('quiz by keyboard, legacy .html redirect, and a broken challenge link', async ({ page }) => {
   await page.goto('/quiz.html?q=nope&s=3');
+  await expect(page).toHaveURL(/\/quiz\?q=nope&s=3$/);
   await expect(page.getByRole('alert')).toContainText('link is broken');
 
   await page.getByRole('button', { name: 'I’m a woman' }).focus();
@@ -92,7 +96,7 @@ test('quiz by keyboard, and a broken challenge link', async ({ page }) => {
 
 test('a question fits on a phone, and answering does not move it', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto(`/quiz.html?q=${CODE}&s=5`);
+  await page.goto(`/quiz?q=${CODE}&s=5`);
   await page.getByRole('button', { name: 'I’m a man' }).click();
   for (const [i, question] of buildQuiz(CODE, 'm').entries()) {
     const heading = page.getByRole('heading', { level: 1 });

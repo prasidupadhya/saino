@@ -7,6 +7,7 @@ for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await page.getByRole('link', { name: 'Dictionary' }).click();
+    await expect(page).toHaveURL(/\/dictionary$/);
     await page.evaluate(() => document.fonts.ready);
 
     const rows = page.locator('[data-entry]');

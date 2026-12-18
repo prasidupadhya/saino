@@ -1,0 +1,165 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type AnchorHTMLAttributes,
+  type MouseEvent,
+  type ReactNode
+} from 'react';
+
+export type PageId = 'builder' | 'dictionary' | 'quiz';
+
+export interface RouteState {
+  base: string;
+  page: PageId;
+  search: string;
+}
+
+const PAGE_TITLES: Record<PageId, string> = {
+  builder: 'साइनो · Saino: Nepali Relation Builder',
+  dictionary: 'साइनो · Saino: Nepali Relation Dictionary',
+  quiz: 'साइनो · Saino: Nepali Family Quiz'
+};
+
+const ROUTE_SUFFIX = /(?:^|\/)(index\.html|dictionary(?:\.html)?|quiz(?:\.html)?)\/?$/;
+
+/** Parses any root or subpath URL into a base prefix and page id. */
+export function parseRoute(pathname: string, search = ''): RouteState {
+  const match = pathname.match(ROUTE_SUFFIX);
+  if (match && match.index !== undefined) {
+    const prefix = pathname.slice(0, match.index);
+    const base = prefix.endsWith('/') ? prefix : `${prefix}/`;
+    const segment = match[1]!;
+    const page: PageId = segment.startsWith('dictionary')
+      ? 'dictionary'
+      : segment.startsWith('quiz')
+        ? 'quiz'
+        : 'builder';
+    return { base, page, search };
+  }
+  const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  return { base: normalized || '/', page: 'builder', search };
+}
+
+/** Builds a clean extensionless path for a page, preserving any subpath base. */
+export function buildHref(base: string, page: PageId, search = ''): string {
+  const prefix = base.endsWith('/') ? base : `${base}/`;
+  const path = page === 'builder' ? prefix : `${prefix}${page}`;
+  return `${path}${search}`;
+}
+
+interface NavigateOptions {
+  scrollTop?: boolean;
+  replace?: boolean;
+}
+
+interface RouterContextValue {
+  route: RouteState;
+  navigate: (page: PageId, search?: string, options?: NavigateOptions) => void;
+}
+
+const RouterContext = createContext<RouterContextValue | null>(null);
+
+function readWindowRoute(): RouteState {
+  if (typeof window === 'undefined') {
+    return { base: '/', page: 'builder', search: '' };
+  }
+  return parseRoute(window.location.pathname, window.location.search);
+}
+
+export function RouterProvider({ children }: { children: ReactNode }) {
+  const [route, setRoute] = useState<RouteState>(readWindowRoute);
+
+  // Clean legacy .html or trailing-slash URLs (e.g. /quiz.html -> /quiz) without reloading.
+  useEffect(() => {
+    const canonical = buildHref(route.base, route.page, route.search);
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (canonical !== current) {
+      window.history.replaceState(null, '', `${canonical}${window.location.hash}`);
+    }
+  }, [route.base, route.page, route.search]);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[route.page];
+  }, [route.page]);
+
+  useEffect(() => {
+    function handlePopState() {
+      const next = readWindowRoute();
+      setRoute((prev) =>
+        prev.base === next.base && prev.page === next.page && prev.search === next.search
+          ? prev
+          : next
+      );
+    }
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigate = useCallback(
+    (page: PageId, search = '', options: NavigateOptions = {}) => {
+      const { scrollTop = true, replace = false } = options;
+      const targetUrl = buildHref(route.base, page, search);
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (targetUrl !== currentUrl) {
+        if (replace) {
+          window.history.replaceState(null, '', targetUrl);
+        } else {
+          window.history.pushState(null, '', targetUrl);
+        }
+      }
+      setRoute((prev) =>
+        prev.base === route.base && prev.page === page && prev.search === search
+          ? prev
+          : { base: route.base, page, search }
+      );
+      if (scrollTop) {
+        window.scrollTo(0, 0);
+      }
+    },
+    [route.base]
+  );
+
+  const value = useMemo(() => ({ route, navigate }), [route, navigate]);
+  return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
+}
+
+export function useRouter(): RouterContextValue {
+  const ctx = useContext(RouterContext);
+  if (!ctx) {
+    throw new Error('useRouter must be used inside RouterProvider');
+  }
+  return ctx;
+}
+
+interface RouteLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
+  page: PageId;
+  search?: string;
+}
+
+export function RouteLink({ page, search = '', onClick, ...props }: RouteLinkProps) {
+  const { route, navigate } = useRouter();
+  const href = buildHref(route.base, page, search);
+
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    onClick?.(event);
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      props.target === '_blank'
+    ) {
+      return;
+    }
+    event.preventDefault();
+    navigate(page, search);
+  }
+
+  return <a {...props} href={href} onClick={handleClick} />;
+}

@@ -1,4 +1,5 @@
 import type { Gender } from '../kinship/index.ts';
+import { RouteLink } from '../router.tsx';
 import { serializeUrlState } from '../utils/urlState.ts';
 
 interface HeaderProps {
@@ -14,28 +15,33 @@ export function Header({ page, speaker, onSpeakerChange }: HeaderProps) {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <a className="brand-mark" href={`./${params}`} aria-label="Saino home">
+        <RouteLink className="brand-mark" page="builder" search={params} aria-label="Saino home">
           <span className="brand-nepali" lang="ne" translate="no">
             साइनो
           </span>
           <span className="brand-roman" translate="no">
             Saino
           </span>
-        </a>
+        </RouteLink>
 
         <nav className="site-nav" aria-label="Pages">
-          <a href={`./${params}`} aria-current={page === 'builder' ? 'page' : undefined}>
+          <RouteLink
+            page="builder"
+            search={params}
+            aria-current={page === 'builder' ? 'page' : undefined}
+          >
             Builder
-          </a>
-          <a
-            href={`./dictionary.html${params}`}
+          </RouteLink>
+          <RouteLink
+            page="dictionary"
+            search={params}
             aria-current={page === 'dictionary' ? 'page' : undefined}
           >
             Dictionary
-          </a>
-          <a href="./quiz.html" aria-current={page === 'quiz' ? 'page' : undefined}>
+          </RouteLink>
+          <RouteLink page="quiz" aria-current={page === 'quiz' ? 'page' : undefined}>
             Quiz
-          </a>
+          </RouteLink>
         </nav>
 
         {onSpeakerChange ? (
