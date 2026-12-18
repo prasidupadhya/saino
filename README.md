@@ -19,7 +19,7 @@ Saino is an open-source Nepali family relation builder. Tap a chain step by step
 
 ## Word status
 
-Every word in Saino starts as unapproved (`approved: false`) and is drafted from public Khas-Nepali reference pages. Household words vary by family, region, and community. A printable review sheet can be generated with `npm run review-table` to check every word with Nepali-speaking relatives.
+Every word in Saino starts as unapproved and is drafted from public Khas-Nepali reference pages. Household words vary by family, region, and community. A printable review sheet can be generated with `npm run review-table` to check every word with Nepali-speaking relatives.
 
 ## Running locally
 
@@ -51,3 +51,7 @@ npm run test:e2e
 - `src/styles/`: Design tokens and stylesheet.
 - `tests/unit/`: Known-answer tests, call-back symmetry tests, and exhaustive 1 to 4 step UI checks, with sampled chains from 5 to 8 steps.
 - `tests/e2e/`: Playwright browser tests at 360px, 768px, and 1440px.
+
+## License
+
+The code is under the [MIT License](LICENSE). The fonts, Baloo 2 and Anek Devanagari, are under the SIL Open Font License 1.1.
