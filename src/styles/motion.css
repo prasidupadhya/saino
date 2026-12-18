@@ -57,7 +57,53 @@
 
   .m-eyes {
     transform-origin: 90px 91px;
-    animation: blink 1.9s 1.1s 2; /* all motion ends within 5 seconds */
+    animation: blink var(--blink-dur, 8.2s) var(--blink-delay, 0.8s) infinite;
+  }
+
+  /* Stagger blink rhythms so relatives on screen never blink in unison. */
+  [data-who='man'] .m-eyes {
+    --blink-dur: 8s;
+    --blink-delay: 0.7s;
+  }
+
+  [data-who='woman'] .m-eyes {
+    --blink-dur: 9.1s;
+    --blink-delay: 2.1s;
+  }
+
+  [data-who='hajurbuba'] .m-eyes {
+    --blink-dur: 9.4s;
+    --blink-delay: 1.3s;
+  }
+
+  [data-who='hajurama'] .m-eyes {
+    --blink-dur: 8.7s;
+    --blink-delay: 2.6s;
+  }
+
+  [data-who='ama'] .m-eyes {
+    --blink-dur: 7.9s;
+    --blink-delay: 1.5s;
+  }
+
+  [data-who='maiju'] .m-eyes {
+    --blink-dur: 8.9s;
+    --blink-delay: 0.5s;
+  }
+
+  [data-who='mama'] .m-eyes {
+    --blink-dur: 7.7s;
+    --blink-delay: 1.9s;
+  }
+
+  [data-who='bhanja'] .m-eyes {
+    --blink-dur: 7.4s;
+    --blink-delay: 1.1s;
+  }
+
+  [data-who='bhanji'] .m-eyes {
+    --blink-dur: 8.5s;
+    --blink-delay: 2.4s;
   }
 
   .m-pupils {
@@ -357,12 +403,18 @@
 
 @keyframes blink {
   0%,
-  10%,
+  4%,
+  48%,
+  52%,
+  53.5%,
+  57.5%,
   100% {
     transform: none;
   }
-  5% {
-    transform: scaleY(0.08);
+  2%,
+  50%,
+  55.5% {
+    transform: scaleY(0.06);
   }
 }
 

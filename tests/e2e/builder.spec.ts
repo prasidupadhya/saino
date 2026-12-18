@@ -10,8 +10,12 @@ async function assertNoHorizontalOverflow(page: Page) {
 }
 
 async function assertNoOverlapInSelectors(page: Page, selectors: string[]) {
-  // Measure where things end up, not halfway through landing.
-  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+  // Measure where finite entrance animations end up, without stopping infinite eye blinks.
+  await page.evaluate(() =>
+    document.getAnimations().forEach((a) => {
+      if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
+    })
+  );
   const boxes = [];
   for (const sel of selectors) {
     const loc = page.locator(sel);
@@ -267,7 +271,9 @@ test('Man and Woman change who stands on the line, and nothing else moves', asyn
     // How much of each person shows above the line, once settled
     const showing = () =>
       you.evaluate((el) => {
-        el.getAnimations({ subtree: true }).forEach((a) => a.finish());
+        el.getAnimations({ subtree: true }).forEach((a) => {
+          if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
+        });
         const line = el.getBoundingClientRect().bottom;
         return ['man', 'woman'].filter(
           (who) => el.querySelector(`[data-who="${who}"] .m-rise`)!.getBoundingClientRect().top < line - 20
@@ -276,7 +282,18 @@ test('Man and Woman change who stands on the line, and nothing else moves', asyn
     const title = page.getByRole('heading', { level: 1 });
 
     expect(await showing()).toEqual(['man', 'woman']);
-    await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+    // Both characters' eyes blink continuously with independent rhythms.
+    const blinkIterations = await you.evaluate((el) =>
+      [...el.querySelectorAll('.m-eyes')].map((eyes) =>
+        eyes.getAnimations().map((a) => a.effect?.getComputedTiming().iterations)
+      )
+    );
+    expect(blinkIterations).toEqual([[Infinity], [Infinity]]);
+    await page.evaluate(() =>
+      document.getAnimations().forEach((a) => {
+        if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
+      })
+    );
     const top = (await title.boundingBox())!.y;
     await page.getByRole('button', { name: 'Man', exact: true }).click();
     expect(await showing()).toEqual(['man']);
