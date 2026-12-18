@@ -16,18 +16,23 @@ interface StepPickerProps {
   onReset: () => void;
 }
 
-/** Three by three, and every relative keeps the same place after each tap. */
-const KEYS: readonly (StepId | 'spouse')[] = [
-  'buba', 'ama', 'spouse',
-  'dai', 'didi', 'chhora',
-  'bhai', 'bahini', 'chhori'
+const SIBLING_AND_CHILD_KEYS: readonly StepId[] = [
+  'dai',
+  'didi',
+  'bhai',
+  'bahini',
+  'chhora',
+  'chhori'
 ];
 
 function StepKey({ step, onAddStep }: { step: Step; onAddStep: (step: StepId) => void }) {
   return (
     <button type="button" className="key" data-step={step.id} onClick={() => onAddStep(step.id)}>
       <span className="key-word">
-        <span lang="ne">{step.devanagari}</span> <span className="key-roman">{step.roman}</span>
+        <span className="key-nepali" lang="ne">
+          {step.devanagari}
+        </span>
+        <span className="key-roman">{step.roman}</span>
       </span>
       <span className="key-english">{step.english}</span>
     </button>
@@ -42,6 +47,10 @@ export function StepPicker({ chain, speaker, onAddStep, onUndo, onReset }: StepP
       ? STEPS.shriman
       : undefined;
   const lastStep = chain.length > 0 ? STEPS[chain[chain.length - 1]!] : null;
+
+  function focusSpeakerChoice() {
+    document.querySelector<HTMLButtonElement>('.speaker-bar .segment-btn')?.focus();
+  }
 
   return (
     <section className="picker" aria-label="Next relation step">
@@ -80,20 +89,34 @@ export function StepPicker({ chain, speaker, onAddStep, onUndo, onReset }: StepP
         </p>
       ) : (
         <div className="keys">
-          {KEYS.map((key) => {
-            if (key !== 'spouse') {
-              return <StepKey key={key} step={STEPS[key]} onAddStep={onAddStep} />;
-            }
-            if (spouse) return <StepKey key={key} step={spouse} onAddStep={onAddStep} />;
-            return (
-              <p key={key} className="key-empty">
+          <div className="keys-row keys-row-top">
+            <StepKey step={STEPS.buba} onAddStep={onAddStep} />
+            <StepKey step={STEPS.ama} onAddStep={onAddStep} />
+            {spouse ? (
+              <StepKey step={spouse} onAddStep={onAddStep} />
+            ) : lastStep === null ? (
+              <button
+                type="button"
+                className="key-slot key-slot-prompt"
+                onClick={focusSpeakerChoice}
+                aria-label="Spouse: choose Man or Woman first"
+              >
                 <span className="key-word">Spouse</span>
-                <span className="key-english">
-                  {lastStep === null ? 'Man or woman?' : 'Already added'}
-                </span>
+                <span className="key-english">Pick Man / Woman</span>
+              </button>
+            ) : (
+              <p className="key-slot key-slot-done">
+                <span className="key-word">Spouse</span>
+                <span className="key-english">Added</span>
               </p>
-            );
-          })}
+            )}
+          </div>
+
+          <div className="keys-row keys-row-pairs">
+            {SIBLING_AND_CHILD_KEYS.map((id) => (
+              <StepKey key={id} step={STEPS[id]} onAddStep={onAddStep} />
+            ))}
+          </div>
         </div>
       )}
     </section>
