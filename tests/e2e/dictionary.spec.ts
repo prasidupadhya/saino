@@ -45,6 +45,10 @@ for (const width of [360, 768, 1440]) {
     await page.locator('[data-entry="sasu"] a').click();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(page.getByTestId('result-devanagari')).toHaveText('सासू');
+
+    // Clicking the Saino brand mark returns to the home screen
+    await page.getByRole('link', { name: 'Saino home' }).click();
+    await expect(page.getByRole('heading', { name: 'What do I call them?' })).toBeVisible();
     expect(errors).toEqual([]);
   });
 

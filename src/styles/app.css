@@ -380,6 +380,9 @@ h1:focus {
   font-family: var(--font-display);
   font-weight: 800;
   line-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-pill);
 }
 
 .brand-nepali {

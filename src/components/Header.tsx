@@ -14,14 +14,14 @@ export function Header({ page, speaker, onSpeakerChange }: HeaderProps) {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <div className="brand-mark">
+        <a className="brand-mark" href={`./${params}`} aria-label="Saino home">
           <span className="brand-nepali" lang="ne" translate="no">
             साइनो
           </span>
           <span className="brand-roman" translate="no">
             Saino
           </span>
-        </div>
+        </a>
 
         <nav className="site-nav" aria-label="Pages">
           <a href={`./${params}`} aria-current={page === 'builder' ? 'page' : undefined}>
