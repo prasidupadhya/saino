@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   adaptChain,
   MAX_STEPS,
@@ -7,6 +7,7 @@ import {
   type Answers,
   type Gender,
   type Question,
+  type Result,
   type StepId
 } from './kinship/index.ts';
 import { ChainBar } from './components/ChainBar.tsx';
@@ -16,6 +17,7 @@ import { ResultStage } from './components/ResultStage.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
 import { StepPicker } from './components/StepPicker.tsx';
 import { useRouter } from './router.tsx';
+import { play, type Sound } from './utils/sound.ts';
 import {
   parseUrlState,
   pruneAnswersForLength,
@@ -24,16 +26,35 @@ import {
   type AppUrlState
 } from './utils/urlState.ts';
 
+function soundFor(result: Result, steps: number, stepsBefore: number): Sound {
+  if (steps < stepsBefore) return { kind: 'back' };
+  switch (result.kind) {
+    case 'resolved':
+    case 'self':
+      return { kind: 'word', steps };
+    case 'question':
+      return { kind: 'ask' };
+    case 'uncovered':
+      return { kind: 'oops' };
+    case 'empty':
+      return { kind: 'pop' };
+  }
+}
+
 export function App() {
   const { route, navigate } = useRouter();
   const { state, linkError } = useMemo(() => parseUrlState(route.search), [route.search]);
   const [focusResultSignal, setFocusResultSignal] = useState(0);
 
+  /** Set by a tap, so opening a link or going back stays quiet. */
+  const stepsBeforeTap = useRef<number | null>(null);
+
   const commitState = useCallback(
     (next: AppUrlState) => {
+      stepsBeforeTap.current = state.chain.length;
       navigate('builder', serializeUrlState(next), { scrollTop: false });
     },
-    [navigate]
+    [navigate, state.chain.length]
   );
 
   const handleSpeakerChange = useCallback(
@@ -135,6 +156,12 @@ export function App() {
   );
 
   const result = resolveRelation(state.chain, state.speaker, state.answers);
+
+  useEffect(() => {
+    if (stepsBeforeTap.current === null) return;
+    play(soundFor(result, state.chain.length, stepsBeforeTap.current));
+    stepsBeforeTap.current = null;
+  });
 
   return (
     <div className="app-shell">

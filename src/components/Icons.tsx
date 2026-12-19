@@ -77,3 +77,17 @@ export function IconCross() {
     </svg>
   );
 }
+
+export function IconSound({ on }: { on: boolean }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M3 7.8h2.8L9.5 4.6v10.8l-3.7-3.2H3z" fill="currentColor" />
+      <path
+        d={on ? 'M12.2 7.4a3.6 3.6 0 010 5.2M14.6 5.2a6.8 6.8 0 010 9.6' : 'M12.6 7.8l4.4 4.4M17 7.8l-4.4 4.4'}
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

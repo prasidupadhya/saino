@@ -33,7 +33,7 @@ function verdict(score: number, friendScore: number | null, total: number): stri
 }
 
 /** Who turns up for this score. Nobody looks cross: low scores get a friendly wave. */
-function reaction(score: number, friendScore: number | null): [MascotWho, MascotMood] {
+export function reaction(score: number, friendScore: number | null): [MascotWho, MascotMood] {
   if (friendScore !== null) {
     if (score > friendScore) return ['bhanji', 'cheer'];
     return score < friendScore ? ['bhanja', 'oops'] : ['maiju', 'happy'];

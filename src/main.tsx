@@ -10,6 +10,7 @@ import { App } from './App.tsx';
 import { DictionaryPage } from './DictionaryPage.tsx';
 import { QuizPage } from './QuizPage.tsx';
 import { RouterProvider, useRouter } from './router.tsx';
+import { tickOnTap } from './utils/sound.ts';
 
 function Root() {
   const { route } = useRouter();
@@ -17,6 +18,8 @@ function Root() {
   if (route.page === 'quiz') return <QuizPage key={route.search} />;
   return <App />;
 }
+
+tickOnTap();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

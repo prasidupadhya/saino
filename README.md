@@ -16,6 +16,7 @@ Try it at [nepalisaino.vercel.app](https://nepalisaino.vercel.app).
 - Say plainly when a chain is not covered.
 - Search every word on the dictionary page, filtered for a man or a woman.
 - Share a link that opens the same chain directly.
+- Hear small sounds with each tap and animation, with a button to turn them off.
 - Play a 10 question quiz, then send a challenge link so a friend gets the same questions.
 - Flag words where public sources disagree instead of quietly guessing.
 

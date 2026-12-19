@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Header } from './components/Header.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
 import { QuizQuestionCard } from './components/QuizQuestionCard.tsx';
-import { QuizResult } from './components/QuizResult.tsx';
+import { QuizResult, reaction } from './components/QuizResult.tsx';
 import { QuizStart } from './components/QuizStart.tsx';
 import type { Gender } from './kinship/index.ts';
 import {
@@ -14,6 +14,7 @@ import {
   type QuizQuestion
 } from './quiz/quiz.ts';
 import { useRouter } from './router.tsx';
+import { play } from './utils/sound.ts';
 
 interface Game {
   code: string;
@@ -72,6 +73,20 @@ export function QuizPage() {
   const score = game
     ? game.questions.filter((q, i) => q.answer.devanagari === game.picks[i]).length
     : 0;
+  const friendScore = challenge && challenge.code === game?.code ? challenge.score : null;
+
+  function handlePick(current: Game, word: string) {
+    const right = current.questions[current.current]!.answer.devanagari === word;
+    play({ kind: right ? 'right' : 'wrong' });
+    setGame({ ...current, picks: [...current.picks, word] });
+  }
+
+  function handleNext(current: Game) {
+    const next = current.current + 1;
+    if (next < current.questions.length) play({ kind: 'pop' });
+    else play({ kind: reaction(score, friendScore)[1] === 'cheer' ? 'win' : 'finish' });
+    setGame({ ...current, current: next });
+  }
 
   return (
     <div className="app-shell">
@@ -101,8 +116,8 @@ export function QuizPage() {
             )}
             picked={game.picks[game.current] ?? null}
             headingRef={headingRef}
-            onPick={(word) => setGame({ ...game, picks: [...game.picks, word] })}
-            onNext={() => setGame({ ...game, current: game.current + 1 })}
+            onPick={(word) => handlePick(game, word)}
+            onNext={() => handleNext(game)}
           />
         ) : (
           <QuizResult
@@ -111,7 +126,7 @@ export function QuizPage() {
             questions={game.questions}
             picks={game.picks}
             score={score}
-            friendScore={challenge?.code === game.code ? challenge.score : null}
+            friendScore={friendScore}
             headingRef={headingRef}
             onPlayAgain={() => setGame(startGame(newQuizCode(Math.random, readRecent()), game.speaker))}
           />
