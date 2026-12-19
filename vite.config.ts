@@ -30,7 +30,7 @@ function cleanUrlsPlugin(): Plugin {
 }
 
 /** Link previews need full addresses, so change this when the site moves. */
-const SITE_URL = 'https://saino-seven.vercel.app';
+const SITE_URL = 'https://nepalisaino.vercel.app';
 
 /** Link previews reuse each page's own title and description. */
 function linkPreviewPlugin(): Plugin {

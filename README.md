@@ -2,7 +2,7 @@
 
 Saino is an open-source Nepali family relation builder. Tap a chain step by step, such as `आमा -> दिदी -> श्रीमान्`, to see the Nepali word in Devanagari and Roman letters, why that word is used, and what that relative calls you back.
 
-Try it at [saino-seven.vercel.app](https://saino-seven.vercel.app).
+Try it at [nepalisaino.vercel.app](https://nepalisaino.vercel.app).
 
 ## Features
 
