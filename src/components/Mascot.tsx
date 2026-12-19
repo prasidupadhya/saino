@@ -19,16 +19,16 @@ interface MascotProps {
   className?: string;
 }
 
-const INK = '#1a1a1a';
-const BONE = '#f9f5f2';
-const YELLOW = '#f4ed36';
-const BUTTER = '#f9cc73';
-const PINK = '#f8c1ba';
-const MATCHA = '#b5c995';
-const MAGENTA = '#ac4f98';
-const RED = '#c94245';
-const LILAC = '#61609a';
-const SILVER = '#dcd9e6';
+const INK = '#1d1b16';
+const BONE = '#fbf5e6';
+const YELLOW = '#f6c94a';
+const BUTTER = '#f7d78f';
+const PINK = '#f3b7a5';
+const MATCHA = '#c9d68f';
+const MAGENTA = '#b84a62';
+const RED = '#c4432b';
+const TEAL = '#4f8a83';
+const SILVER = '#e2ddd0';
 
 interface Relative {
   skin: string;
@@ -91,7 +91,7 @@ const CAST: Record<MascotWho, Relative> = {
     body: (
       <>
         <path d={SHOULDERS} fill={BONE} />
-        <path d="M54 204v-57l18-5 18 36 18-36 18 5v57z" fill={LILAC} />
+        <path d="M54 204v-57l18-5 18 36 18-36 18 5v57z" fill={TEAL} />
         <path d="M90 178v26" fill="none" />
       </>
     ),
@@ -186,7 +186,7 @@ const CAST: Record<MascotWho, Relative> = {
     hair: (
       <>
         <path d="M53 98q-12-60 37-62 49 2 37 62-1-32-18-42-38 2-56 42z" fill={INK} />
-        <path d="M54 54q0-9 9-10l20-3q8 0 7 8-2 15-16 16-15 1-20-11zM96 45q0-8 8-7l18 4q8 3 6 11-5 12-18 9-13-3-14-17z" fill={LILAC} />
+        <path d="M54 54q0-9 9-10l20-3q8 0 7 8-2 15-16 16-15 1-20-11zM96 45q0-8 8-7l18 4q8 3 6 11-5 12-18 9-13-3-14-17z" fill={TEAL} />
       </>
     ),
     over: (

@@ -7,7 +7,7 @@
 }
 
 .source-list li + li {
-  border-top: 2px solid var(--ink);
+  background: var(--rule) repeat-x 0 0 / 240px 6px;
 }
 
 .poster-card.source-list {

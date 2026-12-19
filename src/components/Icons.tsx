@@ -105,3 +105,24 @@ export function IconSound({ on }: { on: boolean }) {
     </svg>
   );
 }
+
+/** A moon in light mode, a sun in dark mode: the icon shows where a tap takes you. */
+export function IconTheme({ dark }: { dark: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      {dark ? (
+        <>
+          <circle cx="10" cy="10" r="3.6" fill="currentColor" />
+          <path
+            d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </>
+      ) : (
+        <path d="M16.5 12.2A7 7 0 017.8 3.5a7 7 0 108.7 8.7z" fill="currentColor" />
+      )}
+    </svg>
+  );
+}

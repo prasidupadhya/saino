@@ -2,6 +2,7 @@ import type { Gender } from '../kinship/index.ts';
 import { RouteLink, type PageId } from '../router.tsx';
 import { serializeUrlState } from '../utils/urlState.ts';
 import { SoundToggle } from './SoundToggle.tsx';
+import { ThemeToggle } from './ThemeToggle.tsx';
 
 interface HeaderProps {
   page: PageId;
@@ -44,7 +45,10 @@ export function Header({ page, speaker, onSpeakerChange }: HeaderProps) {
             Quiz
           </RouteLink>
         </nav>
-        <SoundToggle />
+        <div className="header-tools">
+          <ThemeToggle />
+          <SoundToggle />
+        </div>
 
         {onSpeakerChange ? (
           <div className="speaker-bar" role="group" aria-label="Who is speaking">

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { play } from '../utils/sound.ts';
 import { IconArrowUp } from './Icons.tsx';
 
 /** Shows once the page is scrolled more than a screen down. */
@@ -20,7 +19,6 @@ export function BackToTop() {
   if (!far) return null;
 
   function goUp() {
-    play({ kind: 'tap' });
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
   }

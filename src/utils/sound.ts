@@ -10,12 +10,44 @@ export type Sound =
 /** C major pentatonic: any two of these sound good together. */
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
 
+/**
+ * Ears hear low notes as quieter than high ones. This lifts a note so every pitch sounds as loud
+ * as 1 kHz, roughly the A-weighting curve that sound meters use.
+ */
+function evenPitch(frequency: number): number {
+  const weight = (f: number) => (f / Math.hypot(f, 108)) * (f / Math.hypot(f, 738));
+  return weight(1000) / weight(frequency);
+}
+
+/**
+ * How loud each sound is, set so a tap sounds about as loud as any other, the click included:
+ * about -33 dB on a sound meter, below the middle of the volume range. Measured with Web Audio
+ * through an A-weighting curve, taking the loudest tenth of a second.
+ */
+export const LEVELS: Record<Sound['kind'], number> = {
+  tap: 1.54,
+  pop: 0.76,
+  word: 0.19,
+  back: 0.49,
+  ask: 0.28,
+  oops: 0.34,
+  right: 0.19,
+  wrong: 0.34,
+  win: 0.19,
+  finish: 0.19
+};
+
 /** Schedules a sound on any audio context, starting at `at` seconds. */
-export function schedule(ctx: BaseAudioContext, out: AudioNode, sound: Sound, at: number) {
-  function tone(from: number, to: number, start: number, length: number, volume: number) {
+export function schedule(ctx: BaseAudioContext, destination: AudioNode, sound: Sound, at: number) {
+  const out = ctx.createGain();
+  out.gain.value = LEVELS[sound.kind];
+  out.connect(destination);
+
+  function tone(from: number, to: number, start: number, length: number, level: number) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     const t = at + start;
+    const volume = level * evenPitch(Math.sqrt(from * to));
     osc.frequency.setValueAtTime(from, t);
     osc.frequency.exponentialRampToValueAtTime(to, t + length);
     gain.gain.setValueAtTime(0.0001, t);

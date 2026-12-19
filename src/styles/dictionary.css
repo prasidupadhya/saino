@@ -102,7 +102,8 @@
 }
 
 .glossary-row + .glossary-row {
-  border-top: 2px solid var(--ink);
+  /* A wavy pencil line between entries, where a ruler would draw a straight one. */
+  background: var(--rule) repeat-x 0 0 / 240px 6px;
 }
 
 .glossary-word {

@@ -15,7 +15,7 @@ html {
 body {
   margin: 0;
   background: var(--stage);
-  color: var(--ink);
+  color: var(--fg);
   font: 500 1.0625rem/1.45 var(--font-text);
   -webkit-tap-highlight-color: transparent;
 }
@@ -49,15 +49,15 @@ strong {
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--yellow);
+  background: var(--fg);
+  color: var(--on-fg);
 }
 
-/* Ink line with a bone gap, so it shows on violet, lilac and bone alike. */
+/* A line with a gap, in the colours of whatever it sits on, so it shows on the stage and paper alike. */
 :focus-visible {
-  outline: var(--line) solid var(--ink);
+  outline: var(--line) solid var(--fg);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--bone);
+  box-shadow: 0 0 0 2px var(--on-fg);
 }
 
 /* Headings only take focus from code, to tell screen readers where the answer is. */
@@ -110,12 +110,39 @@ h1:focus {
 
 /* ---------- Reusable pieces ---------- */
 
+/*
+ * A sheet of paper: grain, a soft shadow and edges that are not quite straight.
+ * Both layers sit behind the text, so the words stay sharp.
+ */
 .poster-card {
+  --fg: var(--ink);
+  --on-fg: var(--bone);
+  position: relative;
+  isolation: isolate;
   padding: var(--space-5) var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--bone);
   color: var(--ink);
 }
+
+.poster-card::before,
+.poster-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--deckle);
+  pointer-events: none;
+}
+
+.poster-card::before {
+  z-index: -1;
+  background: var(--paper);
+}
+
+.poster-card::after {
+  z-index: -2;
+  translate: 2px 5px;
+  background: var(--paper-shadow);
+}
+
 
 .pill-primary,
 .pill-outline,
@@ -126,10 +153,10 @@ h1:focus {
   gap: 8px;
   min-height: 44px;
   padding: 8px 18px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--fg);
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--ink);
+  color: var(--fg);
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
@@ -137,7 +164,9 @@ h1:focus {
 }
 
 .pill-primary {
-  background: var(--bone);
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .pill-quiet {
@@ -152,14 +181,15 @@ h1:focus {
 }
 
 [aria-pressed='true']:is(.pill-primary, .pill-outline) {
-  background: var(--ink);
-  color: var(--bone);
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--on-fg);
 }
 
 .tag {
   display: inline-block;
   padding: 3px 11px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--fg);
   border-radius: var(--radius-pill);
   font-weight: 700;
   line-height: 1.35;
@@ -167,8 +197,8 @@ h1:focus {
 }
 
 .tag-solid {
-  background: var(--ink);
-  color: var(--bone);
+  background: var(--fg);
+  color: var(--on-fg);
 }
 
 /* Latin headline, as big as the space allows */
@@ -261,7 +291,7 @@ h1:focus {
 /* English letters have no shelf of their own, so relatives get a drawn one. */
 .ledge {
   margin-bottom: var(--space-3);
-  border-bottom: var(--line) solid var(--ink);
+  border-bottom: var(--line) solid var(--fg);
 }
 
 /* The man and woman who stand for you. Only what is picked stays up. */
@@ -315,6 +345,9 @@ h1:focus {
 }
 
 .bubble {
+  --fg: var(--ink);
+  --on-fg: var(--bone);
+  color: var(--ink);
   position: relative;
   flex: 0 1 auto;
   min-width: 0;
@@ -368,7 +401,7 @@ h1:focus {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 28px;
+  column-gap: 8px;
   padding-block: 6px 4px;
 }
 
@@ -379,7 +412,7 @@ h1:focus {
   font-family: var(--font-display);
   font-weight: 800;
   line-height: 44px;
-  color: var(--ink);
+  color: var(--fg);
   text-decoration: none;
   border-radius: var(--radius-pill);
 }
@@ -397,23 +430,29 @@ h1:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  width: calc(100% - 60px); /* leaves room for the sound button beside it */
+  width: calc(100% - 74px); /* leaves room for the theme and sound buttons beside it */
   margin-left: -12px;
 }
 
 .sound-toggle {
-  order: 1;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: 0 -10px 0 auto;
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--ink);
+  color: var(--fg);
 }
+
+/* Theme and sound: two small switches, side by side at the end of the menu. */
+.header-tools {
+  order: 1;
+  display: flex;
+  margin: 0 -10px 0 auto;
+}
+
 
 .site-nav a {
   display: grid;
@@ -421,7 +460,7 @@ h1:focus {
   min-height: 44px;
   padding-inline: 12px;
   border-radius: var(--radius-pill);
-  color: var(--ink);
+  color: var(--fg);
   font-weight: 700;
   text-decoration: none;
 }
@@ -448,14 +487,17 @@ h1:focus {
 
 .segmented-control {
   display: flex;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--fg);
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
 /* Yellow until someone picks: it changes which words they get. */
 .segmented-control[data-unset='true'] {
+  --fg: var(--ink);
+  --on-fg: var(--bone);
   background: var(--yellow);
+  color: var(--ink);
 }
 
 .segment-btn {
@@ -468,12 +510,12 @@ h1:focus {
 }
 
 .segment-btn + .segment-btn {
-  border-left: var(--line) solid var(--ink);
+  border-left: var(--line) solid var(--fg);
 }
 
 .segment-btn[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--bone);
+  background: var(--fg);
+  color: var(--on-fg);
 }
 
 .segment-btn:focus-visible {
@@ -503,7 +545,7 @@ h1:focus {
   min-height: 44px;
   padding-inline: 12px;
   border-radius: var(--radius-pill);
-  color: var(--ink);
+  color: var(--fg);
   font-weight: 700;
   text-underline-offset: 5px;
 }
@@ -625,7 +667,7 @@ h1:focus {
   padding: 6px 8px 7px;
   border: 2.5px solid var(--ink);
   border-radius: 12px;
-  background: var(--bone);
+  background: var(--paper);
   color: var(--ink);
   box-shadow: 0 3px 0 var(--ink);
   line-height: 1.15;
@@ -693,10 +735,10 @@ h1:focus {
   gap: 2px;
   min-height: 50px;
   padding: 6px 4px 7px;
-  border: 2px solid rgba(26, 26, 26, 0.45);
+  border: 2px solid var(--slot-line);
   border-radius: 12px;
-  background: rgba(26, 26, 26, 0.16);
-  box-shadow: inset 0 2px 0 rgba(26, 26, 26, 0.2);
+  background: var(--slot-fill);
+  box-shadow: inset 0 2px 0 var(--slot-fill);
   color: var(--bone);
   line-height: 1.15;
   text-align: center;
@@ -873,8 +915,8 @@ h1:focus {
 }
 
 .answer-notes {
-  padding-top: var(--space-2);
-  border-top: 2px solid var(--ink);
+  padding-top: var(--space-3);
+  background: var(--rule) repeat-x 0 0 / 240px 6px;
   font-size: 0.9375rem;
 }
 
@@ -950,6 +992,14 @@ h1:focus {
     display: none;
   }
 
+  .site-nav {
+    width: calc(100% - 70px);
+  }
+
+  .site-nav a {
+    padding-inline: 9px;
+  }
+
   .picker-actions .pill-quiet {
     padding-inline: 9px;
     font-stretch: 85%;
@@ -978,8 +1028,9 @@ h1:focus {
     margin-left: 0;
   }
 
-  .sound-toggle {
-    margin-left: -14px;
+  .header-tools {
+    order: 0;
+    margin: 0 0 0 -14px;
   }
 
   .perch {
@@ -1146,6 +1197,67 @@ h1:focus {
 
 }
 
+/*
+ * Wide screens get three columns: relatives to pick on the left, the word in the middle, and its
+ * dictionary entry on the right (spelling, relation, chain, then the paper card), so no side is empty.
+ */
+@media (min-width: 1200px) {
+  .workspace-grid {
+    grid-template-columns: 380px minmax(0, 1fr) minmax(280px, 340px);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 40px;
+  }
+
+  .picker {
+    grid-column: 1;
+    grid-row: 1 / 4;
+  }
+
+  /* The word's parts join the page grid, so the entry can sit in its own column. */
+  .poster[data-kind='resolved'] {
+    display: contents;
+  }
+
+  .poster[data-kind='resolved'] > .word-box {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+
+  .poster[data-kind='resolved'] > .word-caption {
+    grid-column: 3;
+    grid-row: 1;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    padding-top: 14px;
+  }
+
+  .poster[data-kind='resolved'] > .chain-trail {
+    grid-column: 3;
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .answer-card {
+    grid-column: 3;
+    grid-row: 3;
+    margin-top: 8px;
+  }
+
+  /* Questions and the start screen take the middle and the right together. */
+  .poster:not([data-kind='resolved']) {
+    grid-column: 2 / 4;
+    grid-row: 1 / 4;
+  }
+
+  .workspace-grid:has(> .answer-card) > .poster:not([data-kind='resolved']) {
+    grid-column: 2;
+  }
+
+  .word-box {
+    --word-max: clamp(64px, 38vh, 340px);
+  }
+}
+
 @media (min-width: 1360px) {
   .examples {
     grid-template-columns: repeat(3, 1fr);
@@ -1156,23 +1268,23 @@ h1:focus {
 
 @media (hover: hover) and (pointer: fine) {
   .key:hover {
-    background: var(--butter);
+    background: var(--grain), var(--butter);
     transform: translateY(-1px);
     box-shadow: 0 4px 0 var(--ink);
   }
 
   .key-slot-prompt:hover {
     border-color: var(--yellow);
-    background: rgba(244, 237, 54, 0.2);
+    background: color-mix(in srgb, var(--yellow) 20%, transparent);
   }
 
   .pill-primary:hover {
-    background: var(--butter);
+    background: var(--grain), var(--butter);
   }
 
   .pill-outline:hover {
-    background: var(--ink);
-    color: var(--bone);
+    background: var(--fg);
+    color: var(--on-fg);
   }
 
   .pill-quiet:hover {
@@ -1183,6 +1295,7 @@ h1:focus {
   .segment-btn:not([aria-pressed='true']):hover,
   .chain-link:hover .tag:not(.tag-solid) {
     background: var(--bone);
+    color: var(--ink);
   }
 
   .site-nav a:hover {

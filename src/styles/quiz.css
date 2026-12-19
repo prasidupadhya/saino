@@ -58,7 +58,7 @@
   place-items: center;
   flex: 1 1 0;
   height: 18px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--fg);
   border-radius: var(--radius-pill);
 }
 
@@ -112,7 +112,7 @@
   padding: 10px 6px 4px;
   border: var(--line) solid var(--ink);
   border-radius: 43px;
-  background: var(--bone);
+  background: var(--paper);
   color: var(--ink);
   line-height: 1.2;
   transition: transform 80ms var(--ease-out);
@@ -180,7 +180,10 @@
 }
 
 .quiz-after[data-open='true'] {
-  background: var(--bone);
+  --fg: var(--ink);
+  --on-fg: var(--bone);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .quiz-verdict {
@@ -261,6 +264,7 @@
   border: var(--line) solid var(--ink);
   border-radius: var(--radius-pill);
   background: var(--bone);
+  color: var(--ink);
 }
 
 .quiz-missed {
@@ -276,7 +280,7 @@
 }
 
 .quiz-missed li + li {
-  border-top: 2px solid var(--ink);
+  background: var(--rule) repeat-x 0 0 / 240px 6px;
 }
 
 .quiz-missed a {
@@ -364,7 +368,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .quiz-option[data-state='open']:hover {
-    background: var(--butter);
+    background: var(--grain), var(--butter);
   }
 
   .quiz-after .pill-primary:hover {

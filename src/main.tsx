@@ -13,6 +13,7 @@ import { QuizPage } from './QuizPage.tsx';
 import { SourcesPage } from './SourcesPage.tsx';
 import { RouterProvider, useRouter } from './router.tsx';
 import { tickOnTap } from './utils/sound.ts';
+import { followDevice } from './utils/theme.ts';
 
 function Root() {
   const { route } = useRouter();
@@ -23,6 +24,7 @@ function Root() {
 }
 
 tickOnTap();
+followDevice();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
