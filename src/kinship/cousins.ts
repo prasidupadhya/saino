@@ -109,7 +109,7 @@ export function makeCousinTerm(
     reason: `Nepali has no separate word for cousin, so you call ${age === 'older' ? 'an older' : 'a younger'} cousin ${sibling.roman} like a sibling and describe the relation as ${description.roman}.${isPhupu ? ' Some families add a word in front to show which side they are from.' : ''}`,
     sources: [
       'bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh', 'rana-2005', 'sinha-2012',
-      'gautam-2026'
+      'gautam-2026', 'van-driem-2019', 'nepalayak'
     ]
   };
 }

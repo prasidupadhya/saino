@@ -92,7 +92,6 @@ export function AnswerCard({ result, answers, onAnswerQuestion }: AnswerCardProp
       <div className="answer-notes">
         <ReviewNotice term={term} />
         {callback.kind === 'resolved' ? <ReviewNotice term={callback.term} callback /> : null}
-        <p className="draft-note">Draft, awaiting Nepali speaker review</p>
       </div>
     </section>
   );

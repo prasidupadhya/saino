@@ -97,8 +97,10 @@ for (const vp of VIEWPORTS) {
     await expect(page.getByTestId('result-roman')).toHaveText('thulobuba');
     await expect(page.getByTestId('callback-devanagari')).toHaveText('छोरा');
     await expect(page.getByTestId('callback-box')).toContainText('You are their wife’s sister’s son');
-    // Both forward and inferred call-back notices are shown honestly
-    await expect(page.locator('.review-flag')).toHaveCount(2);
+    // The word is settled, but the call-back is our inference and says so
+    await expect(page.locator('.review-flag')).toHaveCount(1);
+    await expect(page.locator('.review-flag')).toContainText('call-back');
+    await expect(page.getByText(/awaiting/i)).toHaveCount(0);
 
     await assertNoHorizontalOverflow(page);
     await assertNoOverlapInSelectors(page, [
@@ -185,11 +187,13 @@ test('shared links, bad-link safety, answer persistence, speaker traps, and keyb
     animations: 'disabled'
   });
 
-  // 4. Open shared link for disputed word (wife's elder sister)
+  // 4. Open shared links for a word sources disagree on, then one they settle
+  await page.goto('/?me=f&c=shriman.didi.shriman');
+  await expect(page.locator('.review-flag').first()).toContainText('Sources disagree');
   await page.goto('/?me=m&c=shrimati.didi');
   await page.waitForLoadState('networkidle');
   await expect(page.getByTestId('result-devanagari')).toHaveText('जेठीसासू');
-  await expect(page.locator('.review-flag').first()).toContainText('Sources disagree');
+  await expect(page.locator('.review-flag')).toHaveCount(0);
   await expect(page.getByTestId('callback-devanagari')).toHaveText('ज्वाइँ');
   await page.screenshot({
     path: `${SCREENSHOT_DIR}/disputed-conjunct-360.png`,

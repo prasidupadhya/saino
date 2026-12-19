@@ -22,7 +22,7 @@ const WORDS = {
       { devanagari: 'बा', roman: 'ba' }
     ],
     reason: 'Your father is called buba in standard Nepali, and many families also say buwa, baba, or ba.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   ama: {
     section: 'home', chains: ['ama'],
@@ -31,7 +31,7 @@ const WORDS = {
     devanagari: 'आमा', roman: 'ama',
     variants: [{ devanagari: 'मुमा', roman: 'muma', note: 'Naatri' }],
     reason: 'Your mother is called ama across Nepali-speaking households.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   dai: {
     section: 'home', chains: ['dai'],
@@ -39,28 +39,28 @@ const WORDS = {
     devanagari: 'दाइ', roman: 'dai',
     variants: [{ devanagari: 'दाजु', roman: 'daju', note: 'formal' }],
     reason: 'Nepali splits brothers by age, so a brother older than you is called dai or daju.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   bhai: {
     section: 'home', chains: ['bhai'],
     relationLabel: 'Younger brother',
     devanagari: 'भाइ', roman: 'bhai',
     reason: 'Nepali splits brothers by age, so a brother younger than you is called bhai.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   didi: {
     section: 'home', chains: ['didi'],
     relationLabel: 'Elder sister',
     devanagari: 'दिदी', roman: 'didi',
     reason: 'Nepali splits sisters by age, so a sister older than you is called didi.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   bahini: {
     section: 'home', chains: ['bahini'],
     relationLabel: 'Younger sister',
     devanagari: 'बहिनी', roman: 'bahini',
     reason: 'Nepali splits sisters by age, so a sister younger than you is called bahini.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   shriman: {
     section: 'home', chains: ['shriman'],
@@ -73,7 +73,7 @@ const WORDS = {
       { devanagari: 'बुढा', roman: 'budha', note: 'Nepalgo' }
     ],
     reason: 'Shriman is the standard polite Nepali word for your husband.',
-    sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'nepalansh']
+    sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'nepalansh', 'peace-corps', 'nepalayak']
   },
   shrimati: {
     section: 'home', chains: ['shrimati'],
@@ -86,21 +86,21 @@ const WORDS = {
       { devanagari: 'बुढी', roman: 'budhi', note: 'Nepalgo' }
     ],
     reason: 'Shrimati is the standard polite Nepali word for your wife.',
-    sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'nepalansh']
+    sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'nepalansh', 'peace-corps', 'nepalayak']
   },
   chhora: {
     section: 'home', chains: ['chhora'],
     relationLabel: 'Son',
     devanagari: 'छोरा', roman: 'chhora',
     reason: 'Your son is called chhora in Nepali.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   chhori: {
     section: 'home', chains: ['chhori'],
     relationLabel: 'Daughter',
     devanagari: 'छोरी', roman: 'chhori',
     reason: 'Your daughter is called chhori in Nepali.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'van-driem-2019', 'nepalayak']
   },
 
   // Grandparents
@@ -114,7 +114,7 @@ const WORDS = {
       { devanagari: 'बाजे', roman: 'baje', note: 'everyday hill usage' }
     ],
     reason: 'Nepali uses the same word hajurbuba for both your paternal and maternal grandfather.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   hajurama: {
     section: 'grandparents', chains: ['P.ama'],
@@ -126,7 +126,7 @@ const WORDS = {
       { devanagari: 'बजै', roman: 'bajai', note: 'Naatri' }
     ],
     reason: 'Nepali uses the same word hajurama for both your paternal and maternal grandmother.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   thulohajurbuba: {
     section: 'grandparents', chains: ['P.buba.dai'],
@@ -168,15 +168,20 @@ const WORDS = {
     section: 'grandparents', chains: ['P.P.buba'],
     relationLabel: 'Great-grandfather',
     devanagari: 'जिजुबुबा', roman: 'jijububa',
+    variants: [
+      { devanagari: 'जिजुबाजे', roman: 'jijubaje', note: 'van Driem, Turner' },
+      { devanagari: 'बराज्यू', roman: 'barajyu', note: 'Nepal Academy' }
+    ],
     reason: 'A grandparent’s father on either side is called jijububa.',
-    sources: ['bamsawali', 'naatri-blog']
+    sources: ['bamsawali', 'naatri-blog', 'turner-1931', 'van-driem-2019']
   },
   jijuama: {
     section: 'grandparents', chains: ['P.P.ama'],
     relationLabel: 'Great-grandmother',
     devanagari: 'जिजुआमा', roman: 'jijuama',
+    variants: [{ devanagari: 'जिजुबज्यै', roman: 'jijubajyai', note: 'van Driem' }],
     reason: 'A grandparent’s mother on either side is called jijuama.',
-    sources: ['bamsawali', 'naatri-blog']
+    sources: ['bamsawali', 'naatri-blog', 'turner-1931', 'van-driem-2019']
   },
 
   // Father’s side
@@ -192,7 +197,7 @@ const WORDS = {
       { devanagari: 'जेठाबुबा', roman: 'jethabuba', note: 'by birth order' }
     ],
     reason: 'Your father’s elder brother holds a senior father role, so Nepali calls him thulobuba (“big father”).',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
   },
   thuliama_paternal: {
     section: 'father', chains: ['buba.dai.shrimati'],
@@ -205,7 +210,7 @@ const WORDS = {
       { devanagari: 'जेठीआमा', roman: 'jethiama', note: 'by birth order' }
     ],
     reason: 'Because she is married to your father’s elder brother (thulobuba), she is called thuliama (“big mother”).',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
   },
   kaka: {
     section: 'father', chains: ['buba.bhai'],
@@ -214,7 +219,7 @@ const WORDS = {
     devanagari: 'काका', roman: 'kaka',
     variants: [{ devanagari: 'कान्छाबुबा', roman: 'kanchhabuba', note: 'by birth order' }],
     reason: 'Your father’s younger brother is called kaka to distinguish him from your father’s elder brother.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
   },
   kaki: {
     section: 'father', chains: ['buba.bhai.shrimati'],
@@ -223,7 +228,7 @@ const WORDS = {
     devanagari: 'काकी', roman: 'kaki',
     variants: [{ devanagari: 'कान्छीआमा', roman: 'kanchhiama', note: 'by birth order' }],
     reason: 'Your kaka’s wife takes the matching feminine word kaki.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
   },
   phupu: {
     section: 'father', chains: ['buba.Si'],
@@ -231,7 +236,7 @@ const WORDS = {
     search: 'aunt aunty',
     devanagari: 'फुपू', roman: 'phupu',
     reason: 'Your father’s sister is always called phupu, whether she is older or younger than your father.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   phupaju: {
     section: 'father', chains: ['buba.Si.shriman'],
@@ -240,7 +245,7 @@ const WORDS = {
     devanagari: 'फुपाजु', roman: 'phupaju',
     variants: [{ devanagari: 'फुपा', roman: 'phupa', note: 'Nepalgo' }],
     reason: 'Your phupu’s husband is called phupaju, adding the respectful -ju ending.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
 
   // Mother’s side
@@ -250,7 +255,7 @@ const WORDS = {
     search: 'uncle',
     devanagari: 'मामा', roman: 'mama',
     reason: 'Your mother’s brother is always called mama, whether he is older or younger than your mother.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
   },
   maiju: {
     section: 'mother', chains: ['ama.Br.shrimati'],
@@ -259,7 +264,7 @@ const WORDS = {
     devanagari: 'माइजू', roman: 'maiju',
     variants: [{ devanagari: 'मामी', roman: 'mami', note: 'Bamsawali' }],
     reason: 'Your mama’s wife is called maiju on the maternal side.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
   },
   thuliama_maternal: {
     section: 'mother', chains: ['ama.didi'],
@@ -271,9 +276,7 @@ const WORDS = {
       { devanagari: 'बडीआमा', roman: 'badiama', note: 'Eastern Nepal' }
     ],
     reason: 'Nepali treats your mother’s elder sister like a senior mother, so she is called thuliama (“big mother”).',
-    sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'nepalansh', 'rana-2005', 'sinha-2012', 'gautam-2026'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Seven sources use ठूलीआमा (thuliama) for mother’s elder sister. Omniglot gives सानीमा (sanima) for any mother’s sister.'
+    sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'nepalansh', 'rana-2005', 'sinha-2012', 'gautam-2026', 'academy', 'turner-1931', 'van-driem-2019', 'nepalayak']
   },
   thulobuba_maternal: {
     section: 'mother', chains: ['ama.didi.shriman'],
@@ -285,9 +288,7 @@ const WORDS = {
       { devanagari: 'बडाबुबा', roman: 'badabuba', note: 'Eastern Nepal' }
     ],
     reason: 'Because your mother’s elder sister is called thuliama (“big mother”), her husband steps into the matching role of thulobuba (“big father”).',
-    sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'rana-2005', 'sinha-2012', 'gautam-2026'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Six sources give a form of ठूलोबुबा (thulobuba) for mother’s elder sister’s husband. Omniglot gives सानाबा (sanaba) for both ages.'
+    sources: ['bamsawali', 'nepalgo', 'naatri-blog', 'rana-2005', 'sinha-2012', 'gautam-2026', 'van-driem-2019', 'nepalayak']
   },
   saniama: {
     section: 'mother', chains: ['ama.bahini'],
@@ -299,7 +300,7 @@ const WORDS = {
       { devanagari: 'छ्यामा', roman: 'chhyama', note: 'Nepalgo' }
     ],
     reason: 'Nepali treats your mother’s younger sister like a younger mother, so she is called saniama, sanima, or chhyama.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   sanobuba: {
     section: 'mother', chains: ['ama.bahini.shriman'],
@@ -307,13 +308,11 @@ const WORDS = {
     search: 'uncle',
     devanagari: 'सानोबुबा', roman: 'sanobuba',
     variants: [
-      { devanagari: 'सानाबा', roman: 'sanaba', note: 'Omniglot, Gautam' },
+      { devanagari: 'सानाबा', roman: 'sanaba', note: 'Nepal Academy, Omniglot, Gautam' },
       { devanagari: 'बुवा', roman: 'buwa', note: 'Nepalgo' }
     ],
     reason: 'Because your mother’s younger sister is called saniama (“little mother”), her husband is called sanobuba (“little father”).',
-    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'rana-2005', 'gautam-2026'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali, Naatri and Rana give सानोबुबा (sanobuba), Omniglot and Gautam give सानाबा (sanaba), Nepalgo gives बुवा (buwa), and Sinha uses ठूलोबाबा (thulobaba) for both ages.'
+    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'rana-2005', 'gautam-2026', 'academy', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
 
   // Siblings’ families
@@ -323,7 +322,7 @@ const WORDS = {
     search: 'sister-in-law',
     devanagari: 'भाउजू', roman: 'bhauju',
     reason: 'An elder brother’s wife receives the respectful sister-in-law title bhauju.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   bhaibuhari: {
     section: 'siblings', chains: ['bhai.shrimati'],
@@ -332,9 +331,7 @@ const WORDS = {
     devanagari: 'बुहारी', roman: 'buhari',
     variants: [{ devanagari: 'भाइबुहारी', roman: 'bhaibuhari', note: 'Bamsawali' }],
     reason: 'Nepali places a younger brother’s wife in the same junior in-law role as a son’s wife, so she is called buhari or bhaibuhari.',
-    sources: ['bamsawali', 'omniglot', 'naatri-blog', 'rana-2005', 'gautam-2026'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali, Omniglot, Naatri, Rana and Gautam give बुहारी or भाइबुहारी. Nepalgo lists भाउजू (bhauju) for any brother’s wife, and Sinha’s table has the elder and younger words the other way round.'
+    sources: ['bamsawali', 'omniglot', 'naatri-blog', 'rana-2005', 'gautam-2026', 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   bhinaju: {
     section: 'siblings', chains: ['didi.shriman'],
@@ -342,7 +339,7 @@ const WORDS = {
     search: 'brother-in-law',
     devanagari: 'भिनाजु', roman: 'bhinaju',
     reason: 'An elder sister’s husband receives the respectful brother-in-law title bhinaju.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
   },
   bahinijwain: {
     section: 'siblings', chains: ['bahini.shriman'],
@@ -354,9 +351,7 @@ const WORDS = {
       { devanagari: 'जुवाइँ', roman: 'juwain', note: 'Omniglot' }
     ],
     reason: 'Nepali places a younger sister’s husband in the same junior in-law role as a daughter’s husband, so he is called jwain or bahinijwain.',
-    sources: ['bamsawali', 'omniglot', 'naatri-blog', 'rana-2005', 'sinha-2012', 'gautam-2026'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali, Omniglot, Naatri, Rana, Sinha and Gautam give ज्वाइँ or बहिनीज्वाइँ. Nepalgo and Nepalansh list भिनाजु (bhinaju) for any sister’s husband.'
+    sources: ['bamsawali', 'omniglot', 'naatri-blog', 'rana-2005', 'sinha-2012', 'gautam-2026', 'academy', 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
   },
   bhatija: {
     section: 'siblings', chains: ['Br.chhora'],
@@ -364,9 +359,12 @@ const WORDS = {
     relationLabel: 'Brother’s son',
     search: 'nephew',
     devanagari: 'भतिजा', roman: 'bhatija',
-    variants: [{ devanagari: 'भतिजो', roman: 'bhatijo', note: 'Omniglot, Nepalgo, Nepalansh' }],
+    variants: [
+      { devanagari: 'भतिजो', roman: 'bhatijo', note: 'Omniglot, Nepalgo, Nepalansh' },
+      { devanagari: 'छोरा', roman: 'chhora', note: 'van Driem' }
+    ],
     reason: 'When a man speaks, his brother’s son is his bhatija (while a woman uses bhada).',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'nepalayak']
   },
   bhatiji: {
     section: 'siblings', chains: ['Br.chhori'],
@@ -374,8 +372,9 @@ const WORDS = {
     relationLabel: 'Brother’s daughter',
     search: 'niece',
     devanagari: 'भतिजी', roman: 'bhatiji',
+    variants: [{ devanagari: 'छोरी', roman: 'chhori', note: 'van Driem' }],
     reason: 'When a man speaks, his brother’s daughter is his bhatiji (while a woman uses bhadai).',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'van-driem-2019', 'nepalayak']
   },
   bhanja: {
     section: 'siblings', chains: ['Si.chhora'],
@@ -388,7 +387,7 @@ const WORDS = {
       { devanagari: 'भाञ्जा', roman: 'bhanja', note: 'Naatri, Nepalansh' }
     ],
     reason: 'When a man speaks, his sister’s son is his bhanja, the mirror image of mama.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   bhanji: {
     section: 'siblings', chains: ['Si.chhori'],
@@ -398,7 +397,7 @@ const WORDS = {
     devanagari: 'भान्जी', roman: 'bhanji',
     variants: [{ devanagari: 'भाञ्जी', roman: 'bhanji', note: 'Naatri, Nepalansh' }],
     reason: 'When a man speaks, his sister’s daughter is his bhanji, the mirror image of mama.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   bhada: {
     section: 'siblings', chains: ['Br.chhora'],
@@ -408,9 +407,7 @@ const WORDS = {
     devanagari: 'भदा', roman: 'bhada',
     variants: [{ devanagari: 'भदाहा', roman: 'bhadaha', note: 'Nepalgo' }],
     reason: 'When a woman speaks, her brother’s son is called bhada (or bhadaha), distinct from a man’s bhatija.',
-    sources: ['bamsawali', 'nepalgo', 'rana-2005', 'sinha-2012', 'gautam-2026'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali, Nepalgo, Rana, Sinha and Gautam give a woman her own word here: भदा (bhada) or भदाहा (bhadaha). Omniglot, Naatri and Nepalansh list only भतिजा or भतिजो.'
+    sources: ['bamsawali', 'nepalgo', 'rana-2005', 'sinha-2012', 'gautam-2026', 'academy', 'turner-1931', 'van-driem-2019']
   },
   bhadai: {
     section: 'siblings', chains: ['Br.chhori'],
@@ -420,9 +417,7 @@ const WORDS = {
     devanagari: 'भदै', roman: 'bhadai',
     variants: [{ devanagari: 'भदैनी', roman: 'bhadaini', note: 'Nepalgo' }, { devanagari: 'भदेनी', roman: 'bhadeni', note: 'Rana' }],
     reason: 'When a woman speaks, her brother’s daughter is called bhadai (or bhadaini), distinct from a man’s bhatiji.',
-    sources: ['bamsawali', 'nepalgo', 'rana-2005', 'sinha-2012', 'gautam-2026'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali, Nepalgo, Rana, Sinha and Gautam give a woman her own word here: भदै (bhadai), भदैनी (bhadaini) or भदेनी (bhadeni). Omniglot, Naatri and Nepalansh list only भतिजी.'
+    sources: ['bamsawali', 'nepalgo', 'rana-2005', 'sinha-2012', 'gautam-2026', 'academy', 'van-driem-2019']
   },
   sister_chhora_f: {
     section: 'siblings', chains: ['Si.chhora'],
@@ -431,9 +426,9 @@ const WORDS = {
     search: 'nephew',
     devanagari: 'छोरा', roman: 'chhora',
     reason: 'A woman calls her sister’s son chhora, just like her own son, matching why he calls her thuliama or saniama.',
-    sources: ['bamsawali', 'nepalgo', 'sinha-2012', 'gautam-2026'],
+    sources: ['bamsawali', 'nepalgo', 'sinha-2012', 'gautam-2026', 'van-driem-2019'],
     reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali, Nepalgo, Sinha and Gautam say a woman uses छोरा (chhora). Omniglot, Naatri and Nepalansh list भान्जा (bhanja) for everyone, and Rana lists भतिजा (bhatija) for a woman.'
+    reviewNote: 'Bamsawali, Nepalgo, van Driem, Sinha and Gautam say a woman uses छोरा (chhora). Omniglot, Naatri and Nepalansh list भान्जा (bhanja) for everyone, and Rana lists भतिजा (bhatija) for a woman.'
   },
   sister_chhori_f: {
     section: 'siblings', chains: ['Si.chhori'],
@@ -442,9 +437,9 @@ const WORDS = {
     search: 'niece',
     devanagari: 'छोरी', roman: 'chhori',
     reason: 'A woman calls her sister’s daughter chhori, just like her own daughter, matching why she calls her thuliama or saniama.',
-    sources: ['bamsawali', 'nepalgo', 'sinha-2012', 'gautam-2026'],
+    sources: ['bamsawali', 'nepalgo', 'sinha-2012', 'gautam-2026', 'van-driem-2019'],
     reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali, Nepalgo, Sinha and Gautam say a woman uses छोरी (chhori). Omniglot, Naatri and Nepalansh list भान्जी (bhanji) for everyone, and Rana lists भतिजी (bhatiji) for a woman.'
+    reviewNote: 'Bamsawali, Nepalgo, van Driem, Sinha and Gautam say a woman uses छोरी (chhori). Omniglot, Naatri and Nepalansh list भान्जी (bhanji) for everyone, and Rana lists भतिजी (bhatiji) for a woman.'
   },
   sibling_grandson: {
     section: 'siblings', chains: ['Br.C.chhora'],
@@ -472,9 +467,9 @@ const WORDS = {
     devanagari: 'सोल्टी', roman: 'solti',
     variants: [{ devanagari: 'सोल्टा', roman: 'solta', note: 'Nepalgo' }],
     reason: 'Both of you use the same word: your sibling’s spouse’s brother is your solti, and you are theirs.',
-    sources: ['nepalgo', 'gautam-2026'],
+    sources: ['nepalgo', 'gautam-2026', 'turner-1931'],
     reviewStatus: 'disputed',
-    reviewNote: 'Nepalgo and Gautam use सोल्टी (solti) for any sibling’s spouse’s brother. Sinha lists बुवा (buwa) for an older one and साइबा (saiba) for a younger one. In Tamang, Gurung, Rai, Limbu and Magar families solti can also mean a phupu’s or mama’s son.'
+    reviewNote: 'Turner’s dictionary, Nepalgo and Gautam use सोल्टी (solti) for any sibling’s spouse’s brother. Van Driem gives जेठान (jethan) or सालो (salo) on a brother’s wife’s side, and भिनाजु (bhinaju) or जुवाइँ (juwain) on a sister’s husband’s side. Sinha lists बुवा (buwa) and साइबा (saiba). In Tamang, Gurung, Rai, Limbu and Magar families solti can also mean a phupu’s or mama’s son.'
   },
   soltini: {
     section: 'siblings', chains: ['Br.shrimati.Si', 'Si.shriman.Si'],
@@ -482,7 +477,9 @@ const WORDS = {
     devanagari: 'सोल्टिनी', roman: 'soltini',
     variants: [{ devanagari: 'सोल्टिना', roman: 'soltina', note: 'Nepalgo' }],
     reason: 'Your sibling’s spouse’s sister is your soltini, the matching word to solti.',
-    sources: ['nepalgo', 'gautam-2026']
+    sources: ['nepalgo', 'gautam-2026', 'academy', 'turner-1931'],
+    reviewStatus: 'disputed',
+    reviewNote: 'The Nepal Academy dictionary uses सोल्टिनी (soltini) for a sister’s husband’s sister, and Turner, Nepalgo and Gautam use it for any sibling’s spouse’s sister. Van Driem gives जेठानी (jethani) or साली (sali) on a brother’s wife’s side, and भिनाजु (bhinaju) or जुवाइँनी (juwaini) on a sister’s husband’s side.'
   },
 
   // Children’s families
@@ -492,7 +489,7 @@ const WORDS = {
     search: 'daughter-in-law',
     devanagari: 'बुहारी', roman: 'buhari',
     reason: 'Your son’s wife is called buhari in Nepali.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
   },
   jwain: {
     section: 'grandchildren', chains: ['chhori.shriman'],
@@ -501,35 +498,35 @@ const WORDS = {
     devanagari: 'ज्वाइँ', roman: 'jwain',
     variants: [{ devanagari: 'जुवाइँ', roman: 'juwain', note: 'Omniglot' }],
     reason: 'Your daughter’s husband is called jwain in Nepali.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
   },
   samdhi: {
     section: 'grandchildren', chains: ['chhora.shrimati.buba', 'chhori.shriman.buba'],
     relationLabel: 'Child’s father-in-law',
     devanagari: 'सम्धी', roman: 'samdhi',
     reason: 'The father of your son’s wife or daughter’s husband is your samdhi.',
-    sources: ['bamsawali', 'nepalansh']
+    sources: ['bamsawali', 'nepalansh', 'academy', 'turner-1931', 'van-driem-2019']
   },
   samdhini: {
     section: 'grandchildren', chains: ['chhora.shrimati.ama', 'chhori.shriman.ama'],
     relationLabel: 'Child’s mother-in-law',
     devanagari: 'सम्धिनी', roman: 'samdhini',
     reason: 'The mother of your son’s wife or daughter’s husband is your samdhini.',
-    sources: ['bamsawali', 'nepalansh']
+    sources: ['bamsawali', 'nepalansh', 'academy', 'van-driem-2019']
   },
   nati: {
     section: 'grandchildren', chains: ['C.chhora'],
     relationLabel: 'Grandson',
     devanagari: 'नाति', roman: 'nati',
     reason: 'Nepali uses nati for a grandson through either a son or a daughter.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   natini: {
     section: 'grandchildren', chains: ['C.chhori'],
     relationLabel: 'Granddaughter',
     devanagari: 'नातिनी', roman: 'natini',
     reason: 'Nepali uses natini for a granddaughter through either a son or a daughter.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   natibuhari: {
     section: 'grandchildren', chains: ['C.chhora.shrimati'],
@@ -552,21 +549,23 @@ const WORDS = {
     section: 'grandchildren', chains: ['C.C.chhora'],
     relationLabel: 'Great-grandson',
     devanagari: 'पनाति', roman: 'panati',
-    variants: [{ devanagari: 'जिजुनाति', roman: 'jijunati', note: 'Naatri' }],
-    reason: 'A grandchild’s son is called panati in Bamsawali’s generation order.',
-    sources: ['bamsawali', 'naatri-blog'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali lists पनाति (panati) for great-grandson, while Naatri lists जिजुनाति (jijunati) and places पनाति one generation lower.'
+    variants: [
+      { devanagari: 'जिजुनाति', roman: 'jijunati', note: 'Naatri' },
+      { devanagari: 'पलाती', roman: 'palati', note: 'van Driem, Turner' }
+    ],
+    reason: 'A grandchild’s son is called panati by most sources, including the Nepal Academy dictionary.',
+    sources: ['bamsawali', 'naatri-blog', 'academy', 'turner-1931', 'van-driem-2019']
   },
   panatini: {
     section: 'grandchildren', chains: ['C.C.chhori'],
     relationLabel: 'Great-granddaughter',
     devanagari: 'पनातिनी', roman: 'panatini',
-    variants: [{ devanagari: 'जिजुनातिनी', roman: 'jijunatini', note: 'Naatri' }],
+    variants: [
+      { devanagari: 'जिजुनातिनी', roman: 'jijunatini', note: 'Naatri' },
+      { devanagari: 'पलातिनी', roman: 'palatini', note: 'van Driem' }
+    ],
     reason: 'A grandchild’s daughter is called panatini, the feminine form of panati.',
-    sources: ['bamsawali', 'naatri-blog'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali lists पनातिनी (panatini) for great-granddaughter, while Naatri lists जिजुनातिनी (jijunatini) and places पनातिनी one generation lower.'
+    sources: ['bamsawali', 'naatri-blog', 'academy', 'van-driem-2019']
   },
 
   // Husband’s or wife’s parents
@@ -576,14 +575,14 @@ const WORDS = {
     devanagari: 'ससुरा', roman: 'sasura',
     variants: [{ devanagari: 'ससुरो', roman: 'sasuro', note: 'Omniglot' }],
     reason: 'Your spouse’s father is your sasura whether you are a man or a woman.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   sasu: {
     section: 'spouse', chains: ['Sp.ama'],
     relationLabel: 'Mother-in-law',
     devanagari: 'सासू', roman: 'sasu',
     reason: 'Your spouse’s mother is your sasu whether you are a man or a woman.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
   },
   spouse_hajurbuba: {
     section: 'spouse', chains: ['Sp.P.buba'],
@@ -618,7 +617,7 @@ const WORDS = {
     search: 'brother-in-law',
     devanagari: 'जेठान', roman: 'jethan',
     reason: 'A man calls his wife’s elder brother jethan to show seniority over sala.',
-    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog']
+    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'academy', 'turner-1931', 'van-driem-2019', 'prasain-2007']
   },
   jethan_didi: {
     section: 'wife', chains: ['shrimati.dai.shrimati'],
@@ -628,7 +627,7 @@ const WORDS = {
     devanagari: 'जेठान दिदी', roman: 'jethan didi',
     variants: [{ devanagari: 'जेठानी दिदी', roman: 'jethani didi', note: 'Rana, Gautam' }],
     reason: 'She is married to your jethan, and didi gives her the respect of an elder sister.',
-    sources: ['omniglot', 'nepalgo', 'rana-2005', 'sinha-2012', 'gautam-2026']
+    sources: ['omniglot', 'nepalgo', 'rana-2005', 'sinha-2012', 'gautam-2026', 'academy', 'van-driem-2019']
   },
   sala: {
     section: 'wife', chains: ['shrimati.bhai'],
@@ -638,7 +637,7 @@ const WORDS = {
     devanagari: 'साला', roman: 'sala',
     variants: [{ devanagari: 'सालो', roman: 'salo', note: 'Omniglot, Nepalgo' }],
     reason: 'A man calls his wife’s younger brother sala (or salo).',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'prasain-2007']
   },
   sala_wife: {
     section: 'wife', chains: ['shrimati.bhai.shrimati'],
@@ -646,7 +645,10 @@ const WORDS = {
     relationLabel: 'Wife’s younger brother’s wife',
     search: 'sister-in-law',
     devanagari: 'बहिनी', roman: 'bahini',
-    variants: [{ devanagari: 'साली बहिनी', roman: 'sali bahini', note: 'Rana, Gautam' }],
+    variants: [
+      { devanagari: 'साली बहिनी', roman: 'sali bahini', note: 'Rana, Gautam' },
+      { devanagari: 'साली', roman: 'sali', note: 'van Driem' }
+    ],
     reason: 'She is married to your sala, who is younger than your wife, so you call her bahini like a younger sister.',
     sources: ['omniglot', 'nepalgo', 'rana-2005', 'sinha-2012', 'gautam-2026']
   },
@@ -661,9 +663,7 @@ const WORDS = {
       { devanagari: 'ठूली साली', roman: 'thuli sali', note: 'Naatri' }
     ],
     reason: 'Because she is older than your wife, most sources give her the senior title jethisasu, though some families say didi.',
-    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'rana-2005', 'sinha-2012', 'gautam-2026'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali, Omniglot, Rana, Sinha and Gautam give जेठीसासू (jethisasu). Nepalgo gives दिदी (didi), and Naatri gives ठूली साली (thuli sali).'
+    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'rana-2005', 'sinha-2012', 'gautam-2026', 'academy', 'turner-1931', 'van-driem-2019', 'prasain-2007']
   },
   sadhu_dai: {
     section: 'wife', chains: ['shrimati.didi.shriman'],
@@ -676,9 +676,7 @@ const WORDS = {
       { devanagari: 'दाइ', roman: 'dai', note: 'Nepalgo, Sinha' }
     ],
     reason: 'Husbands of two sisters are sadhu to each other, with -dai for the elder sister’s husband.',
-    sources: ['bamsawali', 'omniglot', 'nepalgo', 'rana-2005', 'sinha-2012', 'gautam-2026'],
-    reviewStatus: 'disputed',
-    reviewNote: 'Bamsawali, Omniglot, Rana and Gautam give a form of साढुदाइ (sadhu-dai). Nepalgo and Sinha list दाइ or दाजु (dai, daju) alone.'
+    sources: ['bamsawali', 'omniglot', 'nepalgo', 'rana-2005', 'sinha-2012', 'gautam-2026', 'academy', 'van-driem-2019']
   },
   sali: {
     section: 'wife', chains: ['shrimati.bahini'],
@@ -687,7 +685,7 @@ const WORDS = {
     search: 'sister-in-law',
     devanagari: 'साली', roman: 'sali',
     reason: 'A man calls his wife’s younger sister sali.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'prasain-2007']
   },
   sadhu_bhai: {
     section: 'wife', chains: ['shrimati.bahini.shriman'],
@@ -697,7 +695,7 @@ const WORDS = {
     devanagari: 'साढुभाइ', roman: 'sadhu-bhai',
     variants: [{ devanagari: 'साढु', roman: 'sadhu', note: 'Bamsawali' }],
     reason: 'Husbands of two sisters are sadhu to each other, with -bhai for the younger sister’s husband.',
-    sources: ['bamsawali', 'omniglot', 'nepalgo']
+    sources: ['bamsawali', 'omniglot', 'nepalgo', 'academy', 'van-driem-2019']
   },
   spouse_brother_son_m: {
     section: 'wife', chains: ['shrimati.Br.chhora'],
@@ -707,9 +705,7 @@ const WORDS = {
     devanagari: 'भदा', roman: 'bhada',
     variants: [{ devanagari: 'भदाहा', roman: 'bhadaha' }],
     reason: 'Because your wife is his phupu and calls him bhada, you are his phupaju and use the same term.',
-    sources: [],
-    reviewStatus: 'inferred',
-    reviewNote: 'Not listed directly in saved references; check whether phupaju says भदा (bhada) or भतिजा (bhatija) in your family.'
+    sources: ['academy', 'turner-1931', 'van-driem-2019']
   },
   spouse_brother_daughter_m: {
     section: 'wife', chains: ['shrimati.Br.chhori'],
@@ -719,9 +715,7 @@ const WORDS = {
     devanagari: 'भदै', roman: 'bhadai',
     variants: [{ devanagari: 'भदैनी', roman: 'bhadaini' }],
     reason: 'Because your wife is her phupu and calls her bhadai, you are her phupaju and use the same term.',
-    sources: [],
-    reviewStatus: 'inferred',
-    reviewNote: 'Not listed directly in saved references; check whether phupaju says भदै (bhadai) or भतिजी (bhatiji) in your family.'
+    sources: ['turner-1931', 'van-driem-2019']
   },
   spouse_sister_son_m: {
     section: 'wife', chains: ['shrimati.Si.chhora'],
@@ -754,7 +748,7 @@ const WORDS = {
     search: 'brother-in-law',
     devanagari: 'जेठाजु', roman: 'jethaju',
     reason: 'A woman calls her husband’s elder brother jethaju, marking seniority over dewar.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'prasain-2007']
   },
   jethani: {
     section: 'husband', chains: ['shriman.dai.shrimati'],
@@ -763,7 +757,7 @@ const WORDS = {
     search: 'sister-in-law',
     devanagari: 'जेठानी', roman: 'jethani',
     reason: 'Your husband’s elder brother’s wife is called jethani (the senior co-sister-in-law).',
-    sources: ['bamsawali', 'omniglot', 'nepalgo', 'nepalansh']
+    sources: ['bamsawali', 'omniglot', 'nepalgo', 'nepalansh', 'academy', 'van-driem-2019', 'peace-corps']
   },
   dewar: {
     section: 'husband', chains: ['shriman.bhai'],
@@ -772,7 +766,7 @@ const WORDS = {
     search: 'brother-in-law',
     devanagari: 'देवर', roman: 'dewar',
     reason: 'A woman calls her husband’s younger brother dewar.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'van-driem-2019', 'peace-corps', 'prasain-2007']
   },
   deurani: {
     section: 'husband', chains: ['shriman.bhai.shrimati'],
@@ -782,7 +776,7 @@ const WORDS = {
     devanagari: 'देउरानी', roman: 'deurani',
     variants: [{ devanagari: 'देवरानी', roman: 'dewarani', note: 'Omniglot' }],
     reason: 'Your husband’s younger brother’s wife is called deurani (the junior co-sister-in-law).',
-    sources: ['bamsawali', 'omniglot', 'nepalgo', 'nepalansh']
+    sources: ['bamsawali', 'omniglot', 'nepalgo', 'nepalansh', 'academy', 'van-driem-2019', 'peace-corps']
   },
   amaju: {
     section: 'husband', chains: ['shriman.didi'],
@@ -791,7 +785,7 @@ const WORDS = {
     search: 'sister-in-law',
     devanagari: 'आमाजू', roman: 'amaju',
     reason: 'A woman calls her husband’s elder sister amaju, marking respect above a younger nanda.',
-    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog']
+    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'academy', 'van-driem-2019', 'peace-corps']
   },
   amaju_husband: {
     section: 'husband', chains: ['shriman.didi.shriman'],
@@ -801,12 +795,12 @@ const WORDS = {
     devanagari: 'बुबा', roman: 'buba',
     variants: [
       { devanagari: 'बुवा', roman: 'buwa', note: 'Nepalgo, Sinha' },
-      { devanagari: 'दाइ', roman: 'dai', note: 'Rana' }
+      { devanagari: 'दाइ', roman: 'dai', note: 'van Driem, Rana' }
     ],
     reason: 'Three sources list buba or buwa, the word for a father, for a husband’s elder sister’s husband.',
-    sources: ['omniglot', 'nepalgo', 'rana-2005', 'sinha-2012'],
+    sources: ['omniglot', 'nepalgo', 'rana-2005', 'sinha-2012', 'van-driem-2019'],
     reviewStatus: 'disputed',
-    reviewNote: 'Omniglot, Nepalgo and Sinha give बुबा or बुवा (buba, buwa), while Rana gives दाइ or दाजु (dai, daju). Ask in your own family.'
+    reviewNote: 'Omniglot, Nepalgo and Sinha give बुबा or बुवा (buba, buwa), while van Driem and Rana give दाइ (dai). Ask in your own family.'
   },
   nanda: {
     section: 'husband', chains: ['shriman.bahini'],
@@ -815,7 +809,7 @@ const WORDS = {
     search: 'sister-in-law',
     devanagari: 'नन्द', roman: 'nanda',
     reason: 'A woman calls her husband’s younger sister nanda.',
-    sources: ALL_SOURCES
+    sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps']
   },
   nandebhai: {
     section: 'husband', chains: ['shriman.bahini.shriman'],
@@ -828,7 +822,7 @@ const WORDS = {
       { devanagari: 'नन्दभाइ', roman: 'nandabhai', note: 'Nepalgo' }
     ],
     reason: 'He is the husband of your nanda, and bhai places him as a younger brother.',
-    sources: ['omniglot', 'nepalgo', 'rana-2005', 'sinha-2012']
+    sources: ['omniglot', 'nepalgo', 'rana-2005', 'sinha-2012', 'academy', 'van-driem-2019']
   },
   spouse_brother_son_f: {
     section: 'husband', chains: ['shriman.Br.chhora'],
@@ -836,11 +830,12 @@ const WORDS = {
     relationLabel: 'Husband’s brother’s son',
     search: 'nephew',
     devanagari: 'भतिजा', roman: 'bhatija',
-    variants: [{ devanagari: 'भतिजो', roman: 'bhatijo' }],
-    reason: 'A woman shares her husband’s relation to his brother’s son, calling him bhatija.',
-    sources: [],
-    reviewStatus: 'inferred',
-    reviewNote: 'Not listed directly in saved references; inferred from the thuliama/kaki reciprocal pair.'
+    variants: [
+      { devanagari: 'भतिजो', roman: 'bhatijo' },
+      { devanagari: 'छोरा', roman: 'chhora', note: 'van Driem' }
+    ],
+    reason: 'A woman shares her husband’s word for his brother’s son: the son of your jethaju or dewar is your bhatija.',
+    sources: ['academy', 'van-driem-2019']
   },
   spouse_brother_daughter_f: {
     section: 'husband', chains: ['shriman.Br.chhori'],
@@ -848,10 +843,9 @@ const WORDS = {
     relationLabel: 'Husband’s brother’s daughter',
     search: 'niece',
     devanagari: 'भतिजी', roman: 'bhatiji',
-    reason: 'A woman shares her husband’s relation to his brother’s daughter, calling her bhatiji.',
-    sources: [],
-    reviewStatus: 'inferred',
-    reviewNote: 'Not listed directly in saved references; inferred from the thuliama/kaki reciprocal pair.'
+    variants: [{ devanagari: 'छोरी', roman: 'chhori', note: 'van Driem' }],
+    reason: 'A woman shares her husband’s word for his brother’s daughter: the daughter of your jethaju or dewar is your bhatiji.',
+    sources: ['academy', 'van-driem-2019']
   },
   spouse_sister_son_f: {
     section: 'husband', chains: ['shriman.Si.chhora'],
@@ -861,9 +855,7 @@ const WORDS = {
     devanagari: 'भान्जा', roman: 'bhanja',
     variants: [{ devanagari: 'भाञ्जा', roman: 'bhanja' }],
     reason: 'Because your husband is his mama, you are his maiju and call him bhanja.',
-    sources: ['gautam-2026'],
-    reviewStatus: 'single-source',
-    reviewNote: 'Only Gautam’s guide says directly that a maiju uses भान्जा (bhanja).'
+    sources: ['gautam-2026', 'academy', 'van-driem-2019']
   },
   spouse_sister_daughter_f: {
     section: 'husband', chains: ['shriman.Si.chhori'],
@@ -873,9 +865,7 @@ const WORDS = {
     devanagari: 'भान्जी', roman: 'bhanji',
     variants: [{ devanagari: 'भाञ्जी', roman: 'bhanji' }],
     reason: 'Because your husband is her mama, you are her maiju and call her bhanji.',
-    sources: ['gautam-2026'],
-    reviewStatus: 'single-source',
-    reviewNote: 'Only Gautam’s guide says directly that a maiju uses भान्जी (bhanji).'
+    sources: ['gautam-2026', 'academy', 'van-driem-2019']
   },
   husband_brother_grandson: {
     section: 'husband', chains: ['shriman.Br.C.chhora'],

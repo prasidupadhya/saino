@@ -10,7 +10,7 @@ const PHUPU_CHILDREN: { word: string; roman: string; who: string }[] = [
   {
     word: 'दाइ, भाइ, दिदी, बहिनी',
     roman: 'dai, bhai, didi, bahini',
-    who: 'The everyday words. Bamsawali, Omniglot, Nepalgo, Nepalansh, Sinha, Learn Nepali, Coco’s Nepal and The Kathmandu Post.'
+    who: 'The everyday words. Van Driem, Matthews, Encyclopedia.com, Bamsawali, Omniglot, Nepalgo, Nepalansh, Sinha, NepalaYak, Learn Nepali, Coco’s Nepal and The Kathmandu Post.'
   },
   {
     word: 'भानिज दाइ, भान्दाइ, भान्जी दिदी',
@@ -30,7 +30,7 @@ const PHUPU_CHILDREN: { word: string; roman: string; who: string }[] = [
   {
     word: 'सोल्टी, सोल्टिनी',
     roman: 'solti, soltini',
-    who: 'NepaliSabda and Sirjana, in communities such as Tamang and Gurung, where cousins on this side could marry.'
+    who: 'NepaliSabda, Sirjana and Turner, in communities such as Tamang and Gurung, where cousins on this side could marry.'
   }
 ];
 
@@ -132,7 +132,11 @@ export function SourcesPage() {
           <ul className="poster-card source-list">
             <li>
               <strong>Sources disagree</strong>
-              <p>They give different words for the same person. We show the most common one first.</p>
+              <p>
+                Careful sources still give different words for the same person. We show the most
+                common one first. When the Nepal Academy dictionary and most others agree, there is
+                no warning, and the other words are under “Also said”.
+              </p>
             </li>
             <li>
               <strong>Few sources</strong>

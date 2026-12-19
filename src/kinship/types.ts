@@ -12,9 +12,23 @@ export type StepId =
   | 'chhora'
   | 'chhori';
 
-export type SourceKey = 'bamsawali' | 'omniglot' | 'nepalgo' | 'naatri-blog' | 'nepalansh' | 'rana-2005' | 'sinha-2012' | 'gautam-2026';
+export type SourceKey =
+  | 'academy'
+  | 'turner-1931'
+  | 'van-driem-2019'
+  | 'peace-corps'
+  | 'bamsawali'
+  | 'omniglot'
+  | 'nepalgo'
+  | 'naatri-blog'
+  | 'nepalansh'
+  | 'rana-2005'
+  | 'prasain-2007'
+  | 'sinha-2012'
+  | 'gautam-2026'
+  | 'nepalayak';
 
-/** Why a word needs a second look. No status means the sources agree. */
+/** Why a word needs a second look. No status means most sources agree, the Nepal Academy dictionary included where it has the word. */
 export type ReviewStatus = 'disputed' | 'single-source' | 'inferred';
 
 export type SectionId =

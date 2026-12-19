@@ -6,6 +6,7 @@ import {
   newQuizCode,
   parseChallenge,
   QUIZ_LENGTH,
+  QUIZ_POOL,
   QUIZ_POOL_SIZE
 } from '../../src/quiz/quiz.ts';
 
@@ -15,6 +16,13 @@ const FIRST_TEN = '00010203040506070809';
 describe('quiz', () => {
   it('draws 10 questions from a pool of 200+ unique relations', () => {
     expect(QUIZ_POOL_SIZE).toBeGreaterThanOrEqual(200);
+  });
+
+  it('keeps the first 263 questions in place, because shared links store their positions', () => {
+    const first = QUIZ_POOL.slice(0, 263).map((item) => JSON.stringify(item)).join('\n');
+    let hash = 0;
+    for (const char of first) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
+    expect(hash).toBe(3274326475);
   });
 
   it('asks ten different questions with one right answer among four', () => {

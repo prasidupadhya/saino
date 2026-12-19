@@ -40,7 +40,7 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     expectedDevanagari: 'ठूलोबुबा',
     expectedRoman: 'thulobuba',
     expectedCallbackDevanagari: 'छोरा',
-    expectedDisputed: true
+    expectedDisputed: false
   },
   {
     label: 'Mother’s elder sister’s husband (woman)',
@@ -49,7 +49,7 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     expectedDevanagari: 'ठूलोबुबा',
     expectedRoman: 'thulobuba',
     expectedCallbackDevanagari: 'छोरी',
-    expectedDisputed: true
+    expectedDisputed: false
   },
 
   // Trap 1: Speaker-dependent nephews and nieces
@@ -104,33 +104,33 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     expectedDisputed: true
   },
   {
-    label: 'Woman -> brother’s son (bhada, disputed with bhadaha)',
+    label: 'Woman -> brother’s son (bhada)',
     speaker: 'f',
     chain: ['dai', 'chhora'],
     expectedDevanagari: 'भदा',
     expectedRoman: 'bhada',
     expectedCallbackDevanagari: 'फुपू',
-    expectedDisputed: true
+    expectedDisputed: false
   },
   {
-    label: 'Woman -> brother’s daughter (bhadai, disputed with bhadaini)',
+    label: 'Woman -> brother’s daughter (bhadai)',
     speaker: 'f',
     chain: ['bhai', 'chhori'],
     expectedDevanagari: 'भदै',
     expectedRoman: 'bhadai',
     expectedCallbackDevanagari: 'फुपू',
-    expectedDisputed: true
+    expectedDisputed: false
   },
 
   // Trap 2: Mother's sisters & husbands, Father's brothers & wives
   {
-    label: 'Mother’s elder sister (disputed with omniglot unsplit sanima)',
+    label: 'Mother’s elder sister',
     speaker: 'm',
     chain: ['ama', 'didi'],
     expectedDevanagari: 'ठूलीआमा',
     expectedRoman: 'thuliama',
     expectedCallbackDevanagari: 'छोरा',
-    expectedDisputed: true
+    expectedDisputed: false
   },
   {
     label: 'Mother’s younger sister',
@@ -141,13 +141,13 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     expectedCallbackDevanagari: 'छोरी'
   },
   {
-    label: 'Mother’s younger sister’s husband (disputed: sanobuba vs sanaba vs buwa)',
+    label: 'Mother’s younger sister’s husband',
     speaker: 'm',
     chain: ['ama', 'bahini', 'shriman'],
     expectedDevanagari: 'सानोबुबा',
     expectedRoman: 'sanobuba',
     expectedCallbackDevanagari: 'छोरा',
-    expectedDisputed: true
+    expectedDisputed: false
   },
   {
     label: 'Father’s elder brother',
@@ -216,13 +216,13 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
 
   // Trap 3: Disputed in-laws
   {
-    label: 'Wife’s elder sister (disputed: jethisasu vs didi vs thuli sali)',
+    label: 'Wife’s elder sister',
     speaker: 'm',
     chain: ['shrimati', 'didi'],
     expectedDevanagari: 'जेठीसासू',
     expectedRoman: 'jethisasu',
     expectedCallbackDevanagari: 'ज्वाइँ',
-    expectedDisputed: true
+    expectedDisputed: false
   },
   {
     label: 'Wife’s younger sister (sali)',
@@ -249,13 +249,13 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     expectedCallbackDevanagari: 'भिनाजु'
   },
   {
-    label: 'Wife’s elder sister’s husband (sadhu-dai, disputed with dai)',
+    label: 'Wife’s elder sister’s husband (sadhu-dai)',
     speaker: 'm',
     chain: ['shrimati', 'didi', 'shriman'],
     expectedDevanagari: 'साढुदाइ',
     expectedRoman: 'sadhu-dai',
     expectedCallbackDevanagari: 'साढुभाइ',
-    expectedDisputed: true
+    expectedDisputed: false
   },
   {
     label: 'Husband’s elder brother (jethaju)',

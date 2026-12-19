@@ -859,6 +859,10 @@ h1:focus {
   font-size: 0.9375rem;
 }
 
+.answer-notes:empty {
+  display: none;
+}
+
 .review-flag summary {
   display: flex;
   align-items: center;
@@ -883,11 +887,6 @@ h1:focus {
 
 .review-flag p {
   padding: 0 0 10px 24px;
-}
-
-.draft-note {
-  padding-top: 8px;
-  color: var(--ink-soft);
 }
 
 /* ---------- Smallest phones: keep the header and key rows on one line ---------- */

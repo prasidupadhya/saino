@@ -67,9 +67,21 @@ const SPEAKER_SPLIT_IDS = new Set([
 const ALSO_ACCEPTED: Record<string, string[]> = {
   bhada: ['भतिजा', 'भतिजो', 'भदाहा'],
   bhadai: ['भतिजी', 'भदैनी'],
+  spouse_brother_son_m: ['भतिजा', 'भतिजो', 'भदाहा'],
+  spouse_brother_daughter_m: ['भतिजी', 'भदैनी'],
   thuliama_maternal: ['सानीमा', 'सानीआमा'],
   thulobuba_maternal: ['सानाबा', 'सानोबुबा']
 };
+
+/** Words the quiz gained later. Their questions go last: challenge links store places in the pool. */
+const ADDED_LATER = new Set([
+  'spouse_brother_son_m',
+  'spouse_brother_daughter_m',
+  'spouse_brother_son_f',
+  'spouse_brother_daughter_f',
+  'spouse_sister_son_f',
+  'spouse_sister_daughter_f'
+]);
 
 function isQuizSafeTerm(term: Term, allowInferred: boolean): boolean {
   if (SKIP_QUIZ_TERMS.has(term.id)) return false;
@@ -95,12 +107,14 @@ function canonicalPoolKey(item: PoolItem): string {
 
 function buildPool(): readonly PoolItem[] {
   const items: PoolItem[] = [];
+  const later: PoolItem[] = [];
   const seen = new Set<string>();
 
   const tryAdd = (item: PoolItem) => {
     const key = canonicalPoolKey(item);
     if (seen.has(key)) return;
     const answers = answersFor(item);
+    let isLater = false;
     for (const speaker of ['m', 'f'] as const) {
       const chain = chainFor(item, speaker);
       const res = resolveRelation(chain, speaker, answers);
@@ -110,10 +124,13 @@ function buildPool(): readonly PoolItem[] {
       } else {
         const target = item.mode === 'back' ? res.callback.term : res.term;
         if (!isQuizSafeTerm(target, Boolean(item.viaCousin))) return;
+        if (!item.viaCousin && (ADDED_LATER.has(target.id) || ADDED_LATER.has(res.term.id))) {
+          isLater = true;
+        }
       }
     }
     seen.add(key);
-    items.push(item);
+    (isLater ? later : items).push(item);
   };
 
   // 1. Classic speaker traps first (positions 0..3) so every quiz always gets a real speaker trap.
@@ -224,7 +241,7 @@ function buildPool(): readonly PoolItem[] {
     }
   }
 
-  return items;
+  return [...items, ...later];
 }
 
 export const QUIZ_POOL: readonly PoolItem[] = buildPool();

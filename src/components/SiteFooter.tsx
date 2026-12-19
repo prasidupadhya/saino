@@ -10,7 +10,7 @@ export function SiteFooter() {
       <div className="container footer-inner">
         <p>
           Saino covers standard Khas-Nepali usage. Household words vary by family and region. Words
-          are drafted from public references and awaiting review by Nepali speakers.
+          come from public references.
         </p>
         <RouteLink
           page="sources"
