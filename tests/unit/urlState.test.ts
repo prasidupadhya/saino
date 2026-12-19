@@ -94,6 +94,7 @@ describe('clean route parsing and URL building', () => {
       page: 'dictionary',
       search: '?me=m'
     });
+    expect(parseRoute('/sources', '')).toEqual({ base: '/', page: 'sources', search: '' });
     expect(parseRoute('/quiz', '?q=abc&s=5')).toEqual({
       base: '/',
       page: 'quiz',

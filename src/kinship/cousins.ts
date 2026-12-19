@@ -54,12 +54,29 @@ export const COUSIN_BRANCHES: CousinBranch[] = [
   }
 ];
 
-/** Omniglot alone has its own words for a father's sister's children. */
-const PHUPU_VARIANTS: Partial<Record<StepId, Word>> = {
-  dai: { devanagari: 'भानिज दाइ', roman: 'bhanij dai' },
-  bhai: { devanagari: 'भानिज भाइ', roman: 'bhanij bhai' },
-  didi: { devanagari: 'भान्जी दिदी', roman: 'bhanji didi' },
-  bahini: { devanagari: 'भान्जी बहिनी', roman: 'bhanji bahini' }
+/**
+ * A phupu's children are brothers and sisters too. Some families put a word in front to show they
+ * are the father's sister's side, and that word varies. No source says the plain word is wrong.
+ */
+const PHUPU_VARIANTS: Partial<Record<StepId, Term['variants']>> = {
+  dai: [
+    { devanagari: 'भानिज दाइ', roman: 'bhanij dai', note: 'Omniglot' },
+    { devanagari: 'भान्दाइ', roman: 'bhandai', note: 'Rana' },
+    { devanagari: 'बाहुन दाजु', roman: 'bahun daju', note: 'Gautam' }
+  ],
+  bhai: [
+    { devanagari: 'भानिज भाइ', roman: 'bhanij bhai', note: 'Omniglot' },
+    { devanagari: 'भान्जा भाइ', roman: 'bhanja bhai', note: 'Rana' },
+    { devanagari: 'बाहुन भाइ', roman: 'bahun bhai', note: 'Gautam' }
+  ],
+  didi: [
+    { devanagari: 'भान्जी दिदी', roman: 'bhanji didi', note: 'Omniglot, Rana' },
+    { devanagari: 'बाहुन दिदी', roman: 'bahun didi', note: 'Gautam' }
+  ],
+  bahini: [
+    { devanagari: 'भान्जी बहिनी', roman: 'bhanji bahini', note: 'Omniglot, Rana' },
+    { devanagari: 'बाहुन बहिनी', roman: 'bahun bahini', note: 'Gautam' }
+  ]
 };
 
 /** The brother or sister word for someone of this gender and age. */
@@ -77,7 +94,8 @@ export function makeCousinTerm(
 ): Term {
   const child = gender === 'm' ? 'chhora' : 'chhori';
   const description = gender === 'm' ? branch.son : branch.daughter;
-  const extra = branch.id === 'phupu' ? PHUPU_VARIANTS[siblingStep(gender, age)] : undefined;
+  const isPhupu = branch.id === 'phupu';
+  const extra = isPhupu ? (PHUPU_VARIANTS[siblingStep(gender, age)] ?? []) : [];
   return {
     id: `cousin_${branch.id}_${gender}_${age}`,
     section: 'cousins',
@@ -86,14 +104,12 @@ export function makeCousinTerm(
     search: 'cousin',
     devanagari: sibling.devanagari,
     roman: sibling.roman,
-    variants: [...(sibling.variants ?? []), ...(extra ? [{ ...extra, note: 'Omniglot' }] : [])],
+    variants: [...(sibling.variants ?? []), ...extra],
     description,
-    reason: `Nepali has no separate word for cousin, so you call ${age === 'older' ? 'an older' : 'a younger'} cousin ${sibling.roman} like a sibling and describe the relation as ${description.roman}.`,
-    sources: ['bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh'],
-    ...(branch.id === 'phupu' && {
-      reviewStatus: 'disputed',
-      reviewNote:
-        'Bamsawali, Nepalgo, Naatri, and Nepalansh use sibling address (दाइ/भाइ/दिदी/बहिनी) with फुपूको छोरा/छोरी, while Omniglot lists भानिज दाइ/भाइ and भान्जी दिदी/बहिनी.'
-    })
+    reason: `Nepali has no separate word for cousin, so you call ${age === 'older' ? 'an older' : 'a younger'} cousin ${sibling.roman} like a sibling and describe the relation as ${description.roman}.${isPhupu ? ' Some families add a word in front to show which side they are from.' : ''}`,
+    sources: [
+      'bamsawali', 'omniglot', 'nepalgo', 'naatri-blog', 'nepalansh', 'rana-2005', 'sinha-2012',
+      'gautam-2026'
+    ]
   };
 }

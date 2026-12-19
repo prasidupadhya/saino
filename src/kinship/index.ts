@@ -27,6 +27,7 @@ export {
   type Step
 } from './steps.ts';
 
+export { ALSO_READ, SOURCES } from './sources.ts';
 export { TERMS, type TermId } from './terms.ts';
 export { chainsOf, COUSINS, findCousin, findTerm, type Cousin } from './lookup.ts';
 export { resolveRelation } from './resolve.ts';

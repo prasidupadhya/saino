@@ -1,10 +1,10 @@
 import type { Gender } from '../kinship/index.ts';
-import { RouteLink } from '../router.tsx';
+import { RouteLink, type PageId } from '../router.tsx';
 import { serializeUrlState } from '../utils/urlState.ts';
 import { SoundToggle } from './SoundToggle.tsx';
 
 interface HeaderProps {
-  page: 'builder' | 'dictionary' | 'quiz';
+  page: PageId;
   speaker: Gender | null;
   /** Leave out to hide the Man / Woman switch. */
   onSpeakerChange?: (speaker: Gender) => void;

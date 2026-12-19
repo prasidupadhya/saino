@@ -18,6 +18,7 @@ Try it at [nepalisaino.vercel.app](https://nepalisaino.vercel.app).
 - Share a link that opens the same chain directly.
 - Hear small sounds with each tap and animation, with a button to turn them off.
 - Play a 10 question quiz, then send a challenge link so a friend gets the same questions.
+- See every source on its own page, linked from the footer.
 - Flag words where public sources disagree instead of quietly guessing.
 
 ## Word status

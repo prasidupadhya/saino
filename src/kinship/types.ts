@@ -12,7 +12,7 @@ export type StepId =
   | 'chhora'
   | 'chhori';
 
-export type SourceKey = 'bamsawali' | 'omniglot' | 'nepalgo' | 'naatri-blog' | 'nepalansh';
+export type SourceKey = 'bamsawali' | 'omniglot' | 'nepalgo' | 'naatri-blog' | 'nepalansh' | 'rana-2005' | 'sinha-2012' | 'gautam-2026';
 
 /** Why a word needs a second look. No status means the sources agree. */
 export type ReviewStatus = 'disputed' | 'single-source' | 'inferred';
@@ -50,7 +50,7 @@ export interface Term extends Word {
   description?: Word;
   /** Why this word is used, in one plain sentence. */
   reason: string;
-  /** Saved pages that list this word. Empty when we worked it out ourselves. */
+  /** Pages that list this word, see sources.ts. Empty when we worked it out ourselves. */
   sources: SourceKey[];
   reviewStatus?: ReviewStatus;
   reviewNote?: string;

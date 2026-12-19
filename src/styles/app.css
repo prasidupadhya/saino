@@ -488,9 +488,24 @@ h1:focus {
   font-size: 0.9375rem;
 }
 
+/* The container keeps its own centring, so the text and link line up with the page. */
+.footer-inner {
+  text-align: center;
+}
+
 .footer-inner p {
   max-width: none;
-  text-align: center;
+}
+
+.footer-inner a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-weight: 700;
+  text-underline-offset: 5px;
 }
 
 /* ---------- Builder ---------- */

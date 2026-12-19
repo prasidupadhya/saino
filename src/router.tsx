@@ -10,7 +10,7 @@ import {
   type ReactNode
 } from 'react';
 
-export type PageId = 'builder' | 'dictionary' | 'quiz';
+export type PageId = 'builder' | 'dictionary' | 'quiz' | 'sources';
 
 export interface RouteState {
   base: string;
@@ -21,10 +21,11 @@ export interface RouteState {
 const PAGE_TITLES: Record<PageId, string> = {
   builder: 'साइनो · Saino: Nepali Relation Builder',
   dictionary: 'साइनो · Saino: Nepali Relation Dictionary',
-  quiz: 'साइनो · Saino: Nepali Family Quiz'
+  quiz: 'साइनो · Saino: Nepali Family Quiz',
+  sources: 'साइनो · Saino: Sources'
 };
 
-const ROUTE_SUFFIX = /(?:^|\/)(index\.html|dictionary(?:\.html)?|quiz(?:\.html)?)\/?$/;
+const ROUTE_SUFFIX = /(?:^|\/)(index\.html|dictionary(?:\.html)?|quiz(?:\.html)?|sources(?:\.html)?)\/?$/;
 
 /** Parses any root or subpath URL into a base prefix and page id. */
 export function parseRoute(pathname: string, search = ''): RouteState {
@@ -33,11 +34,9 @@ export function parseRoute(pathname: string, search = ''): RouteState {
     const prefix = pathname.slice(0, match.index);
     const base = prefix.endsWith('/') ? prefix : `${prefix}/`;
     const segment = match[1]!;
-    const page: PageId = segment.startsWith('dictionary')
-      ? 'dictionary'
-      : segment.startsWith('quiz')
-        ? 'quiz'
-        : 'builder';
+    const name = segment.replace('.html', '');
+    const page: PageId =
+      name === 'dictionary' || name === 'quiz' || name === 'sources' ? name : 'builder';
     return { base, page, search };
   }
   const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;

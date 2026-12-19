@@ -590,6 +590,15 @@ describe('Nepali kinship known answers and review regression tests', () => {
     }
   });
 
+  it('does not flag a phupu’s children: every source accepts the sibling word', () => {
+    const result = resolveRelation(['ama', 'bhai', 'chhori'], 'f', { 2: 'older' });
+    if (result.kind !== 'resolved' || result.callback.kind !== 'resolved') throw new Error();
+    const { term } = result.callback;
+    expect(term.devanagari).toBe('बहिनी');
+    expect(term.reviewStatus).toBeUndefined();
+    expect(term.variants?.map((v) => v.roman)).toEqual(['bhanji bahini', 'bahun bahini']);
+  });
+
   it('adapts step 0 spouse when switching speaker', () => {
     expect(adaptChain(['shriman', 'dai'], 'm')).toEqual(['shrimati', 'dai']);
     expect(adaptChain(['shrimati', 'bahini'], 'f')).toEqual(['shriman', 'bahini']);

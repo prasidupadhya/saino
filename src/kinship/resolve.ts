@@ -56,12 +56,15 @@ function viaCousin(base: Term, path: readonly StepId[]): Term {
   };
 }
 
+/** Words people argue about, or that only reach so far into a family. */
+const NEVER_THROUGH_A_COUSIN = new Set(['amaju_husband', 'solti', 'soltini']);
+
 /** The cousin rule is already one guess, so it never sits on top of a weak word. */
 function isSolid(term: Term): boolean {
   return (
     term.reviewStatus !== 'inferred' &&
     term.reviewStatus !== 'single-source' &&
-    term.id !== 'amaju_husband'
+    !NEVER_THROUGH_A_COUSIN.has(term.id)
   );
 }
 

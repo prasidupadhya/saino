@@ -5,10 +5,12 @@ import './styles/tokens.css';
 import './styles/app.css';
 import './styles/dictionary.css';
 import './styles/quiz.css';
+import './styles/sources.css';
 import './styles/motion.css';
 import { App } from './App.tsx';
 import { DictionaryPage } from './DictionaryPage.tsx';
 import { QuizPage } from './QuizPage.tsx';
+import { SourcesPage } from './SourcesPage.tsx';
 import { RouterProvider, useRouter } from './router.tsx';
 import { tickOnTap } from './utils/sound.ts';
 
@@ -16,6 +18,7 @@ function Root() {
   const { route } = useRouter();
   if (route.page === 'dictionary') return <DictionaryPage />;
   if (route.page === 'quiz') return <QuizPage key={route.search} />;
+  if (route.page === 'sources') return <SourcesPage />;
   return <App />;
 }
 
