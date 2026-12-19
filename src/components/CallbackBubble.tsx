@@ -1,4 +1,5 @@
 import type { CallBack, Gender } from '../kinship/index.ts';
+import { SpokenWords } from './SpokenWords.tsx';
 
 function describeYou(relationLabel: string): string {
   return `You are their ${relationLabel.charAt(0).toLowerCase()}${relationLabel.slice(1)}`;
@@ -30,6 +31,10 @@ export function CallbackBubble({
               <>
                 Described as <span lang="ne">{callback.term.description.devanagari}</span> (
                 {callback.term.description.roman})
+              </>
+            ) : callback.term.address ? (
+              <>
+                To your face, <SpokenWords term={callback.term} whose="your" />
               </>
             ) : (
               describeYou(callback.term.relationLabel)

@@ -221,7 +221,7 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     chain: ['shrimati', 'didi'],
     expectedDevanagari: 'जेठीसासू',
     expectedRoman: 'jethisasu',
-    expectedCallbackDevanagari: 'ज्वाइँ',
+    expectedCallbackDevanagari: 'बहिनीज्वाइँ',
     expectedDisputed: false
   },
   {
@@ -238,7 +238,7 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     chain: ['shrimati', 'dai'],
     expectedDevanagari: 'जेठान',
     expectedRoman: 'jethan',
-    expectedCallbackDevanagari: 'ज्वाइँ'
+    expectedCallbackDevanagari: 'बहिनीज्वाइँ'
   },
   {
     label: 'Wife’s younger brother (sala)',
@@ -263,7 +263,7 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     chain: ['shriman', 'dai'],
     expectedDevanagari: 'जेठाजु',
     expectedRoman: 'jethaju',
-    expectedCallbackDevanagari: 'बुहारी'
+    expectedCallbackDevanagari: 'भाइबुहारी'
   },
   {
     label: 'Husband’s younger brother (dewar)',
@@ -279,7 +279,7 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     chain: ['shriman', 'didi'],
     expectedDevanagari: 'आमाजू',
     expectedRoman: 'amaju',
-    expectedCallbackDevanagari: 'बुहारी'
+    expectedCallbackDevanagari: 'भाइबुहारी'
   },
   {
     label: 'Husband’s younger sister (nanda)',
@@ -290,12 +290,12 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     expectedCallbackDevanagari: 'भाउजू'
   },
   {
-    label: 'Husband’s elder sister’s husband (buba/buwa, flagged)',
+    label: 'Husband’s elder sister’s husband (amaju-dai, flagged)',
     speaker: 'f',
     chain: ['shriman', 'didi', 'shriman'],
-    expectedDevanagari: 'बुबा',
-    expectedRoman: 'buba',
-    expectedCallbackDevanagari: 'बहिनी',
+    expectedDevanagari: 'आमाजूदाइ',
+    expectedRoman: 'amaju-dai',
+    expectedCallbackDevanagari: 'साली बहिनी',
     expectedDisputed: true
   },
   {
@@ -408,7 +408,7 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     chain: ['chhora', 'chhora', 'shrimati'],
     expectedDevanagari: 'नातिबुहारी',
     expectedRoman: 'natibuhari',
-    expectedCallbackDevanagari: 'हजुरबुबा'
+    expectedCallbackDevanagari: 'बुढाससुरा'
   },
   {
     label: 'Granddaughter’s husband (natijwain) <-> spouse’s grandmother',
@@ -416,7 +416,7 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     chain: ['chhori', 'chhori', 'shriman'],
     expectedDevanagari: 'नातिज्वाइँ',
     expectedRoman: 'natijwain',
-    expectedCallbackDevanagari: 'हजुरआमा'
+    expectedCallbackDevanagari: 'बुढीसासू'
   },
   {
     label: 'Brother’s wife’s brother (solti, single source)',
@@ -576,6 +576,56 @@ describe('Nepali kinship known answers and review regression tests', () => {
     if (chained.kind === 'resolved') {
       expect(chained.term.devanagari).toBe('भाउजू');
     }
+  });
+
+  it('gives the word you say to their face when it is not the formal word', () => {
+    const say = Object.fromEntries(
+      TERMS.filter((t) => t.address).map((t) => [
+        t.id,
+        [...t.address!.map((a) => a.devanagari), ...(t.byName ? ['name'] : [])].join(' / ')
+      ])
+    );
+    expect(say).toEqual({
+      shriman: 'हजुर / बुढा',
+      shrimati: 'बुढी / name',
+      chhora: 'छोरा / बाबु / name',
+      chhori: 'छोरी / नानी / name',
+      bhaibuhari: 'बुहारी / नानी / name',
+      bahinijwain: 'ज्वाइँ',
+      bhatija: 'छोरा / name',
+      bhatiji: 'छोरी / name',
+      buhari: 'नानी / छोरी / name',
+      samdhi: 'सम्धीज्यू',
+      samdhini: 'सम्धिनीज्यू',
+      natibuhari: 'बुहारी / नानी / name',
+      natijwain: 'ज्वाइँ',
+      sasura: 'बुबा',
+      sasu: 'आमा',
+      spouse_hajurbuba: 'हजुरबुबा / बाजे',
+      spouse_hajurama: 'हजुरआमा / बज्यै',
+      jethan: 'दाइ',
+      jethan_didi: 'दिदी',
+      sala: 'भाइ / name',
+      sala_wife: 'बहिनी / name',
+      jethisasu: 'दिदी',
+      sadhu_dai: 'दाइ',
+      sali: 'बहिनी / name',
+      sadhu_bhai: 'भाइ',
+      jethaju: 'दाइ',
+      jethani: 'दिदी',
+      dewar: 'बाबु / भाइ / name',
+      deurani: 'बहिनी / name',
+      amaju: 'दिदी',
+      amaju_husband: 'दाइ / बुबा',
+      nanda: 'बहिनी / name',
+      nandebhai: 'भाइ',
+      spouse_brother_son_f: 'छोरा / name',
+      spouse_brother_daughter_f: 'छोरी / name'
+    });
+  });
+
+  it('only offers a name next to a spoken word', () => {
+    for (const term of TERMS) if (term.byName) expect(term.address, term.id).toBeTruthy();
   });
 
   it('never marks any term approved, never cites myrooots, and only omits sources on inferred terms', () => {

@@ -1,6 +1,7 @@
 import type { Answers, PersonQuestion, Question, Result, ReviewStatus, Term } from '../kinship/index.ts';
 import { IconAlert } from './Icons.tsx';
 import { QuestionOptions } from './QuestionOptions.tsx';
+import { SpokenWords } from './SpokenWords.tsx';
 
 const REVIEW_HEADING: Record<ReviewStatus, string> = {
   disputed: 'Sources disagree',
@@ -56,6 +57,7 @@ export function ChangeAnswers({
 export function AnswerCard({ result, answers, onAnswerQuestion }: AnswerCardProps) {
   const { term, callback, answered } = result;
   const variants = term.variants ?? [];
+  const describe = term.description ?? term;
 
   return (
     <section className="poster-card answer-card" aria-label="Why this word">
@@ -63,10 +65,10 @@ export function AnswerCard({ result, answers, onAnswerQuestion }: AnswerCardProp
         {term.reason}
       </p>
 
-      {term.description ? (
-        <p className="answer-line">
-          Say <strong lang="ne">{term.devanagari}</strong> to their face. Describe the relation as{' '}
-          <strong lang="ne">{term.description.devanagari}</strong> {term.description.roman}.
+      {term.address || term.description ? (
+        <p className="answer-line" data-testid="say-line">
+          Say <SpokenWords term={term} /> to their face. Describe the
+          relation as <strong lang="ne">{describe.devanagari}</strong> {describe.roman}.
         </p>
       ) : null}
 

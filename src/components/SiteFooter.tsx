@@ -1,3 +1,4 @@
+import { BackToTop } from './BackToTop.tsx';
 import { RouteLink, useRouter } from '../router.tsx';
 import { parseUrlState, serializeUrlState } from '../utils/urlState.ts';
 
@@ -20,6 +21,7 @@ export function SiteFooter() {
           Sources
         </RouteLink>
       </div>
+      <BackToTop />
     </footer>
   );
 }

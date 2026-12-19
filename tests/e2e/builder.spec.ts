@@ -194,7 +194,8 @@ test('shared links, bad-link safety, answer persistence, speaker traps, and keyb
   await page.waitForLoadState('networkidle');
   await expect(page.getByTestId('result-devanagari')).toHaveText('जेठीसासू');
   await expect(page.locator('.review-flag')).toHaveCount(0);
-  await expect(page.getByTestId('callback-devanagari')).toHaveText('ज्वाइँ');
+  await expect(page.getByTestId('say-line')).toContainText('Say दिदी didi to their face');
+  await expect(page.getByTestId('callback-devanagari')).toHaveText('बहिनीज्वाइँ');
   await page.screenshot({
     path: `${SCREENSHOT_DIR}/disputed-conjunct-360.png`,
     fullPage: true,

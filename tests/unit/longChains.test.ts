@@ -25,7 +25,7 @@ function answerAll(chain: StepId[], speaker: Gender, picks: Answer[]) {
 // rule plus the sibling words in the sources, not from code output.
 const CASES: [string, Gender, string, Answer[], string, string][] = [
   ['elder cousin sister’s husband', 'm', 'buba.shrimati.bahini.chhori.shriman', ['older'], 'भिनाजु', 'साला'],
-  ['younger cousin sister’s husband', 'm', 'buba.shrimati.bahini.chhori.shriman', ['younger'], 'ज्वाइँ', 'जेठान'],
+  ['younger cousin sister’s husband', 'm', 'buba.shrimati.bahini.chhori.shriman', ['younger'], 'बहिनीज्वाइँ', 'जेठान'],
   ['elder cousin brother’s wife', 'f', 'ama.bhai.chhora.shrimati', ['older'], 'भाउजू', 'नन्द'],
   ['cousin sister’s son, man', 'm', 'ama.bhai.chhori.chhora', [], 'भान्जा', 'मामा'],
   ['cousin brother’s son, woman', 'f', 'ama.bhai.chhora.chhora', [], 'भदा', 'फुपू'],
@@ -33,7 +33,7 @@ const CASES: [string, Gender, string, Answer[], string, string][] = [
   ['father’s cousin sister', 'f', 'buba.buba.bhai.chhori', [], 'फुपू', 'भदै'],
   ['mother’s cousin brother’s wife', 'm', 'ama.ama.didi.chhora.shrimati', [], 'माइजू', 'भान्जा'],
   ['second cousin', 'm', 'buba.buba.bhai.chhora.chhora', ['older'], 'दाइ', 'भाइ'],
-  ['wife’s elder cousin brother', 'm', 'shrimati.ama.bhai.chhora', ['older'], 'जेठान', 'ज्वाइँ'],
+  ['wife’s elder cousin brother', 'm', 'shrimati.ama.bhai.chhora', ['older'], 'जेठान', 'बहिनीज्वाइँ'],
   ['long loop back to mother’s elder sister’s husband', 'f', 'dai.bahini.ama.didi.chhora.buba', ['same'], 'ठूलोबुबा', 'छोरी']
 ];
 

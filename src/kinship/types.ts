@@ -60,6 +60,10 @@ export interface Term extends Word {
   /** Other English words people search for. */
   search?: string;
   variants?: (Word & { note?: string })[];
+  /** What you say to their face, when the word above only names the relation: jethisasu, but didi. */
+  address?: [Word, ...Word[]];
+  /** Set with address when you can also just use their name. */
+  byName?: true;
   /** How to describe the relation, when that differs from what you say to their face. */
   description?: Word;
   /** Why this word is used, in one plain sentence. */

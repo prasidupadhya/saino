@@ -99,6 +99,96 @@ export const SOURCES: Record<SourceKey, Source> = {
 /** Read and compared, but no word in Saino depends on these alone. */
 export const ALSO_READ: readonly Source[] = [
   {
+    title: 'श्रीमान् (Shriman)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/shriman',
+    use: 'Says a wife never calls her husband this to his face, and says hajur instead.'
+  },
+  {
+    title: 'श्रीमती (Shrimati)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/shrimati',
+    use: 'Says a husband may use his wife’s name at home.'
+  },
+  {
+    title: 'बुढी (Budhi)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/budhi',
+    use: 'Lists budhi as an informal word a husband says to his wife.'
+  },
+  {
+    title: 'छोरा (Chhora)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/chhora',
+    use: 'Says parents call a son babu at home.'
+  },
+  {
+    title: 'छोरी (Chhori)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/chhori',
+    use: 'Says parents call a daughter nani at home.'
+  },
+  {
+    title: 'भतिजी (Bhatiji)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/bhatiji',
+    use: 'Says many people simply call a brother’s daughter chhori.'
+  },
+  {
+    title: 'सासू (Sasu)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/sasu',
+    use: 'Says you rarely call her sasu to her face.'
+  },
+  {
+    title: 'सम्धिनी (Samdhini)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/samdhini',
+    use: 'Gives samdhini-jyu as the way to speak to her.'
+  },
+  {
+    title: 'बुहारी पनि मान्छे हुन्, मेसिन होइनन्',
+    by: 'Renuka Solu, Nepal Lekh',
+    url: 'https://nepallekh.com/1356/',
+    use: 'A mother-in-law’s column: they call their buhari nani, and she calls them ama and baba.'
+  },
+  {
+    title: 'जेठाजु (Jethaju)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/jethaju',
+    use: 'Says a woman calls him dai or jethaju to his face, never by name.'
+  },
+  {
+    title: 'देवर (Devar)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/devar',
+    use: 'Says to call him bhai or use his name.'
+  },
+  {
+    title: 'भिनाजु (Bhinaju)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/bhinaju',
+    use: 'Confirms bhinaju is also what you say to his face.'
+  },
+  {
+    title: 'नन्द (Nanda)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/nanda',
+    use: 'Says to use nanda or her name.'
+  },
+  {
+    title: 'बुहारी (Buhari)',
+    by: 'NepaliSabda',
+    url: 'https://nepalisabda.com/words/buhari',
+    use: 'Elders often use her name, nani or chhori instead.'
+  },
+  {
+    title: 'What Do You Call Your Husband’s Brother?',
+    by: 'Naatri',
+    url: 'https://naatri.com/blog/en/what-do-you-call-your-husbands-brother',
+    use: 'In-laws in Nepali, next to Hindi and English.'
+  },
+  {
     title: 'A Course in Nepali',
     by: 'David Matthews, School of Oriental and African Studies, 1984',
     url: 'https://openlibrary.org/works/OL5205544W',
@@ -108,7 +198,7 @@ export const ALSO_READ: readonly Source[] = [
     title: 'Nepali/Relations',
     by: 'Wikibooks',
     url: 'https://en.wikibooks.org/wiki/Nepali/Relations',
-    use: 'Different nephew and niece words for a man and a woman.'
+    use: 'Different nephew and niece words for a man and a woman, and when to say dai or didi to in-laws.'
   },
   {
     title: 'नाता',

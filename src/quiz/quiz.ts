@@ -338,6 +338,9 @@ const COUSIN_DESCRIPTIONS: Record<Gender, readonly QuizWord[]> = {
   f: COUSINS.filter((c) => c.older.id.includes('_f_')).map((c) => c.older.description!)
 };
 
+/** Long forms of another word, such as bhaibuhari for buhari. As wrong options they would look right. */
+const LONGER_FORMS = new Set(['bhaibuhari', 'bahinijwain', 'sala_wife', 'amaju_husband']);
+
 /** Pre-indexed unique distractor candidates by gender and generation for O(1) option generation. */
 interface DistractorBank {
   word: QuizWord;
@@ -348,6 +351,7 @@ interface DistractorBank {
 const DISTRACTOR_BANK: readonly DistractorBank[] = (() => {
   const byKey = new Map<string, DistractorBank>();
   for (const term of TERMS) {
+    if (LONGER_FORMS.has(term.id)) continue;
     if (CLOSE_FAMILY.has(term.devanagari)) continue;
     if (term.devanagari === 'बुबा' || term.devanagari === 'आमा') continue;
     if (term.reviewStatus === 'single-source' || term.reviewStatus === 'inferred') continue;
@@ -390,6 +394,7 @@ function makeOptions(index: number, speaker: Gender, random: () => number): Quiz
   const options: QuizWord[] = [toWord(word)];
   const blocked = new Set<string>([
     word.devanagari,
+    ...(term.address ?? []).map((a) => a.devanagari),
     ...(term.variants ?? []).map((v) => v.devanagari),
     ...(ALSO_ACCEPTED[term.id] ?? [])
   ]);
@@ -466,6 +471,13 @@ function buildPrompt(item: PoolItem, chain: StepId[]): string {
     : `What do you call ${person}, who is ${value} than your ${anchor}?`;
 }
 
+/** Some relatives are spoken to with a different word, so the question must say which one it wants. */
+function askForFormalWord(prompt: string): string {
+  return prompt
+    .replace(/^What do you call /, 'What is the formal word for ')
+    .replace(/^What does (.*) call you/, 'What is the formal word $1 has for you');
+}
+
 function makeQuestion(index: number, speaker: Gender, seed: string): QuizQuestion {
   const item = QUIZ_POOL[index]!;
   const chain = chainFor(item, speaker);
@@ -476,13 +488,15 @@ function makeQuestion(index: number, speaker: Gender, seed: string): QuizQuestio
   if (item.mode === 'describe') {
     why = `In Nepali you call a cousin by a sibling word, and describe the relation as ${word.roman}.`;
   } else if (item.mode === 'back') {
-    why = `To them you are their ${relation}, so they say ${term.roman}.`;
+    why = term.address
+      ? `To them you are their ${relation}, so you are their ${term.roman}.`
+      : `To them you are their ${relation}, so they say ${term.roman}.`;
   } else {
     why = term.reason;
   }
 
   return {
-    prompt: buildPrompt(item, chain),
+    prompt: term.address ? askForFormalWord(buildPrompt(item, chain)) : buildPrompt(item, chain),
     options: makeOptions(index, speaker, makeRandom(`${seed}/${index}`)),
     answer: toWord(word),
     why,

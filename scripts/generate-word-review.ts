@@ -53,7 +53,10 @@ for (const term of allTerms) {
   const romanCell = term.description
     ? `${term.roman} (desc: ${term.description.roman})`
     : term.roman;
-  const variants = term.variants ?? [];
+  const variants = [
+    ...(term.address ?? []).map((a) => ({ ...a, note: 'to their face' })),
+    ...(term.variants ?? [])
+  ];
   const variantsCell =
     variants.length > 0
       ? variants

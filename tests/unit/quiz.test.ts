@@ -25,6 +25,16 @@ describe('quiz', () => {
     expect(hash).toBe(3274326475);
   });
 
+  it('asks for the formal word when people say another one face to face', () => {
+    const prompts = QUIZ_POOL.flatMap((_, i) => {
+      const at = (n: number) => ((i + n) % QUIZ_POOL_SIZE).toString(36).padStart(2, '0');
+      const [first] = buildQuiz(Array.from({ length: QUIZ_LENGTH }, (_, n) => at(n)).join(''), 'f');
+      return first!.answer.roman === 'dewar' || first!.answer.roman === 'sasu' ? [first!.prompt] : [];
+    });
+    expect(prompts).toContain('What is the formal word for your husband’s younger brother?');
+    for (const prompt of prompts) expect(prompt).toMatch(/formal word/);
+  });
+
   it('asks ten different questions with one right answer among four', () => {
     for (const code of ALL_CODES) {
       for (const speaker of ['m', 'f'] as const) {

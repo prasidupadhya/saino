@@ -7,6 +7,7 @@ import {
 } from '../kinship/index.ts';
 import { RouteLink } from '../router.tsx';
 import { serializeUrlState } from '../utils/urlState.ts';
+import { SpokenWords } from './SpokenWords.tsx';
 
 const STATUS_LABEL: Record<ReviewStatus, string> = {
   disputed: 'Sources disagree',
@@ -87,6 +88,11 @@ export function GlossaryRow({
         {speaker === null && entry.speaker ? (
           <p className="glossary-detail">
             {entry.speaker === 'm' ? 'A man says this' : 'A woman says this'}
+          </p>
+        ) : null}
+        {first.address ? (
+          <p className="glossary-detail">
+            To their face <SpokenWords term={first} />
           </p>
         ) : null}
         {first.description ? (

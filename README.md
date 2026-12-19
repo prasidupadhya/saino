@@ -10,7 +10,7 @@ Try it at [nepalisaino.vercel.app](https://nepalisaino.vercel.app).
 - Build a chain up to 8 steps with only valid next relations shown at each step.
 - Undo a step, jump back to any point in the chain, or start over.
 - See common alternate spellings and regional versions (such as Eastern Nepal `बडाबुबा` and `बडीआमा`).
-- Separate what you call someone to their face from how you describe the relation when they differ (such as cousins).
+- Separate what you call someone to their face from how you describe the relation when they differ (such as in-laws and cousins).
 - Answer a single follow-up question when a chain depends on age or loops back to you.
 - Treat cousins as brothers and sisters in longer chains, such as a cousin's husband, and mark those words as worked out.
 - Say plainly when a chain is not covered.

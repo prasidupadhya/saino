@@ -117,6 +117,7 @@ export function matchesGlossaryQuery(entry: GlossaryEntry, query: string): boole
       ...entry.words.flatMap((w) => [
         w.devanagari,
         w.roman,
+        ...(w.address ?? []).flatMap((a) => [a.devanagari, a.roman]),
         w.description?.devanagari ?? '',
         w.description?.roman ?? '',
         ...(w.variants ?? []).flatMap((v) => [v.devanagari, v.roman])
