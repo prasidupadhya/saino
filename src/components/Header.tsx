@@ -16,7 +16,7 @@ export function Header({ page, speaker, onSpeakerChange }: HeaderProps) {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <RouteLink className="brand-mark" page="builder" search={params} aria-label="Saino home">
+        <RouteLink className="brand-mark" page="builder" aria-label="Saino home">
           <span className="brand-nepali" lang="ne" translate="no">
             साइनो
           </span>

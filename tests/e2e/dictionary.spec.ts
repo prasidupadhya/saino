@@ -47,9 +47,12 @@ for (const width of [360, 768, 1440]) {
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(page.getByTestId('result-devanagari')).toHaveText('सासू');
 
-    // Clicking the Saino brand mark returns to the home screen
+    // Clicking the Saino brand mark starts over: no chain, and neither man nor woman
     await page.getByRole('link', { name: 'Saino home' }).click();
     await expect(page.getByRole('heading', { name: 'What do I call them?' })).toBeVisible();
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+    await expect(page.getByTestId('you')).toHaveAttribute('data-speaker', 'both');
+    await expect(page.locator('.segment-btn[aria-pressed="true"]')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
