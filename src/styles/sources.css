@@ -15,6 +15,10 @@
 }
 
 .source-list a {
+  /* A taller tap target on phones, without moving the text. */
+  display: inline-block;
+  margin-block: -11px;
+  padding-block: 11px;
   color: inherit;
   font-size: 1.125rem;
   font-weight: 700;

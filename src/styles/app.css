@@ -1204,13 +1204,14 @@ h1:focus {
 @media (min-width: 1200px) {
   .workspace-grid {
     grid-template-columns: 380px minmax(0, 1fr) minmax(280px, 340px);
-    grid-template-rows: auto auto 1fr;
+    /* The first row soaks up spare height, so the entry sits low, level with the foot of the word. */
+    grid-template-rows: 1fr auto auto auto;
     column-gap: 40px;
   }
 
   .picker {
     grid-column: 1;
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
   }
 
   /* The word's parts join the page grid, so the entry can sit in its own column. */
@@ -1220,12 +1221,13 @@ h1:focus {
 
   .poster[data-kind='resolved'] > .word-box {
     grid-column: 2;
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
   }
 
   .poster[data-kind='resolved'] > .word-caption {
     grid-column: 3;
-    grid-row: 1;
+    grid-row: 2;
+    align-self: end;
     flex-wrap: wrap;
     gap: 10px 20px;
     padding-top: 14px;
@@ -1233,20 +1235,20 @@ h1:focus {
 
   .poster[data-kind='resolved'] > .chain-trail {
     grid-column: 3;
-    grid-row: 2;
+    grid-row: 3;
     margin-top: 0;
   }
 
   .answer-card {
     grid-column: 3;
-    grid-row: 3;
+    grid-row: 4;
     margin-top: 8px;
   }
 
   /* Questions and the start screen take the middle and the right together. */
   .poster:not([data-kind='resolved']) {
     grid-column: 2 / 4;
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
   }
 
   .workspace-grid:has(> .answer-card) > .poster:not([data-kind='resolved']) {
