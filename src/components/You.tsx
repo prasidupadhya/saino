@@ -4,7 +4,7 @@ import { Mascot } from './Mascot.tsx';
 
 /**
  * The person using the site. Nobody has said who is asking: the man and woman stand together
- * and greet you with a namaste. Picking one sends the other down behind the line. Both stay mounted, so switching is instant.
+ * and greet you with a namaste, eyes open and blinking like everyone else. Picking one sends the other down behind the line. Both stay mounted, so switching is instant.
  */
 export function You({ speaker, children }: { speaker: Gender | null; children?: ReactNode }) {
   return (

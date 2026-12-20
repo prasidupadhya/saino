@@ -263,7 +263,7 @@ const CAST: Record<MascotWho, Relative> = {
 };
 
 function Eyes({ mood }: { mood: MascotMood }) {
-  if (mood === 'cheer' || mood === 'namaste') {
+  if (mood === 'cheer') {
     return <path d="M61 94q11-17 22 0M97 94q11-17 22 0" fill="none" strokeWidth="5" />;
   }
   // idle looks sideways, happy looks at you, oops looks away and up
