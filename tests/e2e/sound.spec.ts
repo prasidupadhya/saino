@@ -69,3 +69,29 @@ test('a right answer sounds different from a wrong one', async ({ page }) => {
   expect(wrong).toBeGreaterThan(1);
   expect(right).toBeGreaterThan(wrong);
 });
+
+test('fast taps on the menu each make a sound, scheduled a moment ahead so none is cut off', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { late: number; starts: number };
+    w.late = 0;
+    w.starts = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when = 0) {
+      w.starts += 1;
+      if (when < this.context.currentTime) w.late += 1;
+      start.call(this, when);
+    };
+  });
+  await page.goto('/');
+  const order = ['Dictionary', 'Quiz', 'Builder', 'Dictionary', 'Builder', 'Quiz'];
+  for (const name of order) await page.locator('.site-nav a', { hasText: name }).click({ delay: 0 });
+  const { late, starts } = await page.evaluate(() => {
+    const w = window as unknown as { late: number; starts: number };
+    return { late: w.late, starts: w.starts };
+  });
+  // A tap is one note: every menu tap is heard, and none starts in the past.
+  expect(starts).toBeGreaterThanOrEqual(order.length);
+  expect(late).toBe(0);
+});

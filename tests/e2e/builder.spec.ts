@@ -356,3 +356,15 @@ test('every word fits its poster on a phone, and the relatives never move', asyn
   expect(keyTops.size).toBe(1);
   expect([...keyTops][0]).toBeLessThan(350);
 });
+
+test('only the start page greets with a namaste', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.you .mascot[data-mood="namaste"]')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Woman', exact: true }).click();
+  await expect(page.locator('.you .mascot[data-mood="namaste"]')).toHaveCount(0);
+  await page.goto('/dictionary');
+  await expect(page.locator('.mascot[data-mood="namaste"]')).toHaveCount(0);
+  await page.goto('/?c=didi.chhora');
+  await expect(page.locator('.you')).toBeVisible();
+  await expect(page.locator('.mascot[data-mood="namaste"]')).toHaveCount(0);
+});

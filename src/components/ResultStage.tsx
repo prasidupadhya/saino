@@ -202,7 +202,7 @@ export function ResultStage({
           </>
         ) : (
           <>
-            <You speaker={speaker}>
+            <You speaker={speaker} greet>
               <SisterSon speaker={speaker} />
             </You>
             {title('What do I call them?')}

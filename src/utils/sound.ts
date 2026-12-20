@@ -125,9 +125,16 @@ export function setSoundOn(next: boolean) {
   }
 }
 
-/** Only call this after a tap: browsers keep a page silent until then. */
-export function play(sound: Sound) {
-  if (!on || typeof AudioContext === 'undefined') return;
+/**
+ * Sounds start this far ahead of the audio clock. Scheduling for "now" can land in the past: the
+ * clock moves in steps (coarse in Safari) and a busy page delays the message, so a 35 ms click
+ * could be cut short or lost. 25 ms is too short to notice and long enough to play whole.
+ */
+const LEAD = 0.025;
+
+/** Opens the audio output, or wakes it up after the phone or tab paused it. */
+function wake(): typeof live {
+  if (!on || typeof AudioContext === 'undefined') return null;
   if (!live) {
     const ctx = new AudioContext({ latencyHint: 'interactive' });
     // Leaves room for sounds that overlap, so fast taps never crackle.
@@ -136,16 +143,33 @@ export function play(sound: Sound) {
     out.connect(ctx.destination);
     live = { ctx, out };
   }
-  // Phones pause audio when the page is left.
   if (live.ctx.state !== 'running') void live.ctx.resume().catch(() => {});
-  schedule(live.ctx, live.out, sound, live.ctx.currentTime);
+  return live;
 }
 
-/** The small click under every button and link. What it leads to plays on top. */
+/** Only call this after a tap: browsers keep a page silent until then. */
+export function play(sound: Sound) {
+  const audio = wake();
+  if (audio) schedule(audio.ctx, audio.out, sound, audio.ctx.currentTime + LEAD);
+}
+
+/**
+ * The small click under every button and link. What it leads to plays on top.
+ * Audio wakes on press, so it is ready by the time the click lands. The click is heard while the
+ * page is still on its way down, before a new page starts drawing, so fast taps never go quiet.
+ */
 export function tickOnTap() {
-  document.addEventListener('click', (event) => {
-    if (event.target instanceof Element && event.target.closest('a, button, summary')) {
-      play({ kind: 'tap' });
-    }
+  window.addEventListener('pointerdown', () => wake(), { capture: true, passive: true });
+  window.addEventListener(
+    'click',
+    (event) => {
+      if (event.target instanceof Element && event.target.closest('a, button, summary')) {
+        play({ kind: 'tap' });
+      }
+    },
+    { capture: true }
+  );
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && live) wake();
   });
 }
