@@ -385,6 +385,11 @@ h1:focus {
 }
 
 .bubble-word {
+  /* When the spelling drops to its own line, it sits close under the word. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.25em;
   font-family: var(--font-display);
   font-size: 1.875rem;
   font-weight: 800;
@@ -392,7 +397,11 @@ h1:focus {
 }
 
 .bubble-roman {
+  /* Moves to its own line whole, never split at the hyphen. */
+  display: inline-block;
   font-size: 1.125rem;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 /* ---------- Header and footer ---------- */
@@ -1204,14 +1213,27 @@ h1:focus {
 @media (min-width: 1200px) {
   .workspace-grid {
     grid-template-columns: 380px minmax(0, 1fr) minmax(280px, 340px);
-    /* The first row soaks up spare height, so the entry sits low, level with the foot of the word. */
-    grid-template-rows: 1fr auto auto auto;
+    /*
+     * The first and last rows share the spare height, so the builder sits in the middle of the screen.
+     * The relative buttons stay centred whatever the answer's height, so they never jump.
+     */
+    grid-template-rows: 1fr auto auto auto 1fr;
+    flex: 1;
     column-gap: 40px;
+  }
+
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    padding-block: 8px 24px;
   }
 
   .picker {
     grid-column: 1;
-    grid-row: 1 / 5;
+    grid-row: 1 / 6;
+    /* Centred in the screen below the header (71px) and above the footer (118px + padding), never in the content, so it stays put. */
+    align-self: start;
+    margin-top: max(0px, (100dvh - 221px - 360px) / 2);
   }
 
   /* The word's parts join the page grid, so the entry can sit in its own column. */
@@ -1221,7 +1243,9 @@ h1:focus {
 
   .poster[data-kind='resolved'] > .word-box {
     grid-column: 2;
+    /* Ends level with the entry beside it. */
     grid-row: 1 / 5;
+    align-self: end;
   }
 
   .poster[data-kind='resolved'] > .word-caption {
@@ -1248,7 +1272,8 @@ h1:focus {
   /* Questions and the start screen take the middle and the right together. */
   .poster:not([data-kind='resolved']) {
     grid-column: 2 / 4;
-    grid-row: 1 / 5;
+    grid-row: 1 / 6;
+    align-self: center;
   }
 
   .workspace-grid:has(> .answer-card) > .poster:not([data-kind='resolved']) {
