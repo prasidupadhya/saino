@@ -97,9 +97,42 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(max(8.2rem, calc(50% - 6px)), 1fr));
   gap: 18px 8px;
-  margin-inline: calc(-1 * var(--gutter));
-  padding: 18px var(--gutter) 16px;
-  background: var(--shade);
+  padding: 22px 14px 18px;
+}
+
+/* The answers and what comes after sit on torn sheets, like the rest of the site. */
+.quiz-options,
+.quiz-after[data-open='true'] {
+  position: relative;
+  isolation: isolate;
+}
+
+.quiz-options::before,
+.quiz-options::after,
+.quiz-after[data-open='true']::before,
+.quiz-after[data-open='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--deckle);
+  pointer-events: none;
+}
+
+.quiz-options::before {
+  z-index: -1;
+  background: var(--grain), var(--shade);
+}
+
+.quiz-after[data-open='true']::before {
+  z-index: -1;
+  background: var(--paper);
+}
+
+.quiz-options::after,
+.quiz-after[data-open='true']::after {
+  z-index: -2;
+  translate: 2px 5px;
+  background: var(--paper-shadow);
 }
 
 .quiz-option {
@@ -111,7 +144,8 @@
   min-height: 86px;
   padding: 10px 6px 4px;
   border: var(--line) solid var(--ink);
-  border-radius: 43px;
+  /* Uneven corners, like a box drawn with a pen. */
+  border-radius: 34px 14px 38px 12px / 14px 36px 12px 34px;
   background: var(--paper);
   color: var(--ink);
   line-height: 1.2;
@@ -174,8 +208,8 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 236px;
-  margin-inline: calc(-1 * var(--gutter));
-  padding: 14px var(--gutter);
+  margin-top: 10px;
+  padding: 16px 16px 18px;
   line-height: 1.35;
 }
 
@@ -262,8 +296,8 @@
   margin-top: 8px;
   padding: 8px 18px;
   border: var(--line) solid var(--ink);
-  border-radius: var(--radius-pill);
-  background: var(--bone);
+  border-radius: 24px 9px 26px 7px / 9px 24px 7px 22px;
+  background: var(--paper);
   color: var(--ink);
 }
 
@@ -324,18 +358,15 @@
 
   .quiz-options,
   .quiz-after {
-    margin-inline: 0;
-    padding-inline: 20px;
+    padding-inline: 22px;
   }
 
   .quiz-options {
     gap: 18px 12px;
-    border-radius: var(--radius-card) var(--radius-card) 0 0;
   }
 
   .quiz-after {
     min-height: 168px;
-    border-radius: 0 0 var(--radius-card) var(--radius-card);
     font-size: 1.1875rem;
   }
 
