@@ -3,14 +3,14 @@ import type { Gender } from '../kinship/index.ts';
 import { Mascot } from './Mascot.tsx';
 
 /**
- * The person using the site. Nobody has said who is asking: the man and woman stand together.
- * Picking one sends the other down behind the line. Both stay mounted, so switching is instant.
+ * The person using the site. Nobody has said who is asking: the man and woman stand together
+ * and greet you with a namaste. Picking one sends the other down behind the line. Both stay mounted, so switching is instant.
  */
 export function You({ speaker, children }: { speaker: Gender | null; children?: ReactNode }) {
   return (
     <div className="perch ledge you" data-speaker={speaker ?? 'both'} data-testid="you">
-      <Mascot who="man" mood={speaker === 'm' ? 'happy' : 'idle'} />
-      <Mascot who="woman" mood={speaker === 'f' ? 'happy' : 'idle'} />
+      <Mascot who="man" mood={speaker === 'm' ? 'happy' : speaker ? 'idle' : 'namaste'} />
+      <Mascot who="woman" mood={speaker === 'f' ? 'happy' : speaker ? 'idle' : 'namaste'} />
       {children ? <p className="bubble">{children}</p> : null}
     </div>
   );

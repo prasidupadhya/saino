@@ -153,6 +153,20 @@
     animation: sway 520ms ease-in-out;
   }
 
+  /* A small bow over joined hands, once, as the page opens. */
+  [data-mood='namaste'] .m-act {
+    animation: bow 900ms 200ms ease-in-out;
+  }
+
+  [data-mood='namaste'] .m-head {
+    animation: bow-head 900ms 200ms ease-in-out;
+  }
+
+  [data-mood='namaste'] .m-namaste {
+    transform-origin: 90px 200px;
+    animation: join 220ms var(--ease-land) backwards;
+  }
+
   [data-mood='oops'] .m-head {
     animation: shake 360ms ease-in-out;
   }
@@ -326,6 +340,26 @@
   40%,
   80% {
     transform: rotate(5deg);
+  }
+}
+
+@keyframes bow {
+  45%,
+  65% {
+    transform: translateY(5px) rotate(0.5deg);
+  }
+}
+
+@keyframes bow-head {
+  45%,
+  65% {
+    transform: translateY(5px) scaleY(0.95);
+  }
+}
+
+@keyframes join {
+  from {
+    transform: translateY(14px) scaleX(1.25);
   }
 }
 

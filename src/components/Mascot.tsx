@@ -11,7 +11,7 @@ export type MascotWho =
   | 'mama'
   | 'bhanja'
   | 'bhanji';
-export type MascotMood = 'idle' | 'happy' | 'oops' | 'cheer';
+export type MascotMood = 'idle' | 'happy' | 'oops' | 'cheer' | 'namaste';
 
 interface MascotProps {
   who: MascotWho;
@@ -263,7 +263,7 @@ const CAST: Record<MascotWho, Relative> = {
 };
 
 function Eyes({ mood }: { mood: MascotMood }) {
-  if (mood === 'cheer') {
+  if (mood === 'cheer' || mood === 'namaste') {
     return <path d="M61 94q11-17 22 0M97 94q11-17 22 0" fill="none" strokeWidth="5" />;
   }
   // idle looks sideways, happy looks at you, oops looks away and up
@@ -299,6 +299,7 @@ function Eyes({ mood }: { mood: MascotMood }) {
 function Mouth({ mood }: { mood: MascotMood }) {
   if (mood === 'idle') return <path d="M76 121q16 10 28-3" fill="none" />;
   if (mood === 'oops') return <path d="M74 126q8-9 16-2t16-3" fill="none" />;
+  if (mood === 'namaste') return <path d="M76 120q14 11 28 0" fill="none" />;
   return (
     <g className="m-mouth">
       <path d="M71 116q19 6 38 0 0 22-19 22t-19-22z" fill={INK} />
@@ -332,6 +333,22 @@ function Arm({
           fill={skin}
         />
       </g>
+    </g>
+  );
+}
+
+/** Namaste: both forearms come in from the elbows, palms pressed together under the chin. */
+function Namaste({ skin, sleeve }: { skin: string; sleeve: string }) {
+  const arms = 'M44 202Q54 186 82 184M136 202Q126 186 98 184';
+  return (
+    <g className="m-namaste">
+      <path d={arms} fill="none" strokeWidth="30" strokeLinecap="butt" />
+      <path d={arms} fill="none" stroke={sleeve} strokeWidth="22" strokeLinecap="square" />
+      <path
+        d="M90 196c-9 0-13-5-13-12 0-10 4-20 8-27 2-4 4-6 5-6s3 2 5 6c4 7 8 17 8 27 0 7-4 12-13 12z"
+        fill={skin}
+      />
+      <path d="M90 155v37" fill="none" strokeWidth="2.5" />
     </g>
   );
 }
@@ -372,9 +389,12 @@ export const Mascot = memo(function Mascot({ who, mood = 'idle', className }: Ma
           {mood === 'cheer' || mood === 'oops' ? (
             <Arm {...left} skin={skin} sleeve={sleeve} />
           ) : null}
-          {mood !== 'idle' ? <Arm {...right} skin={skin} sleeve={sleeve} /> : null}
+          {mood !== 'idle' && mood !== 'namaste' ? (
+            <Arm {...right} skin={skin} sleeve={sleeve} />
+          ) : null}
           <path d="M76 120h28v28q-14 14-28 0z" fill={skin} />
           {body}
+          {mood === 'namaste' ? <Namaste skin={skin} sleeve={sleeve} /> : null}
           <g className="m-head">
             <circle cx={90 - rx} cy="97" r="9" fill={skin} />
             <circle cx={90 + rx} cy="97" r="9" fill={skin} />
