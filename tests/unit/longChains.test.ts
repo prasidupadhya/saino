@@ -54,6 +54,8 @@ describe('chains longer than 4 steps and cousins inside a chain', () => {
   });
 
   it('does not stack the cousin rule on weak words', () => {
+    // No source names the sixth generation down
+    expect(resolveRelation(Array<StepId>(6).fill('chhora'), 'm').kind).toBe('uncovered');
     expect(resolveRelation(['dai', 'shrimati', 'ama', 'didi', 'chhora'], 'f').kind).toBe('uncovered');
   });
 

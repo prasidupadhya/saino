@@ -174,19 +174,50 @@ const WORDS = {
     relationLabel: 'Great-grandfather',
     devanagari: 'जिजुबुबा', roman: 'jijububa',
     variants: [
-      { devanagari: 'जिजुबाजे', roman: 'jijubaje', note: 'van Driem, Turner' },
-      { devanagari: 'बराज्यू', roman: 'barajyu', note: 'Nepal Academy' }
+      { devanagari: 'जिजुबाजे', roman: 'jijubaje', note: 'Nepal Academy, van Driem, Turner' },
+      { devanagari: 'बराजु', roman: 'baraju', note: 'Nepal Academy, second meaning' }
     ],
     reason: 'A grandparent’s father on either side is called jijububa.',
-    sources: ['bamsawali', 'naatri-blog', 'turner-1931', 'van-driem-2019']
+    sources: ['bamsawali', 'naatri-blog', 'academy', 'turner-1931', 'van-driem-2019']
   },
   jijuama: {
     section: 'grandparents', chains: ['P.P.ama'],
     relationLabel: 'Great-grandmother',
     devanagari: 'जिजुआमा', roman: 'jijuama',
-    variants: [{ devanagari: 'जिजुबज्यै', roman: 'jijubajyai', note: 'van Driem' }],
+    variants: [{ devanagari: 'जिजुबज्यै', roman: 'jijubajyai', note: 'Nepal Academy, van Driem' }],
     reason: 'A grandparent’s mother on either side is called jijuama.',
-    sources: ['bamsawali', 'naatri-blog', 'turner-1931', 'van-driem-2019']
+    sources: ['bamsawali', 'naatri-blog', 'academy', 'turner-1931', 'van-driem-2019']
+  },
+  baraju: {
+    section: 'grandparents', chains: ['P.P.P.buba'],
+    relationLabel: 'Great-great-grandfather',
+    devanagari: 'बराजु', roman: 'baraju',
+    variants: [{ devanagari: 'बराज्यू', roman: 'barajyu', note: 'Nepal Academy' }],
+    reason: 'The Nepal Academy dictionary says baraju is an ancestor four generations above you.',
+    sources: ['academy'],
+    reviewStatus: 'disputed',
+    reviewNote: 'The Nepal Academy dictionary also gives a second meaning, a great-grandfather. Turner’s 1931 dictionary says it means a father’s father.'
+  },
+  barajyai: {
+    section: 'grandparents', chains: ['P.P.P.ama'],
+    relationLabel: 'Great-great-grandmother',
+    search: 'barajai',
+    devanagari: 'बराज्यै', roman: 'barajyai',
+    reason: 'Barajyai is the feminine form of baraju, an ancestor four generations above you.',
+    sources: ['academy'],
+    reviewStatus: 'disputed',
+    reviewNote: 'The Nepal Academy dictionary lists this word under बराजु (baraju), which can also mean a great-grandfather. So this may also mean a great-grandmother.'
+  },
+  purkha: {
+    section: 'grandparents', chains: ['P.P.P.P.P'],
+    relationLabel: 'Great-great-great-grandparent',
+    search: 'forefather kuju kujubaje',
+    devanagari: 'पुर्खा', roman: 'purkha',
+    variants: [{ devanagari: 'पूर्वज', roman: 'purwaj', note: 'Nepal Academy' }],
+    reason: 'Purkha means any ancestor. We found no separate title for one this far back.',
+    sources: ['academy'],
+    reviewStatus: 'single-source',
+    reviewNote: 'Some families say कुजुबाजे (kujubaje) for five generations up. We have not found it in any dictionary or guide we checked, so Saino does not use it.'
   },
 
   // Father’s side
@@ -581,6 +612,44 @@ const WORDS = {
     ],
     reason: 'A grandchild’s daughter is called panatini, the feminine form of panati.',
     sources: ['bamsawali', 'naatri-blog', 'academy', 'van-driem-2019']
+  },
+  janati: {
+    section: 'grandchildren', chains: ['C.C.C.chhora'],
+    relationLabel: 'Great-great-grandson',
+    devanagari: 'जनाति', roman: 'janati',
+    variants: [{ devanagari: 'खलाती', roman: 'khalati', note: 'van Driem' }],
+    reason: 'The Nepal Academy dictionary says janati is a grandson’s grandson, four generations down.',
+    sources: ['bamsawali', 'academy'],
+    reviewStatus: 'disputed',
+    reviewNote: 'Naatri says पनाति (panati) here and keeps जनाति for six generations down. Turner’s 1931 dictionary says खनाति (khanati).'
+  },
+  janatini: {
+    section: 'grandchildren', chains: ['C.C.C.chhori'],
+    relationLabel: 'Great-great-granddaughter',
+    devanagari: 'जनातिनी', roman: 'janatini',
+    variants: [{ devanagari: 'खलातिनी', roman: 'khalatini', note: 'van Driem' }],
+    reason: 'Janatini is the feminine form of janati, four generations down.',
+    sources: ['academy'],
+    reviewStatus: 'disputed',
+    reviewNote: 'Naatri says पनातिनी (panatini) here and keeps जनातिनी for six generations down.'
+  },
+  khanati: {
+    section: 'grandchildren', chains: ['C.C.C.C.chhora'],
+    relationLabel: 'Great-great-great-grandson',
+    devanagari: 'खनाति', roman: 'khanati',
+    reason: 'The Nepal Academy dictionary says khanati is a male descendant five generations down.',
+    sources: ['bamsawali', 'naatri-blog', 'academy'],
+    reviewStatus: 'disputed',
+    reviewNote: 'Turner’s 1931 dictionary puts it one generation closer, as a great-great-grandson. The Nepal Academy entry says five generations, but one edition also calls him a panati’s son, which is four.'
+  },
+  khanatini: {
+    section: 'grandchildren', chains: ['C.C.C.C.chhori'],
+    relationLabel: 'Great-great-great-granddaughter',
+    devanagari: 'खनातिनी', roman: 'khanatini',
+    reason: 'Khanatini is the feminine form of khanati, five generations down.',
+    sources: ['naatri-blog', 'academy'],
+    reviewStatus: 'disputed',
+    reviewNote: 'The Nepal Academy entry says five generations, but also calls her a panati’s daughter, which is four.'
   },
 
   // Husband’s or wife’s parents

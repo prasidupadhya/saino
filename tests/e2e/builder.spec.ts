@@ -418,6 +418,16 @@ test('one tap looks, a double tap goes inside, and nothing moves under the finge
   await expect(page).toHaveURL(/c=(ama\.){7}buba$/);
 });
 
+test('six generations away says what the sources do and do not have', async ({ page }) => {
+  await page.goto(`/?me=m&c=${Array(6).fill('chhora').join('.')}`);
+  await expect(page.locator('.poster-copy')).toContainText('five generations down');
+  await page.goto(`/?me=m&c=${Array(6).fill('buba').join('.')}`);
+  await expect(page.locator('.poster-copy')).toContainText('purkha');
+  await page.goto('/?me=f&c=chhora.chhora.chhora.chhora');
+  await expect(page.getByTestId('result-roman')).toHaveText('janati');
+  await expect(page.locator('.review-flag').first()).toContainText('Sources disagree');
+});
+
 test('relatives look their age', async ({ page }) => {
   for (const [chain, who] of [
     ['bhai', 'bhai'],

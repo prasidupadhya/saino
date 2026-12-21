@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   genderAt,
+  STEPS,
   type Answers,
   type Gender,
   type Question,
@@ -80,6 +81,28 @@ function CopyLink() {
 const SELF_COPY = 'That chain loops right back to you.';
 const UNCOVERED_COPY =
   'Saino does not cover this relation yet. We would rather say so plainly than guess a word.';
+
+/** Six or more generations away, families have words that no source we checked lists. */
+const FAR_UP_COPY = (
+  <>
+    We found no title this far back in any source we checked. People say{' '}
+    <span lang="ne">पुर्खा</span> purkha, which means any ancestor.
+  </>
+);
+const FAR_DOWN_COPY = (
+  <>
+    The dictionaries we checked stop at <span lang="ne">खनाति</span> khanati, five generations down.
+    Some families go on with <span lang="ne">चनाति</span> chanati and{' '}
+    <span lang="ne">सनाति</span> sanati, but we have not found either in any source.
+  </>
+);
+
+function uncoveredCopy(chain: readonly StepId[]): ReactNode {
+  const isAll = (group: 'parent' | 'child') => chain.every((step) => STEPS[step].group === group);
+  if (chain.length > 5 && isAll('parent')) return FAR_UP_COPY;
+  if (chain.length > 5 && isAll('child')) return FAR_DOWN_COPY;
+  return UNCOVERED_COPY;
+}
 
 function announce(result: Result): string {
   switch (result.kind) {
@@ -198,7 +221,7 @@ export function ResultStage({
           <>
             <Ledge who={castFor(chain, genderAt(chain, speaker ?? 'm'))} mood="oops" />
             {title('Not\u00a0covered yet')}
-            <p className="poster-copy">{UNCOVERED_COPY}</p>
+            <p className="poster-copy">{uncoveredCopy(chain)}</p>
           </>
         ) : (
           <>

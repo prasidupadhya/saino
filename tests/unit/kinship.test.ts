@@ -403,6 +403,46 @@ const KNOWN_ANSWERS: KnownAnswerCase[] = [
     expectedCallbackDevanagari: 'पनाति'
   },
   {
+    label: 'Great-great-grandfather <-> janati',
+    speaker: 'm',
+    chain: ['buba', 'buba', 'buba', 'buba'],
+    expectedDevanagari: 'बराजु',
+    expectedRoman: 'baraju',
+    expectedCallbackDevanagari: 'जनाति'
+  },
+  {
+    label: 'Great-great-grandmother <-> janatini',
+    speaker: 'f',
+    chain: ['ama', 'buba', 'ama', 'ama'],
+    expectedDevanagari: 'बराज्यै',
+    expectedRoman: 'barajyai',
+    expectedCallbackDevanagari: 'जनातिनी'
+  },
+  {
+    label: 'Five generations up <-> khanati',
+    speaker: 'm',
+    chain: ['ama', 'ama', 'ama', 'ama', 'buba'],
+    expectedDevanagari: 'पुर्खा',
+    expectedRoman: 'purkha',
+    expectedCallbackDevanagari: 'खनाति'
+  },
+  {
+    label: 'Great-great-granddaughter <-> baraju',
+    speaker: 'm',
+    chain: ['chhora', 'chhori', 'chhora', 'chhori'],
+    expectedDevanagari: 'जनातिनी',
+    expectedRoman: 'janatini',
+    expectedCallbackDevanagari: 'बराजु'
+  },
+  {
+    label: 'Five generations down <-> purkha',
+    speaker: 'f',
+    chain: ['chhora', 'chhora', 'chhora', 'chhora', 'chhora'],
+    expectedDevanagari: 'खनाति',
+    expectedRoman: 'khanati',
+    expectedCallbackDevanagari: 'पुर्खा'
+  },
+  {
     label: 'Grandson’s wife (natibuhari) <-> spouse’s grandfather',
     speaker: 'm',
     chain: ['chhora', 'chhora', 'shrimati'],

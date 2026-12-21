@@ -291,6 +291,24 @@ export const ALSO_READ: readonly Source[] = [
     use: 'Confirms samdhi and samdhini.'
   },
   {
+    title: 'नेपाली शब्दसमूह',
+    by: 'Nepali Wiktionary',
+    url: 'https://ne.wiktionary.org/wiki/नेपाली_शब्दसमूह_२२_ज',
+    use: 'Full dictionary pages. They confirm janati is a grandson’s grandson, and khanati is his son.'
+  },
+  {
+    title: 'What Do You Call Your Grandson?',
+    by: 'Naatri',
+    url: 'https://naatri.com/blog/en/what-do-you-call-your-grandson',
+    use: 'Counts six generations down in a different order: nati, jijunati, panati, khanati, janati.'
+  },
+  {
+    title: 'खनाति',
+    by: 'Wiktionary',
+    url: 'https://en.wiktionary.org/wiki/खनाति',
+    use: 'Lists the word with its other spelling, khanati with a long i.'
+  },
+  {
     title: 'Baraju',
     by: 'Wisdom Library',
     url: 'https://www.wisdomlib.org/definition/baraju',
