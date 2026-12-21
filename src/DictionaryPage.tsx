@@ -14,14 +14,14 @@ const GLOSSARY = buildGlossary();
 const SECTION_CAST: Record<SectionId, MascotWho> = {
   home: 'ama',
   grandparents: 'hajurbuba',
-  father: 'mama',
-  mother: 'maiju',
-  cousins: 'bhanji',
-  siblings: 'bhanja',
-  grandchildren: 'bhanji',
-  spouse: 'hajurama',
-  wife: 'maiju',
-  husband: 'mama'
+  father: 'thulobuba',
+  mother: 'saniama',
+  cousins: 'dai',
+  siblings: 'bahini',
+  grandchildren: 'nati',
+  spouse: 'jijuama',
+  wife: 'buhari',
+  husband: 'jwain'
 };
 
 export function DictionaryPage() {

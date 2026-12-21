@@ -60,52 +60,6 @@
     animation: blink var(--blink-dur, 8.2s) var(--blink-delay, 0.8s) infinite;
   }
 
-  /* Stagger blink rhythms so relatives on screen never blink in unison. */
-  [data-who='man'] .m-eyes {
-    --blink-dur: 8s;
-    --blink-delay: 0.7s;
-  }
-
-  [data-who='woman'] .m-eyes {
-    --blink-dur: 9.1s;
-    --blink-delay: 2.1s;
-  }
-
-  [data-who='hajurbuba'] .m-eyes {
-    --blink-dur: 9.4s;
-    --blink-delay: 1.3s;
-  }
-
-  [data-who='hajurama'] .m-eyes {
-    --blink-dur: 8.7s;
-    --blink-delay: 2.6s;
-  }
-
-  [data-who='ama'] .m-eyes {
-    --blink-dur: 7.9s;
-    --blink-delay: 1.5s;
-  }
-
-  [data-who='maiju'] .m-eyes {
-    --blink-dur: 8.9s;
-    --blink-delay: 0.5s;
-  }
-
-  [data-who='mama'] .m-eyes {
-    --blink-dur: 7.7s;
-    --blink-delay: 1.9s;
-  }
-
-  [data-who='bhanja'] .m-eyes {
-    --blink-dur: 7.4s;
-    --blink-delay: 1.1s;
-  }
-
-  [data-who='bhanji'] .m-eyes {
-    --blink-dur: 8.5s;
-    --blink-delay: 2.4s;
-  }
-
   .m-pupils {
     transition: transform 100ms var(--ease-out);
   }
@@ -165,6 +119,11 @@
   [data-mood='namaste'] .m-namaste {
     transform-origin: 90px 200px;
     animation: join 220ms var(--ease-land) backwards;
+  }
+
+  /* Ghosts hover. */
+  .mascot[data-who^='bhoot'] .m-rise {
+    animation: rise 160ms var(--ease-out), hover 3.2s 160ms ease-in-out infinite;
   }
 
   [data-mood='oops'] .m-head {
@@ -294,6 +253,12 @@
 @keyframes rise {
   from {
     transform: translateY(56px);
+  }
+}
+
+@keyframes hover {
+  50% {
+    transform: translateY(5px);
   }
 }
 
