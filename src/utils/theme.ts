@@ -21,9 +21,18 @@ export function currentTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
+const listeners = new Set<() => void>();
+
+/** Lets the switch follow the page, whichever of them changed it. */
+export function onThemeChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 function apply(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', STAGE[theme]);
+  for (const listener of listeners) listener();
 }
 
 export function setTheme(theme: Theme) {

@@ -50,3 +50,15 @@ test('text on paper stays dark in both themes', async ({ browser }) => {
     await context.close();
   }
 });
+
+for (const path of ['/', '/dictionary', '/quiz', '/sources']) {
+  test(`${path} is dark before the app starts`, async ({ browser }) => {
+    const page = await browser.newPage({ colorScheme: 'dark' });
+    await page.route('**/*.js', (route) => route.abort());
+    await page.route('**/*.css', (route) => route.abort());
+    await page.goto(path);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(23, 34, 38)');
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(`https://nepalisaino.vercel.app${path}`);
+    await page.close();
+  });
+}

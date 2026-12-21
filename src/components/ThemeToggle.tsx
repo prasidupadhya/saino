@@ -1,16 +1,9 @@
-import { useState } from 'react';
-import { currentTheme, setTheme } from '../utils/theme.ts';
+import { useSyncExternalStore } from 'react';
+import { currentTheme, onThemeChange, setTheme } from '../utils/theme.ts';
 import { IconTheme } from './Icons.tsx';
 
 export function ThemeToggle() {
-  const [theme, setState] = useState(currentTheme);
-  const dark = theme === 'dark';
-
-  function toggle() {
-    const next = dark ? 'light' : 'dark';
-    setTheme(next);
-    setState(next);
-  }
+  const dark = useSyncExternalStore(onThemeChange, currentTheme) === 'dark';
 
   return (
     <button
@@ -19,7 +12,7 @@ export function ThemeToggle() {
       aria-label="Dark mode"
       aria-pressed={dark}
       title={dark ? 'Switch to light' : 'Switch to dark'}
-      onClick={toggle}
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
     >
       <IconTheme dark={dark} />
     </button>

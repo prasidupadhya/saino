@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -24,6 +25,17 @@ function cleanUrlsPlugin(): Plugin {
   };
 }
 
+/** What every page has in its head: theme, icons and fonts. Kept once, so no page falls behind. */
+function sharedHeadPlugin(): Plugin {
+  return {
+    name: 'saino-shared-head',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) => html.replace('<!-- head.html -->', () => readFileSync('head.html', 'utf8').trim())
+    }
+  };
+}
+
 /** Link previews need full addresses, so change this when the site moves. */
 const SITE_URL = 'https://nepalisaino.vercel.app';
 
@@ -42,6 +54,7 @@ function linkPreviewPlugin(): Plugin {
         injectTo: 'head' as const
       });
       return [
+        { tag: 'link', attrs: { rel: 'canonical', href: SITE_URL + page }, injectTo: 'head' },
         og('og:type', 'website'),
         og('og:site_name', 'Saino'),
         og('og:title', title),
@@ -58,7 +71,7 @@ function linkPreviewPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), cleanUrlsPlugin(), linkPreviewPlugin()],
+  plugins: [react(), cleanUrlsPlugin(), sharedHeadPlugin(), linkPreviewPlugin()],
   base: './',
   build: {
     outDir: 'dist',

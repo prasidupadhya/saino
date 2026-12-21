@@ -1,0 +1,19 @@
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#a9c4bb" />
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="manifest" href="./site.webmanifest" />
+<script>
+  // Picks light or dark before anything is drawn. src/utils/theme.ts keeps it up to date.
+  try {
+    var t = localStorage.getItem('saino_theme');
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#172226');
+  } catch (e) {}
+</script>
+<style>html,body{background:#a9c4bb;color:#1d1b16;margin:0}html[data-theme=dark],html[data-theme=dark] body{background:#172226;color:#eee5d1}</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource/baloo-2/files/baloo-2-devanagari-800-normal.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource-variable/anek-devanagari/files/anek-devanagari-latin-wdth-normal.woff2" />
