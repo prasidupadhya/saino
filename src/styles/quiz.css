@@ -62,6 +62,11 @@
   border-radius: var(--radius-pill);
 }
 
+/* Ticks and crosses stay dark on their light fill, at night too. */
+.quiz-pips span:not([data-state='open']) {
+  color: var(--ink);
+}
+
 .quiz-pips [data-state='right'] {
   background: var(--matcha);
 }

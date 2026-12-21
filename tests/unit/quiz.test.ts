@@ -103,4 +103,31 @@ describe('quiz', () => {
       expect(parseChallenge(bad), bad).toEqual({ challenge: null, broken: true });
     }
   });
+
+  it('never repeats an answer within a round, for a man or a woman', () => {
+    for (let i = 0; i < 100; i++) {
+      const code = newQuizCode();
+      for (const speaker of ['m', 'f'] as const) {
+        const answers = buildQuiz(code, speaker).map((q) => q.answer.devanagari);
+        expect(new Set(answers).size, `${code} ${speaker}`).toBe(10);
+      }
+    }
+  });
+
+  it('knows how old the relative is when the answer is what they call you', () => {
+    const questions = QUIZ_POOL.map((_, i) => i).flatMap((i) => {
+      const rest = [...QUIZ_POOL.keys()].filter((n) => n !== i).slice(0, 9);
+      return buildQuiz([i, ...rest].map((n) => n.toString(36).padStart(2, '0')).join(''), 'm')[0]!;
+    });
+    const older = questions.filter((q) => /daughter \(older than you\) call you/.test(q.prompt));
+    expect(older.length).toBeGreaterThan(0);
+    for (const q of older) expect(q.relative).toBe('didi');
+  });
+
+  it('never marks bhatija wrong where a source accepts it', () => {
+    // Pool places 0 to 3 are the sister's children
+    for (const q of buildQuiz('00010203040506070809', 'f').slice(0, 4)) {
+      for (const option of q.options) expect(option.devanagari).not.toMatch(/^भतिज/);
+    }
+  });
 });

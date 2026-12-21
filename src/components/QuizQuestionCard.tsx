@@ -32,7 +32,7 @@ export function QuizQuestionCard({
   const nextRef = useRef<HTMLButtonElement>(null);
   const { answer, options, why, chain } = question;
   const isRight = picked === answer.devanagari;
-  const relative = castFor(chain, STEPS[chain[chain.length - 1]!].gender, answer.roman);
+  const relative = castFor(chain, STEPS[chain[chain.length - 1]!].gender, question.relative);
 
   useEffect(() => {
     if (picked !== null) nextRef.current?.focus();

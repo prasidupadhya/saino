@@ -10,6 +10,7 @@ import {
   type Gender,
   type StepId,
   type Term,
+  type TermId,
   type Word
 } from '../kinship/index.ts';
 
@@ -27,10 +28,46 @@ interface PoolItem {
 }
 
 /**
+ * Joined words, such as mamasasura and bhanjibuhari. As wrong options they would look right, and
+ * leaving them out keeps every shared challenge link asking the same questions with the same options.
+ */
+const JOINED_WORDS: readonly TermId[] = [
+  'spouse_father_elder_brother',
+  'spouse_father_elder_brother_wife',
+  'kaka_sasura',
+  'kaki_sasu',
+  'phupu_sasu',
+  'phupaju_sasura',
+  'mama_sasura',
+  'maiju_sasu',
+  'spouse_mother_elder_sister',
+  'spouse_mother_elder_sister_husband',
+  'saniama_sasu',
+  'sanobuba_sasura',
+  'bhatija_wife',
+  'bhatiji_husband',
+  'bhanja_wife',
+  'bhanji_husband',
+  'bhada_wife',
+  'bhadai_husband',
+  'sister_son_wife_f',
+  'sister_daughter_husband_f',
+  'wife_brother_son_wife',
+  'wife_brother_daughter_husband',
+  'wife_sister_son_wife',
+  'wife_sister_daughter_husband',
+  'husband_brother_son_wife',
+  'husband_brother_daughter_husband',
+  'husband_sister_son_wife',
+  'husband_sister_daughter_husband'
+];
+
+/**
  * Terms that sources genuinely argue about (different main word across saved pages) are skipped
  * as quiz answers, except speaker-split traps where we filter out the other source's unsplit word.
  */
-const SKIP_QUIZ_TERMS = new Set([
+const SKIP_QUIZ_TERMS = new Set<string>([
+  ...JOINED_WORDS,
   'jethisasu',
   'amaju_husband',
   'sanobuba',
@@ -73,6 +110,8 @@ const SPEAKER_SPLIT_IDS = new Set([
 const ALSO_ACCEPTED: Record<string, string[]> = {
   bhada: ['भतिजा', 'भतिजो', 'भदाहा'],
   bhadai: ['भतिजी', 'भदैनी'],
+  sister_chhora_f: ['भतिजा', 'भतिजो'],
+  sister_chhori_f: ['भतिजी'],
   spouse_brother_son_m: ['भतिजा', 'भतिजो', 'भदाहा'],
   spouse_brother_daughter_m: ['भतिजी', 'भदैनी'],
   thuliama_maternal: ['सानीमा', 'सानीआमा'],
@@ -266,6 +305,8 @@ export interface QuizQuestion {
   /** The relation, for opening it in the builder. */
   chain: StepId[];
   answers: Answers;
+  /** What you call them, even when the question asks for what they call you. */
+  relative: string;
 }
 
 interface Solved {
@@ -345,7 +386,13 @@ const COUSIN_DESCRIPTIONS: Record<Gender, readonly QuizWord[]> = {
 };
 
 /** Long forms of another word, such as bhaibuhari for buhari. As wrong options they would look right. */
-const LONGER_FORMS = new Set(['bhaibuhari', 'bahinijwain', 'sala_wife', 'amaju_husband']);
+const LONGER_FORMS = new Set<string>([
+  ...JOINED_WORDS,
+  'bhaibuhari',
+  'bahinijwain',
+  'sala_wife',
+  'amaju_husband'
+]);
 
 /** Pre-indexed unique distractor candidates by gender and generation for O(1) option generation. */
 interface DistractorBank {
@@ -464,10 +511,9 @@ function buildPrompt(item: PoolItem, chain: StepId[]): string {
 
   // 4-step chain where position 2 is a cousin of the speaker (e.g. ama.bhai.chhora.shrimati)
   if (position === 2) {
-    const pronoun = chain[2] === 'chhora' ? 'he' : 'she';
     return item.mode === 'back'
-      ? `What does ${person} call you (if ${pronoun} is ${value} than you)?`
-      : `What do you call ${person} (if ${pronoun} is ${value} than you)?`;
+      ? `What does ${person} call you (if the cousin is ${value} than you)?`
+      : `What do you call ${person} (if the cousin is ${value} than you)?`;
   }
 
   // 4-step chain where position 3 is a cousin of the first node (father's, mother's, or spouse's cousin)
@@ -507,7 +553,8 @@ function makeQuestion(index: number, speaker: Gender, seed: string): QuizQuestio
     answer: toWord(word),
     why,
     chain,
-    answers: answersFor(item)
+    answers: answersFor(item),
+    relative: solveItem({ ...item, mode: 'forward' }, speaker).word.roman
   };
 }
 
@@ -525,10 +572,15 @@ export function newQuizCode(
   const trap = trapPool[Math.floor(random() * trapPool.length)]!;
 
   const chosen: number[] = [trap];
-  const answerCounts = new Map<string, number>();
+  // Some words differ for a man and fall together for a woman, so both have to stay varied.
+  const used = { m: new Set<string>(), f: new Set<string>() };
+  const answerOf = (idx: number, speaker: Gender) =>
+    solveItem(QUIZ_POOL[idx]!, speaker).word.devanagari;
+  const isRepeat = (idx: number) =>
+    used.m.has(answerOf(idx, 'm')) || used.f.has(answerOf(idx, 'f'));
   const recordWord = (idx: number) => {
-    const w = solveItem(QUIZ_POOL[idx]!, 'm').word.devanagari;
-    answerCounts.set(w, (answerCounts.get(w) ?? 0) + 1);
+    used.m.add(answerOf(idx, 'm'));
+    used.f.add(answerOf(idx, 'f'));
   };
   recordWord(trap);
 
@@ -543,14 +595,13 @@ export function newQuizCode(
   );
   const ordered = [...freshRest, ...staleRest];
 
-  // First pass: keep answers varied (at most 1 per Devanagari answer word) and cap cousin-rule chains at 3.
+  // First pass: never ask for the same answer twice and cap cousin-rule chains at 3.
   let cousinRuleCount = QUIZ_POOL[trap]!.viaCousin ? 1 : 0;
   for (const idx of ordered) {
     if (chosen.length === QUIZ_LENGTH) break;
     const item = QUIZ_POOL[idx]!;
     if (item.viaCousin && cousinRuleCount >= 3) continue;
-    const w = solveItem(item, 'm').word.devanagari;
-    if ((answerCounts.get(w) ?? 0) >= 1) continue;
+    if (isRepeat(idx)) continue;
     chosen.push(idx);
     recordWord(idx);
     if (item.viaCousin) cousinRuleCount++;

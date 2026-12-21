@@ -74,6 +74,11 @@ for (const width of [360, 768, 1440]) {
     // New quiz drops the old challenge
     await page.getByRole('button', { name: 'Play a new quiz' }).click();
     await expect(page.getByText('Question 1 of 10')).toBeVisible();
+    await expect(page).toHaveURL(/\/quiz$/);
+
+    // Tapping Quiz again starts over
+    await page.getByRole('link', { name: 'Quiz', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'I’m a man' })).toBeVisible();
     expect(errors).toEqual([]);
   });
 }
@@ -115,4 +120,25 @@ test('a question fits on a phone, and answering does not move it', async ({ page
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await next.click();
   }
+});
+
+test('a refresh keeps the quiz going, and Back from a missed word returns to the score', async ({ page }) => {
+  await page.goto(`/quiz?q=${CODE}&s=5`);
+  await page.getByRole('button', { name: 'I’m a man' }).click();
+  await page.locator('.quiz-option').first().click();
+  await page.getByRole('button', { name: 'Next question' }).click();
+  await page.reload();
+  await expect(page.getByText('Question 2 of 10')).toBeVisible();
+
+  await page.goto('/quiz');
+  await page.goto(`/quiz?q=${CODE}&s=5`);
+  await play(page, 'm', 3);
+  await page.locator('.quiz-missed a').first().click();
+  await expect(page.getByTestId('result-devanagari')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('quiz-score')).toHaveText('7/10');
+
+  await page.getByRole('link', { name: 'Builder' }).click();
+  await page.getByRole('link', { name: 'Quiz' }).click();
+  await expect(page.getByRole('button', { name: 'I’m a man' })).toBeVisible();
 });

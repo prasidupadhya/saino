@@ -56,11 +56,28 @@ function startGame(code: string, speaker: Gender): Game {
   return { code, speaker, questions: buildQuiz(code, speaker), picks: [], current: 0 };
 }
 
+/** The game lives in this page's history entry, so a refresh or Back returns to the same place. */
+function saveGame({ code, speaker, picks, current }: Game, isChallenge: boolean) {
+  // A new quiz leaves the friend's link behind, so the address no longer names it.
+  const url = isChallenge ? undefined : window.location.pathname;
+  window.history.replaceState({ quiz: { code, speaker, picks, current } }, '', url);
+}
+
+function restoreGame(): Game | null {
+  const saved = (window.history.state as { quiz?: Omit<Game, 'questions'> } | null)?.quiz;
+  if (!saved || !decodeQuizCode(saved.code)) return null;
+  return { ...saved, questions: buildQuiz(saved.code, saved.speaker) };
+}
+
 export function QuizPage() {
   const { route } = useRouter();
   const [{ challenge, broken }] = useState(() => parseChallenge(route.search));
-  const [game, setGame] = useState<Game | null>(null);
+  const [game, setGame] = useState<Game | null>(restoreGame);
   const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (game) saveGame(game, game.code === challenge?.code);
+  }, [game, challenge]);
 
   const screen = game ? `${game.code}-${game.current}` : 'start';
   const shownScreen = useRef(screen);

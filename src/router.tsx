@@ -16,6 +16,8 @@ export interface RouteState {
   base: string;
   page: PageId;
   search: string;
+  /** Goes up when the page already open is picked again, so the quiz can start over. */
+  visit?: number;
 }
 
 const PAGE_TITLES: Record<PageId, string> = {
@@ -53,6 +55,8 @@ export function buildHref(base: string, page: PageId, search = ''): string {
 interface NavigateOptions {
   scrollTop?: boolean;
   replace?: boolean;
+  /** Picking the page already open starts it over, as a tab bar does. */
+  restart?: boolean;
 }
 
 interface RouterContextValue {
@@ -100,7 +104,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
 
   const navigate = useCallback(
     (page: PageId, search = '', options: NavigateOptions = {}) => {
-      const { scrollTop = true, replace = false } = options;
+      const { scrollTop = true, replace = false, restart = false } = options;
       const targetUrl = buildHref(route.base, page, search);
       const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (targetUrl !== currentUrl) {
@@ -109,6 +113,9 @@ export function RouterProvider({ children }: { children: ReactNode }) {
         } else {
           window.history.pushState(null, '', targetUrl);
         }
+      } else if (restart) {
+        window.history.replaceState(null, '', targetUrl);
+        setRoute((prev) => ({ ...prev, page, search, visit: (prev.visit ?? 0) + 1 }));
       }
       setRoute((prev) =>
         prev.base === route.base && prev.page === page && prev.search === search
@@ -157,7 +164,7 @@ export function RouteLink({ page, search = '', onClick, ...props }: RouteLinkPro
       return;
     }
     event.preventDefault();
-    navigate(page, search);
+    navigate(page, search, { restart: true });
   }
 
   return <a {...props} href={href} onClick={handleClick} />;
