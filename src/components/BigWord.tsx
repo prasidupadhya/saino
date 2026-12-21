@@ -3,13 +3,17 @@ import { useEffect, useSyncExternalStore, type CSSProperties, type Ref } from 'r
 const FONT = "800 100px 'Baloo 2'";
 const context = document.createElement('canvas').getContext('2d');
 
-/** Width of the text in em, so CSS can size it to fill its box without clipping. */
+/**
+ * Width of the text in em, so CSS can size it to fill its box without clipping, and how far it hangs
+ * below the line, so what follows sits just under it: बुबा hangs down, मामा does not.
+ */
 function measure(text: string): string {
-  if (!context) return String(text.length * 0.6);
+  if (!context) return `${text.length * 0.6} 0.35`;
   // Changing the font first makes the canvas notice a web font that has just arrived.
   context.font = '1px serif';
   context.font = `${FONT}, sans-serif`;
-  return (context.measureText(text).width / 100).toFixed(3);
+  const { width, actualBoundingBoxDescent } = context.measureText(text);
+  return `${(width / 100).toFixed(3)} ${(actualBoundingBoxDescent / 100).toFixed(3)}`;
 }
 
 function onFontsLoaded(callback: () => void) {
@@ -18,11 +22,11 @@ function onFontsLoaded(callback: () => void) {
 }
 
 export function useWordSize(text: string): CSSProperties {
-  const width = useSyncExternalStore(onFontsLoaded, () => measure(text));
+  const [width, descent] = useSyncExternalStore(onFontsLoaded, () => measure(text)).split(' ');
   useEffect(() => {
     void document.fonts.load(FONT, text);
   }, [text]);
-  return { '--word-width': width } as CSSProperties;
+  return { '--word-width': width, '--word-descent': descent } as CSSProperties;
 }
 
 interface BigWordProps {

@@ -20,6 +20,8 @@ export function BackToTop() {
 
   function goUp() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // This button goes away at the top, so the keyboard carries on from the first link.
+    document.querySelector<HTMLElement>('.brand-mark')?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
   }
 

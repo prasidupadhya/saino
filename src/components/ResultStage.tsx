@@ -6,7 +6,8 @@ import {
   type Gender,
   type Question,
   type Result,
-  type StepId
+  type StepId,
+  type Term
 } from '../kinship/index.ts';
 import { AnswerCard, ChangeAnswers } from './AnswerCard.tsx';
 import { BigWord, useWordSize } from './BigWord.tsx';
@@ -55,25 +56,42 @@ const QUICK_EXAMPLES: {
   }
 ];
 
-function CopyLink() {
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+/** Phones have a share sheet people know. Everywhere else, copying is quicker. */
+const canShare = () =>
+  typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
-  async function handleCopyLink() {
+function ShareLink({ term }: { term: Term }) {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [sharing] = useState(canShare);
+
+  async function handleClick() {
+    const url = window.location.href;
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      if (sharing) {
+        const text = `${term.relationLabel} in Nepali: ${term.devanagari} (${term.roman})`;
+        await navigator.share({ text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
       setCopyState('copied');
       window.setTimeout(() => setCopyState('idle'), 2000);
-    } catch {
+    } catch (error) {
+      // Closing the share sheet is not a failure.
+      if (error instanceof DOMException && error.name === 'AbortError') return;
       setCopyState('failed');
+      window.setTimeout(() => setCopyState('idle'), 3000);
     }
   }
 
+  const label = {
+    idle: sharing ? 'Share' : 'Copy link',
+    copied: 'Copied',
+    failed: sharing ? 'Share failed' : 'Copy failed'
+  };
   return (
-    <button type="button" className="pill-primary share-btn" onClick={handleCopyLink}>
+    <button type="button" className="pill-primary share-btn" onClick={handleClick}>
       {copyState === 'copied' ? <IconCheck /> : <IconLink />}
-      <span aria-live="polite">
-        {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy link'}
-      </span>
+      <span aria-live="polite">{label[copyState]}</span>
     </button>
   );
 }
@@ -104,7 +122,7 @@ function uncoveredCopy(chain: readonly StepId[]): ReactNode {
   return UNCOVERED_COPY;
 }
 
-function announce(result: Result): string {
+function announce(result: Result, chain: readonly StepId[]): ReactNode {
   switch (result.kind) {
     case 'resolved': {
       const back =
@@ -118,7 +136,7 @@ function announce(result: Result): string {
     case 'self':
       return SELF_COPY;
     case 'uncovered':
-      return UNCOVERED_COPY;
+      return uncoveredCopy(chain);
     case 'empty':
       return '';
   }
@@ -160,7 +178,7 @@ export function ResultStage({
     <div className="answer">
       <section className="poster" data-kind={result.kind} aria-label="Relation result">
         <div className="sr-only" aria-live="polite" aria-atomic="true">
-          {announce(result)}
+          {announce(result, chain)}
         </div>
 
         {result.kind === 'resolved' ? (
@@ -187,7 +205,7 @@ export function ResultStage({
                 </p>
                 <p className="word-relation">{result.term.relationLabel}</p>
               </div>
-              <CopyLink key={landKey} />
+              <ShareLink key={landKey} term={result.term} />
             </div>
           </>
         ) : result.kind === 'question' ? (

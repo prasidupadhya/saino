@@ -442,3 +442,27 @@ test('relatives look their age', async ({ page }) => {
     await expect(page.locator('.poster .mascot')).toHaveAttribute('data-who', who!);
   }
 });
+
+test('on a phone the button opens the share sheet with the word', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', {
+      value: async (data: ShareData) => void ((window as unknown as { shared: ShareData }).shared = data)
+    });
+  });
+  await page.goto('/?me=m&c=ama.dai');
+  await page.getByRole('button', { name: 'Share' }).click();
+  const shared = await page.evaluate(() => (window as unknown as { shared: ShareData }).shared);
+  expect(shared.text).toBe('Mother’s brother in Nepali: मामा (mama)');
+  expect(shared.url).toContain('/?me=m&c=ama.dai');
+  await page.close();
+});
+
+test('a phone on its side shows the keys and the word together', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/?me=m&c=ama.dai');
+  await expect(page.getByTestId('result-devanagari')).toBeInViewport({ ratio: 0.9 });
+  for (const step of ['buba', 'chhori']) {
+    await expect(page.locator(`button[data-step="${step}"]`)).toBeInViewport({ ratio: 0.9 });
+  }
+});

@@ -76,7 +76,11 @@ export function StepPicker({
   }
 
   function focusSpeakerChoice() {
-    document.querySelector<HTMLButtonElement>('.speaker-bar .segment-btn')?.focus();
+    const choice = document.querySelector<HTMLElement>('.segmented-control');
+    choice?.querySelector<HTMLButtonElement>('.segment-btn')?.focus();
+    // After a tap, focus alone shows nothing, so the switch waves.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    choice?.animate({ transform: ['none', 'scale(1.12)', 'none'] }, { duration: 260, iterations: 2 });
   }
 
   return (
