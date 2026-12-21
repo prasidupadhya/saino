@@ -16,7 +16,7 @@ function generationOf(chain: readonly StepId[]): number {
 export function castFor(chain: readonly StepId[], gender: Gender, roman = ''): MascotWho {
   const pick = (man: MascotWho, woman: MascotWho) => (gender === 'm' ? man : woman);
   const generation = generationOf(chain);
-  if (generation >= 4) return pick('bhoot', 'bhootni');
+  if (generation >= 4) return pick('baraju', 'barajyai');
   if (generation === 3) return pick('jijububa', 'jijuama');
   if (generation === 2) return pick('hajurbuba', 'hajurama');
 

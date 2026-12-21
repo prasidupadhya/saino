@@ -435,8 +435,8 @@ test('relatives look their age', async ({ page }) => {
     ['buba.bhai', 'kaka'],
     ['buba.buba', 'hajurbuba'],
     ['buba.buba.buba', 'jijububa'],
-    ['buba.buba.buba.buba', 'bhoot'],
-    ['ama.ama.ama.ama', 'bhootni']
+    ['buba.buba.buba.buba', 'baraju'],
+    ['ama.ama.ama.ama', 'barajyai']
   ]) {
     await page.goto(`/?me=m&c=${chain}`);
     await expect(page.locator('.poster .mascot')).toHaveAttribute('data-who', who!);

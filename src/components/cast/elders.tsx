@@ -1,27 +1,17 @@
 import {
   BONE,
   BUTTER,
+  Glasses,
   MAGENTA,
   MATCHA,
   RED,
+  Sari,
   SHOULDERS,
   SILVER,
   TEAL,
   YELLOW,
   type Relative
 } from './parts.tsx';
-
-const MIST = '#d9e8e3';
-const SHEET = '#f2f6f1';
-const GHOST_TOPI = '#c7a3ae';
-
-const SOCKETS = (
-  <path
-    d="M56 91a16 18 0 0 1 32 0 16 18 0 0 1-32 0zM92 91a16 18 0 0 1 32 0 16 18 0 0 1-32 0z"
-    fill="#7f9c97"
-    stroke="none"
-  />
-);
 
 /** Great-grandparents: small, stooped and full of lines. */
 const WRINKLES = 'M60 109q9 6 18 1M102 110q9 5 18-1';
@@ -133,43 +123,57 @@ export const ELDERS = {
       </>
     )
   },
-  /* Older than anyone alive: a friendly bhoot. */
-  bhoot: {
-    skin: MIST,
-    sleeve: SHEET,
+  /* The eldest: dressed as for a blessing. */
+  baraju: {
+    skin: '#c98f66',
+    sleeve: BONE,
     rx: 36,
+    size: 0.94,
     body: (
       <>
-        <path d={SHOULDERS} fill={SHEET} />
-        <path d="M56 204v-12M78 204v-18M102 204v-18M124 204v-12" fill="none" strokeWidth="2.5" />
+        <path d={SHOULDERS} fill={BONE} />
+        <path d="M34 204v-32c0-18 16-28 38-30l30 62z" fill={BUTTER} />
+        <path d="M66 145l30 59" fill="none" stroke={RED} strokeWidth="5" />
       </>
     ),
     hair: (
       <>
-        <path d="M54 78l6-38q30-14 62-2l4 40q-36-14-72 0z" fill={GHOST_TOPI} />
-        <path d="M56 62q34-12 68-1" fill="none" />
-        {SOCKETS}
-        <path d="M56 108q0 32 14 46l6-8 6 24 9-12 8 14 5-24 8 6q12-16 12-46-8 10-17 7-17-6-34 0-9 3-17-7z" fill={SHEET} />
+        <path d="M54 80q-9 6-7 22 5 6 11 3zM126 80q9 6 7 22-5 6-11 3z" fill={SILVER} />
+        <path d="M54 80l6-42q30-15 64-2l3 44q-37-14-73 0z" fill={TEAL} />
+        <path d="M56 63q35-12 70-1" fill="none" />
+        <path d="M70 48l6-6 6 6-6 6zM90 45l6-6 6 6-6 6zM109 48l6-6 5 6-5 6z" fill={YELLOW} stroke="none" />
+        <path
+          d="M55 106q-2 32 12 48 8 24 23 38 15-14 23-38 14-16 12-48-9 12-18 8-17-7-34 0-9 4-18-8z"
+          fill={SILVER}
+        />
+        <path d="M80 154q3 14 7 21M100 154q-3 12-6 18" fill="none" strokeWidth="2.5" />
+      </>
+    ),
+    over: (
+      <>
+        <path d={WRINKLES} fill="none" strokeWidth="2.5" />
+        <circle cx="90" cy="79" r="4" fill={RED} stroke="none" />
       </>
     )
   },
-  bhootni: {
-    skin: MIST,
-    sleeve: SHEET,
+  barajyai: {
+    skin: '#d79c70',
+    sleeve: MAGENTA,
     rx: 35,
-    behind: (
-      <path d="M50 58q-26 40-18 112l12-10 6 16 12-12h56l12 12 6-16 12 10q8-72-18-112z" fill={SILVER} />
-    ),
-    body: (
-      <>
-        <path d={SHOULDERS} fill={SHEET} />
-        <path d="M56 204v-12M78 204v-18M102 204v-18M124 204v-12" fill="none" strokeWidth="2.5" />
-      </>
-    ),
+    size: 0.94,
+    behind: <path d="M38 156q-10-128 52-130 62 2 52 130z" fill={MAGENTA} />,
+    body: <Sari blouse={MAGENTA} drape={BONE} trim={YELLOW} />,
     hair: (
       <>
-        {SOCKETS}
-        <path d="M53 100q-10-62 37-64 47 2 37 64-3-28-35-46-32 12-39 46z" fill={SILVER} />
+        <path d="M54 92q-6-50 36-52 42 2 36 52-6-26-36-36-30 10-36 36z" fill={SILVER} />
+        <path d="M43 98q-4-66 47-68 51 2 47 68" fill="none" stroke={YELLOW} strokeWidth="5" />
+      </>
+    ),
+    over: (
+      <>
+        <Glasses />
+        <path d="M66 115q5 4 10 1M104 116q5 3 10-1" fill="none" strokeWidth="2.5" />
+        <circle cx="90" cy="68" r="4" fill={RED} stroke="none" />
       </>
     )
   }
