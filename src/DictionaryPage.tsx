@@ -1,10 +1,10 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Header } from './components/Header.tsx';
 import { GlossaryRow } from './components/GlossaryRow.tsx';
 import { Ledge, Mascot, type MascotWho } from './components/Mascot.tsx';
 import { You } from './components/You.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
-import { buildGlossary, matchesGlossaryQuery, type Gender, type SectionId } from './kinship/index.ts';
+import { buildGlossary, searchGlossary, type Gender, type SectionId } from './kinship/index.ts';
 import { useRouter } from './router.tsx';
 import { parseUrlState, serializeUrlState } from './utils/urlState.ts';
 
@@ -24,25 +24,43 @@ const SECTION_CAST: Record<SectionId, MascotWho> = {
   husband: 'jwain'
 };
 
+function searchFor(speaker: Gender | null, query: string): string {
+  const params = new URLSearchParams(serializeUrlState({ speaker, chain: [], answers: {} }));
+  if (query !== '') params.set('q', query);
+  const text = params.toString();
+  return text ? `?${text}` : '';
+}
+
 export function DictionaryPage() {
   const { route, navigate } = useRouter();
   const speaker = useMemo(() => parseUrlState(route.search).state.speaker, [route.search]);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => new URLSearchParams(route.search).get('q') ?? '');
+  const inputRef = useRef<HTMLInputElement>(null);
   const search = useDeferredValue(query.trim());
 
-  function handleSpeakerChange(next: Gender) {
-    const params = serializeUrlState({ speaker: next, chain: [], answers: {} });
-    navigate('dictionary', params, { scrollTop: false, replace: true });
+  // Keeps the search in the address, so it can be shared and Back returns to it. Waits for a pause,
+  // since Safari refuses too many address changes in a row.
+  const wanted = searchFor(speaker, query.trim());
+  useEffect(() => {
+    if (wanted === searchFor(speaker, new URLSearchParams(route.search).get('q') ?? '')) return;
+    const timer = window.setTimeout(
+      () => navigate('dictionary', wanted, { scrollTop: false, replace: true }),
+      300
+    );
+    return () => window.clearTimeout(timer);
+  }, [navigate, route.search, speaker, wanted]);
+
+  function handleSpeakerChange(next: Gender | null) {
+    navigate('dictionary', searchFor(next, query.trim()), { scrollTop: false, replace: true });
   }
 
-  const sections = GLOSSARY.map((section) => ({
+  const forSpeaker = GLOSSARY.map((section) => ({
     ...section,
     entries: section.entries.filter(
-      (entry) =>
-        (speaker === null || !entry.speaker || entry.speaker === speaker) &&
-        (search === '' || matchesGlossaryQuery(entry, search))
+      (entry) => speaker === null || !entry.speaker || entry.speaker === speaker
     )
-  })).filter((section) => section.entries.length > 0);
+  }));
+  const sections = search === '' ? forSpeaker : searchGlossary(forSpeaker, search);
 
   const count = sections.reduce((sum, section) => sum + section.entries.length, 0);
   const audience = speaker === null ? '' : speaker === 'm' ? ' for a man' : ' for a woman';
@@ -71,9 +89,18 @@ export function DictionaryPage() {
           <p className="dictionary-count" role="status">
             {count} {count === 1 ? 'relation' : 'relations'}
             {audience}
+            {speaker !== null ? (
+              <>
+                {'. '}
+                <button type="button" className="text-btn" onClick={() => handleSpeakerChange(null)}>
+                  Show all
+                </button>
+              </>
+            ) : null}
           </p>
           <input
             id="dictionary-query"
+            ref={inputRef}
             type="search"
             autoComplete="off"
             spellCheck={false}
@@ -91,7 +118,11 @@ export function DictionaryPage() {
               No relation matches “{search}”{audience}. Try the English word, or build the relation
               step by step.
             </p>
-            <button type="button" className="pill-primary" onClick={() => setQuery('')}>
+            <button type="button" className="pill-primary" onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
+            >
               Clear search
             </button>
           </div>

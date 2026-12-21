@@ -31,7 +31,7 @@ const SECTION_TITLES: readonly { id: SectionId; title: string }[] = [
   { id: 'cousins', title: 'Cousins' },
   { id: 'siblings', title: 'Siblings’ families' },
   { id: 'grandchildren', title: 'Children’s families' },
-  { id: 'spouse', title: 'Husband’s or wife’s parents' },
+  { id: 'spouse', title: 'Husband’s or wife’s elders' },
   { id: 'wife', title: 'Wife’s side' },
   { id: 'husband', title: 'Husband’s side' }
 ];
@@ -102,27 +102,4 @@ export function buildGlossary(): GlossarySection[] {
     title,
     entries: bySection.get(id)!
   }));
-}
-
-function normalize(text: string): string {
-  return text.toLowerCase().normalize('NFC').replace(/[’']/g, '').replace(/-/g, ' ');
-}
-
-/** True when every search word appears somewhere in the entry. */
-export function matchesGlossaryQuery(entry: GlossaryEntry, query: string): boolean {
-  const haystack = normalize(
-    [
-      entry.relation,
-      entry.keywords,
-      ...entry.words.flatMap((w) => [
-        w.devanagari,
-        w.roman,
-        ...(w.address ?? []).flatMap((a) => [a.devanagari, a.roman]),
-        w.description?.devanagari ?? '',
-        w.description?.roman ?? '',
-        ...(w.variants ?? []).flatMap((v) => [v.devanagari, v.roman])
-      ])
-    ].join(' ')
-  );
-  return normalize(query).split(/\s+/).every((part) => haystack.includes(part));
 }

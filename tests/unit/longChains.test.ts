@@ -60,7 +60,7 @@ describe('chains longer than 4 steps and cousins inside a chain', () => {
   });
 
   it('never asks a question when no answer leads to a word', () => {
-    expect(resolveRelation(['shriman', 'buba', 'chhori', 'chhora', 'shrimati'], 'f').kind).toBe('uncovered');
+    expect(resolveRelation(['buba', 'chhori', 'chhora', 'chhora'], 'm').kind).toBe('uncovered');
   });
 
   it.each<Gender>(['m', 'f'])('sampled 5 to 8 step chains are always safe, speaker=%s', (speaker) => {
@@ -91,5 +91,11 @@ describe('chains longer than 4 steps and cousins inside a chain', () => {
         expect(result.term.reason).not.toMatch(/undefined|_/);
       }
     }
+  });
+
+  it('asks about a sister once when her age changes nothing', () => {
+    const result = resolveRelation(['dai', 'shrimati', 'buba', 'chhori'], 'm');
+    if (result.kind !== 'question' || result.question.kind !== 'person') throw new Error(result.kind);
+    expect(result.question.options.map((o) => o.label)).toEqual(['Your elder brother’s wife', 'A sister']);
   });
 });

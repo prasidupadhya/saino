@@ -34,7 +34,7 @@ export { resolveRelation } from './resolve.ts';
 export {
   buildGlossary,
   callBacksOf,
-  matchesGlossaryQuery,
   type GlossaryEntry,
   type GlossarySection
 } from './glossary.ts';
+export { matchesGlossaryQuery, searchGlossary } from './search.ts';

@@ -76,3 +76,27 @@ for (const width of [360, 768, 1440]) {
     await page.screenshot({ path: `tmp/screenshots/long-chain-${width}.png`, fullPage: true, animations: 'disabled' });
   });
 }
+
+test('a search is in the address, so Back and shared links return to it', async ({ page }) => {
+  await page.goto('/dictionary');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('vauju');
+  await expect(page).toHaveURL(/\/dictionary\?q=vauju$/);
+  await page.locator('[data-entry="bhauju"] a').click();
+  await expect(page.getByTestId('result-devanagari')).toHaveText('भाउजू');
+  await page.goBack();
+  await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('vauju');
+  await expect(page.locator('[data-entry]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Woman', exact: true }).click();
+  await expect(page).toHaveURL(/\/dictionary\?me=f&q=vauju$/);
+});
+
+test('a picked man or woman can be cleared, and a neutral row does not pick one', async ({ page }) => {
+  await page.goto('/dictionary');
+  const all = await page.locator('[data-entry]').count();
+  await page.getByRole('button', { name: 'Man', exact: true }).click();
+  expect(await page.locator('[data-entry]').count()).toBeLessThan(all);
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await expect(page.locator('[data-entry]')).toHaveCount(all);
+  await page.locator('[data-entry="ama"] a').click();
+  await expect(page).toHaveURL(/\/\?c=ama$/);
+});

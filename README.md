@@ -14,7 +14,7 @@ Try it at [nepalisaino.vercel.app](https://nepalisaino.vercel.app).
 - Answer a single follow-up question when a chain depends on age or loops back to you.
 - Treat cousins as brothers and sisters in longer chains, such as a cousin's husband, and mark those words as worked out.
 - Say plainly when a chain is not covered.
-- Search every word on the dictionary page, filtered for a man or a woman.
+- Search every word on the dictionary page, filtered for a man or a woman. Common spellings all work, such as `fupu`, `kaaka`, `भाई` and "mother in law".
 - Share a link that opens the same chain directly.
 - Hear small sounds with each tap and animation, with a button to turn them off.
 - Play a 10 question quiz, then send a challenge link so a friend gets the same questions.

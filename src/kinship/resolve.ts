@@ -185,6 +185,25 @@ function outlook(chain: readonly StepId[], speaker: Gender | null, answers: Answ
   }
 }
 
+/** "Her elder sister" and "her younger sister" become "her sister" when both lead to the same place. */
+function mergeAges(
+  question: PersonQuestion,
+  chain: readonly StepId[],
+  speaker: Gender | null,
+  answers: Answers
+): PersonQuestion {
+  const { position, options } = question;
+  const [same, older, younger] = options;
+  if (!same || !older || !younger) return question;
+  const [ifOlder, ifYounger] = [older, younger].map(({ value }) =>
+    outlook(chain, speaker, { ...answers, [position]: value })
+  );
+  if (ifOlder !== ifYounger) return question;
+  // Keeps the one already picked, so it still shows as pressed.
+  const { value } = answers[position] === 'younger' ? younger : older;
+  return { ...question, options: [same, { value, label: older.label.replace('Elder ', 'A ') }] };
+}
+
 /**
  * Finds the word for a chain. Questions that cannot help are skipped: ones where no answer leads
  * to a word, and ones where every answer leads to the same word.
@@ -195,6 +214,10 @@ export function resolveRelation(
   answers: Answers = {}
 ): Result {
   const result = resolveOnce(chain, speaker, answers);
+  if (result.kind === 'resolved' || result.kind === 'self') {
+    const answered = result.answered.map((q) => mergeAges(q, chain, speaker, answers));
+    return { ...result, answered };
+  }
   if (result.kind !== 'question') return result;
   const { question } = result;
 
@@ -215,7 +238,9 @@ export function resolveRelation(
   const outlooks = options.map(({ value }) =>
     outlook(chain, speaker, { ...answers, [position]: value })
   );
-  if (new Set(outlooks).size > 1) return result;
+  if (new Set(outlooks).size > 1) {
+    return { kind: 'question', question: mergeAges(question, chain, speaker, answers) };
+  }
   return first.kind === 'resolved'
     ? { ...first, answered: first.answered.filter((q) => q.position !== position) }
     : first;

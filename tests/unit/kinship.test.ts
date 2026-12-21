@@ -660,8 +660,48 @@ describe('Nepali kinship known answers and review regression tests', () => {
       nanda: 'बहिनी / name',
       nandebhai: 'भाइ',
       spouse_brother_son_f: 'छोरा / name',
-      spouse_brother_daughter_f: 'छोरी / name'
+      spouse_brother_daughter_f: 'छोरी / name',
+      bhatija_wife: 'बुहारी',
+      bhatiji_husband: 'ज्वाइँ',
+      bhanja_wife: 'बुहारी',
+      bhanji_husband: 'ज्वाइँ',
+      bhada_wife: 'बुहारी',
+      bhadai_husband: 'ज्वाइँ',
+      wife_brother_son_wife: 'बुहारी',
+      wife_brother_daughter_husband: 'ज्वाइँ',
+      husband_brother_son_wife: 'बुहारी',
+      husband_brother_daughter_husband: 'ज्वाइँ',
+      husband_sister_son_wife: 'बुहारी',
+      husband_sister_daughter_husband: 'ज्वाइँ'
     });
+  });
+
+  // Rana 2005 tables 7, 26 and 29, Sinha 2012 table 19, van Driem 2019 and the Nepal Academy dictionary.
+  it.each([
+    ['shriman.buba.dai', 'f', 'ठूलोबुबाससुरा', 'भतिजाबुहारी'],
+    ['shriman.buba.dai.shrimati', 'f', 'ठूलीआमासासू', 'भतिजाबुहारी'],
+    ['shrimati.buba.bhai', 'm', 'काकाससुरा', 'भतिजीज्वाइँ'],
+    ['shrimati.buba.bhai.shrimati', 'm', 'काकीसासू', 'भतिजीज्वाइँ'],
+    ['shriman.buba.didi', 'f', 'फुपूसासू', 'भदाबुहारी'],
+    ['shrimati.buba.bahini', 'm', 'फुपूसासू', 'भदेनीज्वाइँ'],
+    ['shriman.buba.didi.shriman', 'f', 'फुपाजुससुरा', 'भदाबुहारी'],
+    ['shriman.ama.dai', 'f', 'मामाससुरा', 'भान्जीबुहारी'],
+    ['shrimati.ama.bhai', 'm', 'मामाससुरा', 'भान्जीज्वाइँ'],
+    ['shriman.ama.dai.shrimati', 'f', 'माइजूसासू', 'भान्जीबुहारी'],
+    ['shrimati.ama.didi', 'm', 'ठूलीआमासासू', 'ज्वाइँ'],
+    ['shriman.ama.bahini', 'f', 'सानीआमासासू', 'बुहारी'],
+    ['shriman.ama.bahini.shriman', 'f', 'सानोबुबाससुरा', 'बुहारी'],
+    ['didi.chhora.shrimati', 'm', 'भान्जीबुहारी', 'मामाससुरा'],
+    ['bahini.chhori.shriman', 'm', 'भान्जीज्वाइँ', 'मामाससुरा'],
+    ['dai.chhora.shrimati', 'm', 'भतिजाबुहारी', 'काकाससुरा'],
+    ['bhai.chhori.shriman', 'm', 'भतिजीज्वाइँ', 'ठूलोबुबाससुरा'],
+    ['dai.chhora.shrimati', 'f', 'भदाबुहारी', 'फुपूसासू'],
+    ['didi.chhora.shrimati', 'f', 'बुहारी', 'सानीआमासासू'],
+    ['shriman.didi.chhori.shriman', 'f', 'भान्जीज्वाइँ', 'माइजूसासू']
+  ] as const)('%s for %s is %s, who calls back %s', (path, speaker, word, back) => {
+    const result = resolveRelation(path.split('.') as StepId[], speaker);
+    if (result.kind !== 'resolved' || result.callback.kind !== 'resolved') throw new Error(result.kind);
+    expect([result.term.devanagari, result.callback.term.devanagari]).toEqual([word, back]);
   });
 
   it('only offers a name next to a spoken word', () => {

@@ -5,6 +5,7 @@ import {
   isValidChain,
   matchesGlossaryQuery,
   resolveRelation,
+  searchGlossary,
   TERMS
 } from '../../src/kinship/index.ts';
 import { parseUrlState, serializeUrlState } from '../../src/utils/urlState.ts';
@@ -65,5 +66,32 @@ describe('dictionary', () => {
     expect(find("wife's elder brother")).toContain('jethan');
     expect(find('cousin')).toHaveLength(12);
     expect(find('zzz')).toEqual([]);
+  });
+
+  it.each([
+    ['kaaka', 'काका'],
+    ['fupu', 'फुपू'],
+    ['फुपु', 'फुपू'],
+    ['vauju', 'भाउजू'],
+    ['aama', 'आमा'],
+    ['xora', 'छोरा'],
+    ['chori', 'छोरी'],
+    ['भाई', 'भाइ'],
+    ['दाई', 'दाइ'],
+    ['श्रीमान', 'श्रीमान्'],
+    ['ठुलो बुवा', 'ठूलोबुबा'],
+    ['thulo buba', 'ठूलोबुबा'],
+    ['mausi', 'ठूलीआमा'],
+    ['mom', 'आमा'],
+    ['big brother', 'दाइ'],
+    ['mother in law', 'सासू'],
+    ['son in law', 'ज्वाइँ'],
+    ['mama sasura', 'मामाससुरा']
+  ])('searching %s puts %s first', (query, word) => {
+    expect(searchGlossary(buildGlossary(), query)[0]?.entries[0]?.words[0]?.devanagari).toBe(word);
+  });
+
+  it('keeps in-law searches to that in-law', () => {
+    expect(entries.filter((e) => matchesGlossaryQuery(e, 'son in law')).map((e) => e.id)).toEqual(['jwain']);
   });
 });

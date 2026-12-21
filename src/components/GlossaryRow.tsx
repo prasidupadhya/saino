@@ -1,5 +1,6 @@
 import {
   adaptChain,
+  STEPS,
   type Gender,
   type GlossaryEntry,
   type ReviewStatus,
@@ -55,9 +56,10 @@ export function GlossaryRow({
   speaker: Gender | null;
 }) {
   const [first] = entry.words;
-  const linkSpeaker: Gender = entry.speaker ?? speaker ?? 'm';
-  // Adapt step-0 spouse so Mother-in-law / Father-in-law / Spouse's grandparents never open broken links.
-  const linkChain = adaptChain(entry.chain, linkSpeaker);
+  // Only a husband or wife has to know who is asking. Everyone else opens without picking for them.
+  const startsWithSpouse = STEPS[entry.chain[0]!].group === 'spouse';
+  const linkSpeaker = entry.speaker ?? speaker ?? (startsWithSpouse ? 'm' : null);
+  const linkChain = linkSpeaker ? adaptChain(entry.chain, linkSpeaker) : entry.chain;
   const linkSearch = serializeUrlState({
     speaker: linkSpeaker,
     chain: linkChain,

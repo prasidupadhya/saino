@@ -58,6 +58,7 @@ const WORDS = {
   bahini: {
     section: 'home', chains: ['bahini'],
     relationLabel: 'Younger sister',
+    search: 'baini',
     devanagari: 'बहिनी', roman: 'bahini',
     reason: 'Nepali splits sisters by age, so a sister younger than you is called bahini.',
     sources: [...ALL_SOURCES, 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
@@ -112,7 +113,7 @@ const WORDS = {
   hajurbuba: {
     section: 'grandparents', chains: ['P.buba'],
     relationLabel: 'Grandfather',
-    search: 'grandpa',
+    search: 'grandpa hajurba हजुरबा',
     devanagari: 'हजुरबुबा', roman: 'hajurbuba',
     variants: [
       { devanagari: 'हजुरबुवा', roman: 'hajurbuwa' },
@@ -224,7 +225,7 @@ const WORDS = {
   thulobuba_paternal: {
     section: 'father', chains: ['buba.dai'],
     relationLabel: 'Father’s elder brother',
-    search: 'uncle',
+    search: 'uncle thuloba thulba',
     devanagari: 'ठूलोबुबा', roman: 'thulobuba',
     variants: [
       { devanagari: 'ठूलोबुवा', roman: 'thulobuwa' },
@@ -238,7 +239,7 @@ const WORDS = {
   thuliama_paternal: {
     section: 'father', chains: ['buba.dai.shrimati'],
     relationLabel: 'Father’s elder brother’s wife',
-    search: 'aunt aunty',
+    search: 'aunt',
     devanagari: 'ठूलीआमा', roman: 'thuliama',
     variants: [
       { devanagari: 'ठुलीमा', roman: 'thulima', note: 'Omniglot' },
@@ -260,7 +261,7 @@ const WORDS = {
   kaki: {
     section: 'father', chains: ['buba.bhai.shrimati'],
     relationLabel: 'Father’s younger brother’s wife',
-    search: 'aunt aunty',
+    search: 'aunt',
     devanagari: 'काकी', roman: 'kaki',
     variants: [{ devanagari: 'कान्छीआमा', roman: 'kanchhiama', note: 'by birth order' }],
     reason: 'Your kaka’s wife takes the matching feminine word kaki.',
@@ -269,7 +270,7 @@ const WORDS = {
   phupu: {
     section: 'father', chains: ['buba.Si'],
     relationLabel: 'Father’s sister',
-    search: 'aunt aunty',
+    search: 'aunt',
     devanagari: 'फुपू', roman: 'phupu',
     reason: 'Your father’s sister is always called phupu, whether she is older or younger than your father.',
     sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'nepalayak']
@@ -296,7 +297,7 @@ const WORDS = {
   maiju: {
     section: 'mother', chains: ['ama.Br.shrimati'],
     relationLabel: 'Mother’s brother’s wife',
-    search: 'aunt aunty',
+    search: 'aunt',
     devanagari: 'माइजू', roman: 'maiju',
     variants: [{ devanagari: 'मामी', roman: 'mami', note: 'Bamsawali' }],
     reason: 'Your mama’s wife is called maiju on the maternal side.',
@@ -305,7 +306,7 @@ const WORDS = {
   thuliama_maternal: {
     section: 'mother', chains: ['ama.didi'],
     relationLabel: 'Mother’s elder sister',
-    search: 'aunt aunty',
+    search: 'aunt mausi mousi',
     devanagari: 'ठूलीआमा', roman: 'thuliama',
     variants: [
       { devanagari: 'ठूलीमा', roman: 'thulima' },
@@ -317,7 +318,7 @@ const WORDS = {
   thulobuba_maternal: {
     section: 'mother', chains: ['ama.didi.shriman'],
     relationLabel: 'Mother’s elder sister’s husband',
-    search: 'uncle',
+    search: 'uncle thuloba thulba',
     devanagari: 'ठूलोबुबा', roman: 'thulobuba',
     variants: [
       { devanagari: 'ठूलोबुवा', roman: 'thulobuwa' },
@@ -329,7 +330,7 @@ const WORDS = {
   saniama: {
     section: 'mother', chains: ['ama.bahini'],
     relationLabel: 'Mother’s younger sister',
-    search: 'aunt aunty',
+    search: 'aunt mausi mousi',
     devanagari: 'सानीआमा', roman: 'saniama',
     variants: [
       { devanagari: 'सानीमा', roman: 'sanima', note: 'Omniglot, Nepalansh' },
@@ -341,7 +342,7 @@ const WORDS = {
   sanobuba: {
     section: 'mother', chains: ['ama.bahini.shriman'],
     relationLabel: 'Mother’s younger sister’s husband',
-    search: 'uncle',
+    search: 'uncle sanoba',
     devanagari: 'सानोबुबा', roman: 'sanobuba',
     variants: [
       { devanagari: 'सानाबा', roman: 'sanaba', note: 'Nepal Academy, Omniglot, Gautam' },
@@ -373,7 +374,7 @@ const WORDS = {
   bhinaju: {
     section: 'siblings', chains: ['didi.shriman'],
     relationLabel: 'Elder sister’s husband',
-    search: 'brother-in-law',
+    search: 'brother-in-law bhena',
     devanagari: 'भिनाजु', roman: 'bhinaju',
     reason: 'An elder sister’s husband receives the respectful brother-in-law title bhinaju.',
     sources: [...ALL_SOURCES, 'academy', 'turner-1931', 'van-driem-2019', 'peace-corps', 'prasain-2007', 'nepalayak']
@@ -419,7 +420,7 @@ const WORDS = {
     section: 'siblings', chains: ['Si.chhora'],
     speaker: 'm',
     relationLabel: 'Sister’s son',
-    search: 'nephew',
+    search: 'nephew bhanij',
     devanagari: 'भान्जा', roman: 'bhanja',
     variants: [
       { devanagari: 'भान्जो', roman: 'bhanjo', note: 'Omniglot' },
@@ -479,6 +480,87 @@ const WORDS = {
     sources: ['bamsawali', 'nepalgo', 'sinha-2012', 'gautam-2026', 'van-driem-2019'],
     reviewStatus: 'disputed',
     reviewNote: 'Bamsawali, Nepalgo, van Driem, Sinha and Gautam say a woman uses छोरी (chhori). Omniglot, Naatri and Nepalansh list भान्जी (bhanji) for everyone, and Rana lists भतिजी (bhatiji) for a woman.'
+  },
+  bhatija_wife: {
+    section: 'siblings', chains: ['Br.chhora.shrimati'],
+    speaker: 'm',
+    relationLabel: 'Brother’s son’s wife',
+    devanagari: 'भतिजाबुहारी', roman: 'bhatijabuhari',
+    address: [{ devanagari: 'बुहारी', roman: 'buhari' }],
+    variants: [{ devanagari: 'भतिजी बुहारी', roman: 'bhatiji buhari', note: 'van Driem' }],
+    reason: 'She is married to your bhatija, so she is a buhari like your son’s wife. Bhatija in front shows which one.',
+    sources: ['academy', 'rana-2005', 'sinha-2012', 'van-driem-2019']
+  },
+  bhatiji_husband: {
+    section: 'siblings', chains: ['Br.chhori.shriman'],
+    speaker: 'm',
+    relationLabel: 'Brother’s daughter’s husband',
+    devanagari: 'भतिजीज्वाइँ', roman: 'bhatijijwain',
+    address: [{ devanagari: 'ज्वाइँ', roman: 'jwain' }],
+    reason: 'He is married to your bhatiji, so he is a jwain like your daughter’s husband. Bhatiji in front shows which one.',
+    sources: ['academy', 'rana-2005', 'sinha-2012', 'van-driem-2019']
+  },
+  bhanja_wife: {
+    section: 'siblings', chains: ['Si.chhora.shrimati'],
+    speaker: 'm',
+    relationLabel: 'Sister’s son’s wife',
+    devanagari: 'भान्जीबुहारी', roman: 'bhanjibuhari',
+    address: [{ devanagari: 'बुहारी', roman: 'buhari' }],
+    variants: [{ devanagari: 'भान्जाबुहारी', roman: 'bhanjabuhari', note: 'Sinha' }, { devanagari: 'भान्जे बुहारी', roman: 'bhanje buhari', note: 'van Driem' }],
+    reason: 'She is married to your bhanja, so she is a buhari. The word starts with bhanji, not bhanja.',
+    sources: ['academy', 'rana-2005', 'sinha-2012', 'van-driem-2019']
+  },
+  bhanji_husband: {
+    section: 'siblings', chains: ['Si.chhori.shriman'],
+    speaker: 'm',
+    relationLabel: 'Sister’s daughter’s husband',
+    devanagari: 'भान्जीज्वाइँ', roman: 'bhanjijwain',
+    address: [{ devanagari: 'ज्वाइँ', roman: 'jwain' }],
+    variants: [{ devanagari: 'भान्जेज्वाइँ', roman: 'bhanjejwain', note: 'Nepal Academy, van Driem' }],
+    reason: 'He is married to your bhanji, so he is a jwain like your daughter’s husband. Bhanji in front shows which one.',
+    sources: ['academy', 'rana-2005', 'sinha-2012', 'van-driem-2019']
+  },
+  bhada_wife: {
+    section: 'siblings', chains: ['Br.chhora.shrimati'],
+    speaker: 'f',
+    relationLabel: 'Brother’s son’s wife',
+    devanagari: 'भदाबुहारी', roman: 'bhadabuhari',
+    address: [{ devanagari: 'बुहारी', roman: 'buhari' }],
+    variants: [{ devanagari: 'भदाहा बुहारी', roman: 'bhadaha buhari', note: 'van Driem' }],
+    reason: 'She is married to your bhada, so she is a buhari like your son’s wife. Bhada in front shows which one.',
+    sources: ['rana-2005', 'academy', 'van-driem-2019']
+  },
+  bhadai_husband: {
+    section: 'siblings', chains: ['Br.chhori.shriman'],
+    speaker: 'f',
+    relationLabel: 'Brother’s daughter’s husband',
+    devanagari: 'भदेनीज्वाइँ', roman: 'bhadenijwain',
+    address: [{ devanagari: 'ज्वाइँ', roman: 'jwain' }],
+    variants: [{ devanagari: 'भदाहा जुवाइँ', roman: 'bhadaha juwain', note: 'van Driem' }],
+    reason: 'He is married to your bhadai (also said bhadeni), so he is a jwain like your daughter’s husband.',
+    sources: ['rana-2005', 'van-driem-2019'],
+    reviewStatus: 'disputed',
+    reviewNote: 'Both sources join a word for the niece with jwain, but not the same one. Rana lists भदेनीज्वाइँ (bhadenijwain) and van Driem lists भदाहा जुवाइँ (bhadaha juwain).'
+  },
+  sister_son_wife_f: {
+    section: 'siblings', chains: ['Si.chhora.shrimati'],
+    speaker: 'f',
+    relationLabel: 'Sister’s son’s wife',
+    devanagari: 'बुहारी', roman: 'buhari',
+    reason: 'A woman calls her sister’s son chhora, like her own son, so his wife is her buhari.',
+    sources: ['van-driem-2019'],
+    reviewStatus: 'disputed',
+    reviewNote: 'Van Driem says a woman uses बुहारी (buhari), as for her own son’s wife. Rana lists भतिजाबुहारी (bhatijabuhari), and the Nepal Academy dictionary has भान्जीबुहारी (bhanjibuhari) for any sister’s daughter-in-law.'
+  },
+  sister_daughter_husband_f: {
+    section: 'siblings', chains: ['Si.chhori.shriman'],
+    speaker: 'f',
+    relationLabel: 'Sister’s daughter’s husband',
+    devanagari: 'ज्वाइँ', roman: 'jwain',
+    reason: 'A woman calls her sister’s daughter chhori, like her own daughter, so the husband is her jwain.',
+    sources: ['van-driem-2019'],
+    reviewStatus: 'disputed',
+    reviewNote: 'Van Driem says a woman uses जुवाइँ (juwain), as for her own daughter’s husband. Rana lists भतिजीज्वाइँ (bhatijijwain), and the Nepal Academy dictionary has भान्जीज्वाइँ (bhanjijwain) for any bhanji’s husband.'
   },
   sibling_grandson: {
     section: 'siblings', chains: ['Br.C.chhora'],
@@ -694,6 +776,111 @@ const WORDS = {
     reviewStatus: 'inferred',
     reviewNote: 'Rana lists बुढीसासू (budhisasu) and Sinha lists बोजुसासू (bojusasu). That you say the plain grandparent word to their face is our inference.'
   },
+  spouse_father_elder_brother: {
+    section: 'spouse', chains: ['Sp.buba.dai'],
+    relationLabel: 'Spouse’s father’s elder brother',
+    search: 'uncle',
+    devanagari: 'ठूलोबुबाससुरा', roman: 'thulobubasasura',
+    variants: [{ devanagari: 'जेठो ससुरा', roman: 'jetho sasura', note: 'van Driem' }],
+    reason: 'Your spouse calls him thulobuba. Adding sasura (father-in-law) shows he is your spouse’s side.',
+    sources: ['rana-2005', 'sinha-2012']
+  },
+  spouse_father_elder_brother_wife: {
+    section: 'spouse', chains: ['Sp.buba.dai.shrimati'],
+    relationLabel: 'Spouse’s father’s elder brother’s wife',
+    search: 'aunt',
+    devanagari: 'ठूलीआमासासू', roman: 'thuliamasasu',
+    reason: 'Your spouse calls her thuliama. Adding sasu (mother-in-law) shows she is your spouse’s side.',
+    sources: ['rana-2005', 'sinha-2012']
+  },
+  kaka_sasura: {
+    section: 'spouse', chains: ['Sp.buba.bhai'],
+    relationLabel: 'Spouse’s father’s younger brother',
+    search: 'uncle',
+    devanagari: 'काकाससुरा', roman: 'kakasasura',
+    variants: [{ devanagari: 'कान्छा ससुरा', roman: 'kanchha sasura', note: 'Sinha' }],
+    reason: 'Your spouse calls him kaka. Adding sasura (father-in-law) shows he is your spouse’s side.',
+    sources: ['rana-2005', 'sinha-2012']
+  },
+  kaki_sasu: {
+    section: 'spouse', chains: ['Sp.buba.bhai.shrimati'],
+    relationLabel: 'Spouse’s father’s younger brother’s wife',
+    search: 'aunt',
+    devanagari: 'काकीसासू', roman: 'kakisasu',
+    variants: [{ devanagari: 'कान्छी सासू', roman: 'kanchhi sasu', note: 'Sinha' }],
+    reason: 'Your spouse calls her kaki. Adding sasu (mother-in-law) shows she is your spouse’s side.',
+    sources: ['rana-2005', 'sinha-2012']
+  },
+  phupu_sasu: {
+    section: 'spouse', chains: ['Sp.buba.Si'],
+    relationLabel: 'Spouse’s father’s sister',
+    search: 'aunt',
+    devanagari: 'फुपूसासू', roman: 'phupusasu',
+    reason: 'Your spouse calls her phupu. Adding sasu (mother-in-law) shows she is your spouse’s side.',
+    sources: ['academy', 'rana-2005', 'sinha-2012']
+  },
+  phupaju_sasura: {
+    section: 'spouse', chains: ['Sp.buba.Si.shriman'],
+    relationLabel: 'Spouse’s father’s sister’s husband',
+    search: 'uncle',
+    devanagari: 'फुपाजुससुरा', roman: 'phupajusasura',
+    reason: 'Your spouse calls him phupaju. Adding sasura (father-in-law) shows he is your spouse’s side.',
+    sources: ['rana-2005', 'sinha-2012']
+  },
+  mama_sasura: {
+    section: 'spouse', chains: ['Sp.ama.Br'],
+    relationLabel: 'Spouse’s mother’s brother',
+    search: 'uncle',
+    devanagari: 'मामाससुरा', roman: 'mamasasura',
+    reason: 'Your spouse calls him mama. Adding sasura (father-in-law) shows he is your spouse’s side.',
+    sources: ['academy', 'rana-2005', 'sinha-2012']
+  },
+  maiju_sasu: {
+    section: 'spouse', chains: ['Sp.ama.Br.shrimati'],
+    relationLabel: 'Spouse’s mother’s brother’s wife',
+    search: 'aunt',
+    devanagari: 'माइजूसासू', roman: 'maijusasu',
+    variants: [{ devanagari: 'मामासासू', roman: 'mamasasu', note: 'Nepal Academy' }],
+    reason: 'Your spouse calls her maiju. Adding sasu (mother-in-law) shows she is your spouse’s side.',
+    sources: ['academy', 'rana-2005', 'sinha-2012']
+  },
+  spouse_mother_elder_sister: {
+    section: 'spouse', chains: ['Sp.ama.didi'],
+    relationLabel: 'Spouse’s mother’s elder sister',
+    search: 'aunt',
+    devanagari: 'ठूलीआमासासू', roman: 'thuliamasasu',
+    reason: 'Your spouse calls her thuliama. Adding sasu (mother-in-law) shows she is your spouse’s side.',
+    sources: ['rana-2005'],
+    reviewStatus: 'single-source',
+    reviewNote: 'Rana lists ठूलीआमासासू (thuliamasasu). Sinha uses सानीमासासू (sanimasasu) for both the elder and the younger sister.'
+  },
+  spouse_mother_elder_sister_husband: {
+    section: 'spouse', chains: ['Sp.ama.didi.shriman'],
+    relationLabel: 'Spouse’s mother’s elder sister’s husband',
+    search: 'uncle',
+    devanagari: 'ठूलोबुबाससुरा', roman: 'thulobubasasura',
+    reason: 'Your spouse calls him thulobuba. Adding sasura (father-in-law) shows he is your spouse’s side.',
+    sources: ['rana-2005'],
+    reviewStatus: 'single-source',
+    reviewNote: 'Rana lists ठूलोबुबाससुरा (thulobubasasura). Sinha uses सानोबुबाससुरा (sanobubasasura) for the husbands of both sisters.'
+  },
+  saniama_sasu: {
+    section: 'spouse', chains: ['Sp.ama.bahini'],
+    relationLabel: 'Spouse’s mother’s younger sister',
+    search: 'aunt',
+    devanagari: 'सानीआमासासू', roman: 'saniamasasu',
+    variants: [{ devanagari: 'सानीमासासू', roman: 'sanimasasu', note: 'Rana, Sinha' }],
+    reason: 'Your spouse calls her saniama. Adding sasu (mother-in-law) shows she is your spouse’s side.',
+    sources: ['rana-2005', 'sinha-2012']
+  },
+  sanobuba_sasura: {
+    section: 'spouse', chains: ['Sp.ama.bahini.shriman'],
+    relationLabel: 'Spouse’s mother’s younger sister’s husband',
+    search: 'uncle',
+    devanagari: 'सानोबुबाससुरा', roman: 'sanobubasasura',
+    reason: 'Your spouse calls him sanobuba. Adding sasura (father-in-law) shows he is your spouse’s side.',
+    sources: ['rana-2005', 'sinha-2012']
+  },
 
   // Wife’s side
   jethan: {
@@ -760,7 +947,7 @@ const WORDS = {
     section: 'wife', chains: ['shrimati.didi.shriman'],
     speaker: 'm',
     relationLabel: 'Wife’s elder sister’s husband',
-    search: 'brother-in-law',
+    search: 'brother-in-law co-brother',
     devanagari: 'साढुदाइ', roman: 'sadhu-dai',
     address: [{ devanagari: 'दाइ', roman: 'dai' }],
     variants: [
@@ -784,7 +971,7 @@ const WORDS = {
     section: 'wife', chains: ['shrimati.bahini.shriman'],
     speaker: 'm',
     relationLabel: 'Wife’s younger sister’s husband',
-    search: 'brother-in-law',
+    search: 'brother-in-law co-brother',
     devanagari: 'साढुभाइ', roman: 'sadhu-bhai',
     address: [{ devanagari: 'भाइ', roman: 'bhai' }],
     variants: [{ devanagari: 'साढु', roman: 'sadhu', note: 'Bamsawali' }],
@@ -832,6 +1019,48 @@ const WORDS = {
     sources: [],
     reviewStatus: 'inferred',
     reviewNote: 'Not listed directly in saved references; inferred from maternal thulobuba/sanobuba and needs a Nepali speaker’s check.'
+  },
+  wife_brother_son_wife: {
+    section: 'wife', chains: ['shrimati.Br.chhora.shrimati'],
+    speaker: 'm',
+    relationLabel: 'Wife’s brother’s son’s wife',
+    devanagari: 'भदाबुहारी', roman: 'bhadabuhari',
+    address: [{ devanagari: 'बुहारी', roman: 'buhari' }],
+    reason: 'She is married to your wife’s bhada, whom you call bhada too, so she is bhadabuhari to both of you.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source lists this exact relation. It joins two that are listed: your wife’s brother’s son is bhada, and a bhada’s wife is bhadabuhari.'
+  },
+  wife_brother_daughter_husband: {
+    section: 'wife', chains: ['shrimati.Br.chhori.shriman'],
+    speaker: 'm',
+    relationLabel: 'Wife’s brother’s daughter’s husband',
+    devanagari: 'भदेनीज्वाइँ', roman: 'bhadenijwain',
+    address: [{ devanagari: 'ज्वाइँ', roman: 'jwain' }],
+    reason: 'He is married to your wife’s bhadai, whom you call bhadai too, so he is bhadenijwain to both of you.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source lists this exact relation. It joins two that are listed: your wife’s brother’s daughter is bhadai or bhadeni, and her husband is bhadenijwain.'
+  },
+  wife_sister_son_wife: {
+    section: 'wife', chains: ['shrimati.Si.chhora.shrimati'],
+    speaker: 'm',
+    relationLabel: 'Wife’s sister’s son’s wife',
+    devanagari: 'बुहारी', roman: 'buhari',
+    reason: 'Your wife’s sister’s son is like your own son, so his wife is your buhari.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source lists this exact relation. It joins two that are listed: your wife’s sister’s son is chhora, and a son’s wife is buhari.'
+  },
+  wife_sister_daughter_husband: {
+    section: 'wife', chains: ['shrimati.Si.chhori.shriman'],
+    speaker: 'm',
+    relationLabel: 'Wife’s sister’s daughter’s husband',
+    devanagari: 'ज्वाइँ', roman: 'jwain',
+    reason: 'Your wife’s sister’s daughter is like your own daughter, so her husband is your jwain.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source lists this exact relation. It joins two that are listed: your wife’s sister’s daughter is chhori, and a daughter’s husband is jwain.'
   },
 
   // Husband’s side
@@ -954,7 +1183,7 @@ const WORDS = {
     section: 'husband', chains: ['shriman.Si.chhora'],
     speaker: 'f',
     relationLabel: 'Husband’s sister’s son',
-    search: 'nephew',
+    search: 'nephew bhanij',
     devanagari: 'भान्जा', roman: 'bhanja',
     variants: [{ devanagari: 'भाञ्जा', roman: 'bhanja' }],
     reason: 'Because your husband is his mama, you are his maiju and call him bhanja.',
@@ -969,6 +1198,50 @@ const WORDS = {
     variants: [{ devanagari: 'भाञ्जी', roman: 'bhanji' }],
     reason: 'Because your husband is her mama, you are her maiju and call her bhanji.',
     sources: ['gautam-2026', 'academy', 'van-driem-2019']
+  },
+  husband_brother_son_wife: {
+    section: 'husband', chains: ['shriman.Br.chhora.shrimati'],
+    speaker: 'f',
+    relationLabel: 'Husband’s brother’s son’s wife',
+    devanagari: 'भतिजाबुहारी', roman: 'bhatijabuhari',
+    address: [{ devanagari: 'बुहारी', roman: 'buhari' }],
+    reason: 'She is married to your husband’s bhatija, whom you call bhatija too, so she is bhatijabuhari to both of you.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source lists this exact relation. It joins two that are listed: your husband’s brother’s son is bhatija, and a bhatija’s wife is bhatijabuhari.'
+  },
+  husband_brother_daughter_husband: {
+    section: 'husband', chains: ['shriman.Br.chhori.shriman'],
+    speaker: 'f',
+    relationLabel: 'Husband’s brother’s daughter’s husband',
+    devanagari: 'भतिजीज्वाइँ', roman: 'bhatijijwain',
+    address: [{ devanagari: 'ज्वाइँ', roman: 'jwain' }],
+    reason: 'He is married to your husband’s bhatiji, whom you call bhatiji too, so he is bhatijijwain to both of you.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source lists this exact relation. It joins two that are listed: your husband’s brother’s daughter is bhatiji, and a bhatiji’s husband is bhatijijwain.'
+  },
+  husband_sister_son_wife: {
+    section: 'husband', chains: ['shriman.Si.chhora.shrimati'],
+    speaker: 'f',
+    relationLabel: 'Husband’s sister’s son’s wife',
+    devanagari: 'भान्जीबुहारी', roman: 'bhanjibuhari',
+    address: [{ devanagari: 'बुहारी', roman: 'buhari' }],
+    reason: 'She is married to your bhanja, so she is your bhanjibuhari and you are her maijusasu.',
+    sources: ['academy'],
+    reviewStatus: 'single-source',
+    reviewNote: 'Only the Nepal Academy dictionary covers this. It says bhanja includes a husband’s sister’s son, and bhanjibuhari is a bhanja’s wife.'
+  },
+  husband_sister_daughter_husband: {
+    section: 'husband', chains: ['shriman.Si.chhori.shriman'],
+    speaker: 'f',
+    relationLabel: 'Husband’s sister’s daughter’s husband',
+    devanagari: 'भान्जीज्वाइँ', roman: 'bhanjijwain',
+    address: [{ devanagari: 'ज्वाइँ', roman: 'jwain' }],
+    reason: 'He is married to your bhanji, so he is your bhanjijwain and you are his maijusasu.',
+    sources: ['academy'],
+    reviewStatus: 'single-source',
+    reviewNote: 'Only the Nepal Academy dictionary covers this. It says bhanji includes a husband’s sister’s daughter, and bhanjijwain is a bhanji’s husband.'
   },
   husband_brother_grandson: {
     section: 'husband', chains: ['shriman.Br.C.chhora'],
