@@ -598,6 +598,11 @@ h1:focus {
   color: var(--red);
 }
 
+/* Only a box of its own on wide screens. */
+.answer {
+  display: contents;
+}
+
 .workspace-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -643,11 +648,6 @@ h1:focus {
   white-space: nowrap;
 }
 
-.keys,
-.picker-limit {
-  min-height: 222px;
-}
-
 .keys {
   display: grid;
   gap: 8px;
@@ -689,6 +689,17 @@ h1:focus {
 .key:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--ink);
+}
+
+/* The relative on show stays pressed in. Tapping it again goes inside. */
+.key[aria-pressed='true'] {
+  background: var(--grain), var(--yellow);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.key[aria-pressed='true'] :is(.key-roman, .key-english) {
+  color: var(--ink);
 }
 
 .key-word {
@@ -782,17 +793,6 @@ h1:focus {
 
 .key-slot-done {
   opacity: 0.65;
-}
-
-.picker-limit {
-  display: grid;
-  place-items: center;
-  max-width: 24ch;
-  margin-inline: auto;
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-align: center;
-  text-wrap: balance;
 }
 
 .poster {
@@ -1138,10 +1138,6 @@ h1:focus {
     border-radius: 16px;
   }
 
-  .picker-limit {
-    min-height: 259px;
-  }
-
   .poster-card {
     padding: var(--space-6);
   }
@@ -1191,10 +1187,6 @@ h1:focus {
     --mascot-height: 230px;
   }
 
-  .picker-limit {
-    min-height: 268px;
-  }
-
   .key,
   .key-slot {
     min-height: 60px;
@@ -1211,45 +1203,61 @@ h1:focus {
  * dictionary entry on the right (spelling, relation, chain, then the paper card), so no side is empty.
  */
 @media (min-width: 1200px) {
-  .workspace-grid {
-    grid-template-columns: 380px minmax(0, 1fr) minmax(280px, 340px);
-    /*
-     * The first and last rows share the spare height, so the builder sits in the middle of the screen.
-     * The relative buttons stay centred whatever the answer's height, so they never jump.
-     */
-    grid-template-rows: 1fr auto auto auto 1fr;
-    flex: 1;
-    column-gap: 40px;
-  }
-
   .workspace {
     display: flex;
     flex-direction: column;
     padding-block: 8px 24px;
   }
 
+  .workspace-grid {
+    grid-template-columns: 380px minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    flex: 1;
+    column-gap: 40px;
+  }
+
+  /* One line, so the keys below stay put when this slot goes away. */
+  .key-slot-prompt .key-english {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
   .picker {
     grid-column: 1;
-    grid-row: 1 / 6;
-    /* Centred in the screen below the header (71px) and above the footer (118px + padding), never in the content, so it stays put. */
+    grid-row: 1;
+    /*
+     * Centred in the screen below the header (71px) and above the footer and padding (150px),
+     * not beside the answer, so it stays put whatever the answer's height.
+     */
     align-self: start;
     margin-top: max(0px, (100dvh - 221px - 360px) / 2);
   }
 
-  /* The word's parts join the page grid, so the entry can sit in its own column. */
+  /* The word and its entry are one block in the middle of the screen. */
+  .answer {
+    display: grid;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    /* The first row soaks up spare height, so the entry ends level with the foot of the word. */
+    grid-template-rows: 1fr auto auto auto;
+    gap: 16px 40px;
+  }
+
+  /* The word's parts join that block, so the entry can sit in its own column. */
   .poster[data-kind='resolved'] {
     display: contents;
   }
 
   .poster[data-kind='resolved'] > .word-box {
-    grid-column: 2;
-    /* Ends level with the entry beside it. */
+    grid-column: 1;
     grid-row: 1 / 5;
     align-self: end;
   }
 
   .poster[data-kind='resolved'] > .word-caption {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 2;
     align-self: end;
     flex-wrap: wrap;
@@ -1258,26 +1266,26 @@ h1:focus {
   }
 
   .poster[data-kind='resolved'] > .chain-trail {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 3;
     margin-top: 0;
   }
 
   .answer-card {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 4;
     margin-top: 8px;
   }
 
-  /* Questions and the start screen take the middle and the right together. */
+  /* Questions and the start screen take both columns. */
   .poster:not([data-kind='resolved']) {
-    grid-column: 2 / 4;
-    grid-row: 1 / 6;
+    grid-column: 1 / 3;
+    grid-row: 1 / 5;
     align-self: center;
   }
 
-  .workspace-grid:has(> .answer-card) > .poster:not([data-kind='resolved']) {
-    grid-column: 2;
+  .answer:has(> .answer-card) > .poster:not([data-kind='resolved']) {
+    grid-column: 1;
   }
 
   .word-box {
@@ -1294,7 +1302,7 @@ h1:focus {
 /* ---------- Hover and motion ---------- */
 
 @media (hover: hover) and (pointer: fine) {
-  .key:hover {
+  .key:not([aria-pressed='true']):hover {
     background: var(--grain), var(--butter);
     transform: translateY(-1px);
     box-shadow: 0 4px 0 var(--ink);

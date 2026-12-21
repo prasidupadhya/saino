@@ -130,11 +130,11 @@ export function ResultStage({
 
   const relative =
     result.kind === 'resolved'
-      ? castFor(result.chain, genderAt(result.chain, speaker ?? 'm'))
+      ? castFor(result.chain, genderAt(result.chain, speaker ?? 'm'), result.term.roman)
       : null;
 
   return (
-    <>
+    <div className="answer">
       <section className="poster" data-kind={result.kind} aria-label="Relation result">
         <div className="sr-only" aria-live="polite" aria-atomic="true">
           {announce(result)}
@@ -196,7 +196,7 @@ export function ResultStage({
           </>
         ) : result.kind === 'uncovered' ? (
           <>
-            <Ledge who="hajurbuba" mood="oops" />
+            <Ledge who={castFor(chain, genderAt(chain, speaker ?? 'm'))} mood="oops" />
             {title('Not\u00a0covered yet')}
             <p className="poster-copy">{UNCOVERED_COPY}</p>
           </>
@@ -207,8 +207,8 @@ export function ResultStage({
             </You>
             {title('What do I call them?')}
             <p className="poster-copy">
-              Tap relatives one step at a time. You get the Nepali word, why it is used, and what
-              they call you back.
+              Tap a relative to see the word and what they call you back. Double tap to build from
+              them.
             </p>
             <div className="examples" role="group" aria-label="Try an example">
               {QUICK_EXAMPLES.map((example) => (
@@ -240,6 +240,6 @@ export function ResultStage({
           />
         </div>
       ) : null}
-    </>
+    </div>
   );
 }

@@ -86,10 +86,10 @@ for (const vp of VIEWPORTS) {
     expect(gridAfter?.y).toBe(gridBefore?.y);
 
     // Build ama -> didi -> shriman
-    await page.locator('button[data-step="ama"]').click();
+    await page.locator('button[data-step="ama"]').dblclick();
     await expect(page.getByTestId('result-devanagari')).toHaveText('आमा');
 
-    await page.locator('button[data-step="didi"]').click();
+    await page.locator('button[data-step="didi"]').dblclick();
     await expect(page.getByTestId('result-devanagari')).toHaveText('ठूलीआमा');
 
     await page.locator('button[data-step="shriman"]').click();
@@ -258,9 +258,11 @@ test('shared links, bad-link safety, answer persistence, speaker traps, and keyb
   // Undo goes away with the last step, so focus must land on the heading, not be lost
   await expect(page.getByRole('heading', { name: 'What do I call them?' })).toBeFocused();
 
-  // The husband key goes away once used, so focus moves to the word
+  // The husband key goes away once inside, so focus moves to the word
   await page.goto('/?me=f');
   await page.locator('button[data-step="shriman"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('button[data-step="shriman"]')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('result-devanagari')).toBeFocused();
 
@@ -367,4 +369,66 @@ test('only the start page greets with a namaste', async ({ page }) => {
   await page.goto('/?c=didi.chhora');
   await expect(page.locator('.you')).toBeVisible();
   await expect(page.locator('.mascot[data-mood="namaste"]')).toHaveCount(0);
+});
+
+test('one tap looks, a double tap goes inside, and nothing moves under the finger', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/?me=m');
+  await page.evaluate(() => document.fonts.ready);
+  const word = page.getByTestId('result-devanagari');
+  const key = (step: string) => page.locator(`button[data-step="${step}"]`);
+  const top = (await key('bhai').boundingBox())!.y;
+
+  // Looking around swaps the answer. No undo needed.
+  for (const [step, text] of [
+    ['buba', 'बुबा'],
+    ['dai', 'दाइ'],
+    ['ama', 'आमा']
+  ] as const) {
+    await key(step).click();
+    await expect(word).toHaveText(text);
+    await expect(key(step)).toHaveAttribute('aria-pressed', 'true');
+    await expect(key(step)).toContainText('Tap again');
+    expect((await key('bhai').boundingBox())!.y).toBeCloseTo(top, 0);
+  }
+  await expect(page).toHaveURL(/c=ama$/);
+
+  // Already looking at ama, so a double tap here is one tap more than needed
+  await key('ama').dblclick();
+  await expect(page.locator('.picker-title')).toContainText('Next from आमा');
+  await expect(page).toHaveURL(/c=ama$/);
+  await key('dai').click();
+  await expect(page).toHaveURL(/c=ama\.dai$/);
+  await key('bhai').click();
+  await expect(page).toHaveURL(/c=ama\.bhai$/);
+  await expect(word).toHaveText('मामा');
+
+  // Undo steps back to where the user was: inside ama
+  await page.getByRole('button', { name: 'Undo last step' }).click();
+  await expect(page.locator('.picker-title')).toContainText('Next from आमा');
+
+  // The eighth relative can be looked at but not gone inside
+  await page.goto('/?me=m&c=ama.ama.ama.ama.ama.ama.ama.ama');
+  await expect(key('ama')).toContainText('Last step');
+  await key('ama').click();
+  await expect(page.locator('.picker-title')).toContainText('Next from');
+  await key('buba').click();
+  await expect(page).toHaveURL(/c=(ama\.){7}buba$/);
+});
+
+test('relatives look their age', async ({ page }) => {
+  for (const [chain, who] of [
+    ['bhai', 'bhai'],
+    ['ama.bhai', 'mama'],
+    ['buba.bhai', 'kaka'],
+    ['buba.buba', 'hajurbuba'],
+    ['buba.buba.buba', 'jijububa'],
+    ['buba.buba.buba.buba', 'bhoot'],
+    ['ama.ama.ama.ama', 'bhootni']
+  ]) {
+    await page.goto(`/?me=m&c=${chain}`);
+    await expect(page.locator('.poster .mascot')).toHaveAttribute('data-who', who!);
+  }
 });

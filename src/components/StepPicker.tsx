@@ -9,9 +9,12 @@ import {
 import { IconUndo } from './Icons.tsx';
 
 interface StepPickerProps {
-  chain: readonly StepId[];
+  /** The relatives the user has gone inside. */
+  base: readonly StepId[];
+  /** The relative on show, not gone inside yet. */
+  shown: StepId | undefined;
   speaker: Gender | null;
-  onAddStep: (step: StepId) => void;
+  onTapStep: (step: StepId) => void;
   onUndo: () => void;
   onReset: () => void;
 }
@@ -25,28 +28,52 @@ const SIBLING_AND_CHILD_KEYS: readonly StepId[] = [
   'chhori'
 ];
 
-function StepKey({ step, onAddStep }: { step: Step; onAddStep: (step: StepId) => void }) {
-  return (
-    <button type="button" className="key" data-step={step.id} onClick={() => onAddStep(step.id)}>
-      <span className="key-word">
-        <span className="key-nepali" lang="ne">
-          {step.devanagari}
-        </span>
-        <span className="key-roman">{step.roman}</span>
-      </span>
-      <span className="key-english">{step.english}</span>
-    </button>
-  );
-}
-
-export function StepPicker({ chain, speaker, onAddStep, onUndo, onReset }: StepPickerProps) {
-  const atLimit = chain.length >= MAX_STEPS;
-  const spouse: Step | undefined = canAddStep(chain, 'shrimati', speaker)
+export function StepPicker({
+  base,
+  shown,
+  speaker,
+  onTapStep,
+  onUndo,
+  onReset
+}: StepPickerProps) {
+  const canGoInside = base.length + 1 < MAX_STEPS;
+  const spouse: Step | undefined = canAddStep(base, 'shrimati', speaker)
     ? STEPS.shrimati
-    : canAddStep(chain, 'shriman', speaker)
+    : canAddStep(base, 'shriman', speaker)
       ? STEPS.shriman
       : undefined;
-  const lastStep = chain.length > 0 ? STEPS[chain[chain.length - 1]!] : null;
+  const lastStep = base.length > 0 ? STEPS[base.at(-1)!] : null;
+
+  function stepKey(step: Step) {
+    const isShown = step.id === shown;
+    return (
+      <button
+        key={step.id}
+        type="button"
+        className="key"
+        data-step={step.id}
+        aria-pressed={isShown}
+        onClick={() => onTapStep(step.id)}
+      >
+        <span className="key-word">
+          <span className="key-nepali" lang="ne">
+            {step.devanagari}
+          </span>
+          <span className="key-roman">{step.roman}</span>
+        </span>
+        <span className="key-english">
+          {isShown ? (
+            <>
+              <span className="sr-only">{step.english}. </span>
+              {canGoInside ? 'Tap again ›' : 'Last step'}
+            </>
+          ) : (
+            step.english
+          )}
+        </span>
+      </button>
+    );
+  }
 
   function focusSpeakerChoice() {
     document.querySelector<HTMLButtonElement>('.speaker-bar .segment-btn')?.focus();
@@ -61,11 +88,13 @@ export function StepPicker({ chain, speaker, onAddStep, onUndo, onReset }: StepP
               Next from <span lang="ne">{lastStep.devanagari}</span>
               <span className="sr-only"> ({lastStep.english.toLowerCase()})</span>
             </>
+          ) : shown ? (
+            'Tap a relative'
           ) : (
             'Tap your first relative'
           )}
         </h2>
-        {lastStep ? (
+        {lastStep || shown ? (
           <div className="picker-actions">
             <button
               type="button"
@@ -83,42 +112,34 @@ export function StepPicker({ chain, speaker, onAddStep, onUndo, onReset }: StepP
         ) : null}
       </div>
 
-      {atLimit ? (
-        <p className="picker-limit">
-          That’s {MAX_STEPS} steps, the most Saino can follow. Undo one or start over.
-        </p>
-      ) : (
-        <div className="keys">
-          <div className="keys-row keys-row-top">
-            <StepKey step={STEPS.buba} onAddStep={onAddStep} />
-            <StepKey step={STEPS.ama} onAddStep={onAddStep} />
-            {spouse ? (
-              <StepKey step={spouse} onAddStep={onAddStep} />
-            ) : lastStep === null ? (
-              <button
-                type="button"
-                className="key-slot key-slot-prompt"
-                onClick={focusSpeakerChoice}
-                aria-label="Spouse: choose Man or Woman first"
-              >
-                <span className="key-word">Spouse</span>
-                <span className="key-english">Pick Man / Woman</span>
-              </button>
-            ) : (
-              <p className="key-slot key-slot-done">
-                <span className="key-word">Spouse</span>
-                <span className="key-english">Added</span>
-              </p>
-            )}
-          </div>
-
-          <div className="keys-row keys-row-pairs">
-            {SIBLING_AND_CHILD_KEYS.map((id) => (
-              <StepKey key={id} step={STEPS[id]} onAddStep={onAddStep} />
-            ))}
-          </div>
+      <div className="keys">
+        <div className="keys-row keys-row-top">
+          {stepKey(STEPS.buba)}
+          {stepKey(STEPS.ama)}
+          {spouse ? (
+            stepKey(spouse)
+          ) : lastStep === null ? (
+            <button
+              type="button"
+              className="key-slot key-slot-prompt"
+              onClick={focusSpeakerChoice}
+              aria-label="Spouse: choose Man or Woman first"
+            >
+              <span className="key-word">Spouse</span>
+              <span className="key-english">Pick Man / Woman</span>
+            </button>
+          ) : (
+            <p className="key-slot key-slot-done">
+              <span className="key-word">Spouse</span>
+              <span className="key-english">Added</span>
+            </p>
+          )}
         </div>
-      )}
+
+        <div className="keys-row keys-row-pairs">
+          {SIBLING_AND_CHILD_KEYS.map((id) => stepKey(STEPS[id]))}
+        </div>
+      </div>
     </section>
   );
 }

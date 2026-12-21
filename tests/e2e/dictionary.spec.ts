@@ -59,14 +59,16 @@ for (const width of [360, 768, 1440]) {
   test(`chains longer than 4 steps at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?me=m&c=buba.shrimati.bahini.chhori');
+    await page.locator('button[data-step="chhori"]').click();
     await page.locator('button[data-step="shriman"]').click();
     await page.getByRole('button', { name: 'Older', exact: true }).click();
     await expect(page.getByTestId('result-devanagari')).toHaveText('भिनाजु');
     await expect(page.getByTestId('callback-devanagari')).toHaveText('साला');
-    for (const step of ['chhora', 'bahini', 'shriman']) {
-      await page.locator(`button[data-step="${step}"]`).click();
-    }
-    await expect(page.locator('button[data-step]')).toHaveCount(0);
+    await page.locator('button[data-step="shriman"]').click();
+    await page.locator('button[data-step="chhora"]').dblclick();
+    await page.locator('button[data-step="bahini"]').dblclick();
+    await page.locator('button[data-step="shriman"]').click();
+    await expect(page.locator('button[data-step="shriman"]')).toContainText('Last step');
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     );

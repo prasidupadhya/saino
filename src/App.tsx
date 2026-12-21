@@ -3,6 +3,7 @@ import {
   adaptChain,
   MAX_STEPS,
   resolveRelation,
+  STEPS,
   type Answer,
   type Answers,
   type Gender,
@@ -49,8 +50,19 @@ export function App() {
   /** Set by a tap, so opening a link or going back stays quiet. */
   const stepsBeforeTap = useRef<number | null>(null);
 
+  /**
+   * The last relative is only being looked at until the user goes inside, so the next tap swaps
+   * it instead of building on it. Holds the chain they went inside, if any.
+   */
+  const [insideOf, setInsideOf] = useState<string | null>(null);
+  const isInside = insideOf === state.chain.join('.');
+  const base = isInside ? state.chain : state.chain.slice(0, -1);
+  const shown = isInside ? undefined : state.chain.at(-1);
+  const wentInsideAt = useRef(-Infinity);
+
   const commitState = useCallback(
-    (next: AppUrlState) => {
+    (next: AppUrlState, inside: boolean) => {
+      setInsideOf(inside ? next.chain.join('.') : null);
       stepsBeforeTap.current = state.chain.length;
       navigate('builder', serializeUrlState(next), { scrollTop: false });
     },
@@ -63,47 +75,65 @@ export function App() {
       const adaptedChain = adaptChain(state.chain, nextSpeaker);
       const step0Flipped = state.chain.length > 0 && adaptedChain[0] !== state.chain[0];
       const nextAnswers = pruneAnswersForSpeakerChange(state.answers, step0Flipped);
-      commitState({
-        speaker: nextSpeaker,
-        chain: adaptedChain,
-        answers: nextAnswers
-      });
+      commitState(
+        {
+          speaker: nextSpeaker,
+          chain: adaptedChain,
+          answers: nextAnswers
+        },
+        isInside
+      );
     },
-    [commitState, state.answers, state.chain, state.speaker]
+    [commitState, isInside, state.answers, state.chain, state.speaker]
   );
 
-  const handleAddStep = useCallback(
-    (step: StepId) => {
-      const nextChain = [...state.chain, step];
-      commitState({
+  /** One tap shows a relative, another tap on the same one goes inside to build from there. */
+  function handleTapStep(step: StepId) {
+    if (step === shown) {
+      if (state.chain.length >= MAX_STEPS) return;
+      setInsideOf(state.chain.join('.'));
+      wentInsideAt.current = performance.now();
+      // The spouse key goes away once inside, so focus needs somewhere to land.
+      if (STEPS[step].group === 'spouse') setFocusResultSignal((n) => n + 1);
+      return;
+    }
+    // Looking first and then double tapping makes three taps. The last one is not a new step.
+    const isSpareTap =
+      isInside && state.chain.at(-1) === step && performance.now() - wentInsideAt.current < 400;
+    if (isSpareTap) return;
+    commitState(
+      {
         speaker: state.speaker,
-        chain: nextChain,
-        answers: pruneAnswersForLength(state.answers, nextChain.length)
-      });
-      if (nextChain.length >= MAX_STEPS || step === 'shriman' || step === 'shrimati') {
-        setFocusResultSignal((n) => n + 1);
-      }
-    },
-    [commitState, state.answers, state.chain, state.speaker]
-  );
+        chain: [...base, step],
+        answers: pruneAnswersForLength(state.answers, base.length)
+      },
+      false
+    );
+  }
 
   const handleUndo = useCallback(() => {
     if (state.chain.length === 0) return;
     const nextChain = state.chain.slice(0, -1);
-    commitState({
-      speaker: state.speaker,
-      chain: nextChain,
-      answers: pruneAnswersForLength(state.answers, nextChain.length)
-    });
+    commitState(
+      {
+        speaker: state.speaker,
+        chain: nextChain,
+        answers: pruneAnswersForLength(state.answers, nextChain.length)
+      },
+      true
+    );
     if (nextChain.length === 0) setFocusResultSignal((n) => n + 1);
   }, [commitState, state.answers, state.chain, state.speaker]);
 
   const handleReset = useCallback(() => {
-    commitState({
-      speaker: state.speaker,
-      chain: [],
-      answers: {}
-    });
+    commitState(
+      {
+        speaker: state.speaker,
+        chain: [],
+        answers: {}
+      },
+      false
+    );
     setFocusResultSignal((n) => n + 1);
   }, [commitState, state.speaker]);
 
@@ -111,11 +141,14 @@ export function App() {
     (length: number) => {
       if (length === state.chain.length) return;
       const nextChain = state.chain.slice(0, length);
-      commitState({
-        speaker: state.speaker,
-        chain: nextChain,
-        answers: pruneAnswersForLength(state.answers, nextChain.length)
-      });
+      commitState(
+        {
+          speaker: state.speaker,
+          chain: nextChain,
+          answers: pruneAnswersForLength(state.answers, nextChain.length)
+        },
+        true
+      );
       setFocusResultSignal((n) => n + 1);
     },
     [commitState, state.answers, state.chain, state.speaker]
@@ -134,23 +167,29 @@ export function App() {
         ...state.answers,
         [question.position]: value as Answer
       };
-      commitState({
-        speaker: state.speaker,
-        chain: state.chain,
-        answers: nextAnswers
-      });
+      commitState(
+        {
+          speaker: state.speaker,
+          chain: state.chain,
+          answers: nextAnswers
+        },
+        isInside
+      );
       setFocusResultSignal((n) => n + 1);
     },
-    [commitState, handleSpeakerChange, state.answers, state.chain, state.speaker]
+    [commitState, handleSpeakerChange, isInside, state.answers, state.chain, state.speaker]
   );
 
   const handleLoadExample = useCallback(
     (chain: StepId[], speakerOverride: Gender | null, answers: Answers = {}) => {
-      commitState({
-        speaker: state.speaker ?? speakerOverride,
-        chain,
-        answers
-      });
+      commitState(
+        {
+          speaker: state.speaker ?? speakerOverride,
+          chain,
+          answers
+        },
+        false
+      );
     },
     [commitState, state.speaker]
   );
@@ -183,9 +222,10 @@ export function App() {
 
         <div className="workspace-grid">
           <StepPicker
-            chain={state.chain}
+            base={base}
+            shown={shown}
             speaker={state.speaker}
-            onAddStep={handleAddStep}
+            onTapStep={handleTapStep}
             onUndo={handleUndo}
             onReset={handleReset}
           />

@@ -30,6 +30,9 @@ test('taps make sound, opening a link does not, and the off switch is remembered
   await expect(page.getByTestId('result-devanagari')).toBeVisible();
   expect(await notes()).toBe(0);
 
+  // Going inside ama is one tap, then didi shows a new word
+  await page.locator('[data-step="ama"]').click();
+  expect(await notes()).toBe(1);
   await page.locator('[data-step="didi"]').click();
   await expect(page.getByTestId('result-roman')).toHaveText('thuliama');
   expect(await notes()).toBeGreaterThan(1);
@@ -44,6 +47,7 @@ test('taps make sound, opening a link does not, and the off switch is remembered
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await page.reload();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('[data-step="ama"]').click();
   await page.locator('[data-step="didi"]').click();
   await expect(page.getByTestId('result-roman')).toHaveText('thuliama');
   expect(await notes()).toBe(0);
