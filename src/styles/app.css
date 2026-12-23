@@ -1254,6 +1254,8 @@ h1:focus {
      * Centred in the screen below the header (71px) and above the footer and padding (150px),
      * not beside the answer, so it stays put whatever the answer's height.
      */
+    position: sticky;
+    top: 16px;
     align-self: start;
     margin-top: max(0px, (100dvh - 221px - 360px) / 2);
   }
@@ -1278,7 +1280,15 @@ h1:focus {
   .poster[data-kind='resolved'] > .word-box {
     grid-column: 1;
     grid-row: 1 / 5;
-    align-self: end;
+    /* A long entry runs past the screen. The word starts level with it and stays in view. */
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+
+  /* A long word may lean into the gap, but never out of its bubble. */
+  .poster[data-kind='resolved'] .bubble {
+    min-width: min-content;
   }
 
   .poster[data-kind='resolved'] > .word-caption {

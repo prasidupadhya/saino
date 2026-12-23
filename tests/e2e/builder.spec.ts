@@ -476,3 +476,15 @@ test('a phone on its side shows the keys and the word together', async ({ page }
     await expect(page.locator(`button[data-step="${step}"]`)).toBeInViewport({ ratio: 0.9 });
   }
 });
+
+test('a long explanation never pushes the word off a laptop screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1535, height: 810 });
+  await page.goto('/?me=m&c=shrimati.dai.bhai.bahini.chhori.chhora.shrimati.didi');
+  await page.getByRole('button', { name: /^Your wife/ }).click();
+  const word = page.getByTestId('result-devanagari');
+  await expect(word).toHaveText('नातिनी');
+  await expect(word).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.locator('.site-footer').scrollIntoViewIfNeeded();
+  await expect(word).toBeInViewport({ ratio: 1 });
+});
