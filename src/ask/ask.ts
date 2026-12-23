@@ -279,11 +279,15 @@ function conditionFor(question: PersonQuestion, value: Answer, chain: readonly S
   const { position, prompt, options } = question;
   const than =
     prompt.match(/older or younger (than .*)\?$/)?.[1] ??
-    (/or your \w+\?$/.test(prompt) ? 'than you' : 'than them');
+    // "Is this your father, or his brother?"
+    `than ${prompt.match(/^Is this (your .*), or (?:his|her) /)?.[1] ?? 'you'}`;
   // Only a cousin's options are plain "Older" and "Younger". Others name a brother or sister.
   const { gender } = STEPS[chain[position]!];
   const person = /^(Older|Younger)$/.test(options[0]!.label) ? 'cousin' : gender === 'm' ? 'brother' : 'sister';
-  const who = position === chain.length - 1 ? '' : `that ${person} is `;
+  // "Her husband" is clearer than "that brother" when the question is about his wife.
+  const partner = position === chain.length - 2 && STEPS[chain.at(-1)!].group === 'spouse';
+  const whose = partner ? (gender === 'm' ? 'her husband' : 'his wife') : `that ${person}`;
+  const who = position === chain.length - 1 ? '' : `${whose} is `;
   return {
     key: String(position),
     value,
@@ -323,6 +327,64 @@ function merge(sets: Condition[][]): Condition[][] {
   return sets;
 }
 
+const isSibling = (step: StepId | undefined) => step !== undefined && STEPS[step].group === 'sibling';
+const ageOf = (step: StepId): Answer => (step === 'dai' || step === 'didi' ? 'older' : 'younger');
+
+/** Older or younger, as answered or as the steps say: an elder brother's elder brother is older. */
+function ageAt(chain: readonly StepId[], conditions: readonly Condition[], position: number): string | undefined {
+  const asked = conditions.find(({ key }) => key === String(position));
+  if (asked) return asked.value;
+  const age = ageOf(chain[position]!);
+  return !isSibling(chain[position - 1]) || ageAt(chain, conditions, position - 1) === age ? age : undefined;
+}
+
+/** The same people, whatever their ages. */
+const ageless = (chain: readonly StepId[]) =>
+  chain.map((step) => (isSibling(step) ? STEPS[step].gender : step)).join('.');
+
+const seenKey = (chain: readonly StepId[], key: string, value: string | undefined) =>
+  [ageless(chain), key, value].join('|');
+
+/**
+ * In a row of brothers and sisters only the last one's age matters, so every ending is told by that.
+ * It turns each mix of elder and younger brothers into "if her husband is older than you".
+ */
+function byLastAge(found: readonly Ending[]): Ending[] {
+  const seen = new Map(
+    found.flatMap(({ relation, conditions }) =>
+      conditions.map((c) => [seenKey(relation.chain, c.key, c.value), c] as const)
+    )
+  );
+  return found.map((ending) => {
+    const { chain } = ending.relation;
+    let { conditions } = ending;
+    chain.forEach((step, end) => {
+      if (!isSibling(step) || isSibling(chain[end + 1])) return;
+      const last = seen.get(seenKey(chain, String(end), ageAt(chain, conditions, end)));
+      if (!last) return;
+      let from = end;
+      while (isSibling(chain[from - 1])) from--;
+      const others = conditions.filter(({ key }) => key === 'me' || Number(key) < from || Number(key) > end);
+      conditions = [...others, last];
+    });
+    return { ...ending, conditions };
+  });
+}
+
+/** Relations a condition rules out by itself, so naming them too does no harm and reads shorter. */
+function ruledOut(some: readonly Ending[], set: readonly Condition[], all: readonly Ending[]): Ending[] {
+  const same = new Set(some.map(({ relation }) => ageless(relation.chain)));
+  return all.filter(
+    ({ relation: { chain } }) =>
+      same.has(ageless(chain)) &&
+      set.some(({ key, value }) => {
+        if (key === 'me' || !isSibling(chain[Number(key)])) return false;
+        const age = ageAt(chain, [], Number(key));
+        return age !== undefined && age !== value;
+      })
+  );
+}
+
 const spokenKey = (term: Term) =>
   [term.devanagari, ...(term.address ?? []).map((word) => word.devanagari)].join();
 
@@ -338,15 +400,20 @@ function listedAs(result: Result): string | undefined {
  * a nephew says kaka to one uncle and thulobuba to another, so "brother's son" is not enough there.
  */
 function rowsFor(relations: readonly Relation[], about: Answered['about']): AskRow[] {
-  const rows = makeRows(relations, about, true);
-  const lines = rows.flatMap((row) => row.lines.map((line) => JSON.stringify(line)));
-  return new Set(lines).size === lines.length ? rows : makeRows(relations, about, false);
+  const linesOf = (rows: AskRow[]) => rows.flatMap((row) => row.lines.map((line) => JSON.stringify(line)));
+  const isClear = (rows: AskRow[]) => new Set(linesOf(rows)).size === linesOf(rows).length;
+  const [full, short] = [false, true].map((isShort) => {
+    const rows = makeRows(relations, about, true, isShort);
+    return isClear(rows) ? rows : makeRows(relations, about, false, isShort);
+  }) as [AskRow[], AskRow[]];
+  return isClear(short) && linesOf(short).length < linesOf(full).length ? short : full;
 }
 
 function makeRows(
   relations: readonly Relation[],
   about: Answered['about'],
-  useNames: boolean
+  useNames: boolean,
+  isShort: boolean
 ): AskRow[] {
   const groups = new Map<string, { term: Term; found: Ending[] }>();
   for (const relation of relations) {
@@ -369,6 +436,11 @@ function makeRows(
   }
 
   const everyone = [...groups.values()].flatMap(({ found }) => found.map((ending) => ending.relation.pieces));
+  if (isShort) {
+    const told = byLastAge([...groups.values()].flatMap(({ found }) => found));
+    for (const group of groups.values()) group.found = told.splice(0, group.found.length);
+  }
+  const all = [...groups.values()].flatMap(({ found }) => found);
   return [...groups.values()].map(({ term, found }) => {
     const byChain = new Map<string, Ending[]>();
     for (const ending of found) {
@@ -379,7 +451,8 @@ function makeRows(
     for (const same of byChain.values()) {
       for (const set of merge(same.map((ending) => ending.conditions))) {
         const when = set.map((condition) => condition.text).join(' and ');
-        byWhen.set(when, [...(byWhen.get(when) ?? []), same[0]!]);
+        const more = isShort ? ruledOut(same, set, all) : [];
+        byWhen.set(when, [...(byWhen.get(when) ?? []), same[0]!, ...more]);
       }
     }
     const lines = [...byWhen].flatMap(([when, some]) => {

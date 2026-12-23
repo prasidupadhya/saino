@@ -249,3 +249,31 @@ describe('questions in plain words', () => {
     }
   });
 });
+
+describe('one short reason for each word', () => {
+  const lines = (question: string, speaker: Gender | null = null) => {
+    const [reply] = ask(question, speaker);
+    if (reply?.kind !== 'answer') throw new Error(reply?.kind);
+    return Object.fromEntries(
+      reply.rows.map((row) => [row.term.roman, row.lines.map((l) => (l.when ? `${l.who}, if ${l.when}` : l.who))])
+    );
+  };
+
+  it('says whose age decides instead of listing every mix of brothers', () => {
+    for (const speaker of [null, 'm', 'f'] as const) {
+      expect(lines('my brothers brother wife', speaker)).toEqual({
+        bhauju: ['brother’s brother’s wife, if her husband is older than you'],
+        bhaibuhari: ['brother’s brother’s wife, if her husband is younger than you']
+      });
+    }
+    expect(lines('my mother’s sibling’s sibling')).toEqual({
+      mama: ['mother’s sibling’s brother'],
+      thuliama: ['mother’s sibling’s sister, if older than your mother'],
+      saniama: ['mother’s sibling’s sister, if younger than your mother']
+    });
+  });
+
+  it('asks about no age that changes nothing', () => {
+    expect(lines('my brothers brothers son', 'm')).toEqual({ bhatija: ['brother’s brother’s son'] });
+  });
+});
