@@ -1,12 +1,11 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, SyntheticEvent } from 'react';
 import type { Topic } from '../ask/chat.ts';
 import type { Road } from '../ask/read.ts';
 import { callBacksFor, type AskReply, type AskRow } from '../ask/ask.ts';
 import { describeChains } from '../ask/describe.ts';
-import { genderAt, type ReviewStatus } from '../kinship/index.ts';
-import { RouteLink } from '../router.tsx';
-import { serializeUrlState } from '../utils/urlState.ts';
+import { genderAt, type ReviewStatus, type Term } from '../kinship/index.ts';
 import { castFor } from './castFor.ts';
+import { IconChevronRight } from './Icons.tsx';
 import { Mascot, type MascotMood, type MascotWho } from './Mascot.tsx';
 import { SpokenWords } from './SpokenWords.tsx';
 
@@ -27,10 +26,6 @@ function Word({ row }: { row: AskRow }) {
       <span className="ask-roman">{row.term.roman}</span>
     </span>
   );
-}
-
-function linkFor({ open }: AskRow): string {
-  return serializeUrlState(open);
 }
 
 function who(row: AskRow): MascotWho {
@@ -62,47 +57,112 @@ function Lines({ row, whose, isSame }: { row: AskRow; whose: string; isSame: boo
   );
 }
 
+/** How the word is used out loud, when that differs from the word itself. */
+function SayIt({ term, about }: { term: Term; about: Answered['about'] }) {
+  const { description } = term;
+  if (!term.address && !description) return null;
+  return (
+    <p>
+      {about === 'back' ? (
+        <>
+          To your face they say <SpokenWords term={term} whose="your" />.
+        </>
+      ) : (
+        <>
+          Say <SpokenWords term={term} /> to their face.
+        </>
+      )}
+      {description ? (
+        <>
+          {' '}
+          To tell others who {about === 'back' ? 'you' : 'they'} are, the word is{' '}
+          <strong lang="ne">{description.devanagari}</strong> {description.roman}.
+        </>
+      ) : null}
+    </p>
+  );
+}
+
+function CallsYou({ row }: { row: AskRow }) {
+  const back = callBacksFor(row);
+  if (back.length === 0) return null;
+  return (
+    <p>
+      They call you{' '}
+      {back.map(({ term, lines }, i) => (
+        <span key={term.devanagari}>
+          {i > 0 ? ' or ' : ''}
+          <strong lang="ne">{term.devanagari}</strong> {term.roman}
+          {lines[0]?.when ? ` if ${lines[0].when}` : ''}
+        </span>
+      ))}
+      .
+    </p>
+  );
+}
+
+/** Why it is this word, and how else people say it. */
+function Reason({ term, about }: { term: Term; about: Answered['about'] }) {
+  const variants = term.variants ?? [];
+  // Reasons are written for the one who speaks, and here that is somebody else.
+  const isTheirWord = about === 'back' || about === 'theirs';
+  const label = term.relationLabel.charAt(0).toLowerCase() + term.relationLabel.slice(1);
+  return (
+    <>
+      <p>{isTheirWord ? `${about === 'back' ? 'You are' : 'That is'} their ${label}.` : term.reason}</p>
+      {variants.length > 0 ? (
+        <p>
+          Also said:{' '}
+          {variants.map((variant, i) => (
+            <span key={`${variant.devanagari}-${variant.roman}`}>
+              {i > 0 ? ', ' : ''}
+              <strong lang="ne">{variant.devanagari}</strong> {variant.roman}
+              {variant.note ? ` (${variant.note})` : ''}
+            </span>
+          ))}
+        </p>
+      ) : null}
+      {term.reviewNote ? <p className="ask-note">{term.reviewNote}</p> : null}
+    </>
+  );
+}
+
+/** Opens under the line that was tapped, so nobody has to leave the talk. */
+function Fold({ className, head, children }: { className: string; head: ReactNode; children: ReactNode }) {
+  function handleToggle({ currentTarget }: SyntheticEvent<HTMLDetailsElement>) {
+    if (!currentTarget.open) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    currentTarget.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+  }
+  return (
+    <details className={className} onToggle={handleToggle}>
+      <summary>{head}</summary>
+      <div className="ask-why">{children}</div>
+    </details>
+  );
+}
+
 function OneWord({ reply, row }: { reply: Answered; row: AskRow }) {
   const { term } = row;
-  const describe = term.description;
-  const back = reply.about === 'call' ? callBacksFor(row) : [];
   return (
     <>
       <p className="ask-title">{titleOf(reply)}</p>
       <p>
         <Word row={row} />
       </p>
-      {term.address || describe ? (
-        <p>
-          Say <SpokenWords term={term} /> to their face.
-          {describe ? (
-            <>
-              {' '}
-              To tell others who they are, say <strong lang="ne">{describe.devanagari}</strong>{' '}
-              {describe.roman}.
-            </>
-          ) : null}
-        </p>
-      ) : null}
-      {back.length > 0 ? (
-        <p>
-          They call you{' '}
-          {back.map(({ term: word, lines }, i) => (
-            <span key={word.devanagari}>
-              {i > 0 ? ' or ' : ''}
-              <strong lang="ne">{word.devanagari}</strong> {word.roman}
-              {lines[0]?.when ? ` if ${lines[0].when}` : ''}
-            </span>
-          ))}
-          .
-        </p>
-      ) : null}
+      <SayIt term={term} about={reply.about} />
+      {reply.about === 'call' ? <CallsYou row={row} /> : null}
       {term.reviewStatus ? <p className="ask-note">{STATUS[term.reviewStatus]}</p> : null}
-      {reply.about === 'theirs' ? null : (
-        <RouteLink className="pill-outline ask-open" page="builder" search={linkFor(row)}>
-          See why
-        </RouteLink>
-      )}
+      <Fold
+        className="ask-fold"
+        head={
+          <span className="pill-outline">
+            See why <IconChevronRight />
+          </span>
+        }
+      >
+        <Reason term={term} about={reply.about} />
+      </Fold>
     </>
   );
 }
@@ -114,25 +174,24 @@ function ManyWords({ reply }: { reply: Answered }) {
     <>
       <p className="ask-title">{titleOf(reply)}</p>
       <ul className="ask-rows">
-        {rows.map((row) => {
-          const content = (
-            <>
-              <Word row={row} />
-              <Lines row={row} whose={about === 'theirs' ? 'their ' : ''} isSame={isSame} />
-            </>
-          );
-          return (
-            <li key={row.term.id + row.term.devanagari}>
-              {about === 'theirs' ? (
-                <span className="ask-row">{content}</span>
-              ) : (
-                <RouteLink className="ask-row" page="builder" search={linkFor(row)}>
-                  {content}
-                </RouteLink>
-              )}
-            </li>
-          );
-        })}
+        {rows.map((row) => (
+          <li key={row.term.id + row.term.devanagari}>
+            <Fold
+              className="ask-fold-row"
+              head={
+                <span className="ask-row">
+                  <Word row={row} />
+                  <Lines row={row} whose={about === 'theirs' ? 'their ' : ''} isSame={isSame} />
+                  <IconChevronRight />
+                </span>
+              }
+            >
+              <SayIt term={row.term} about={about} />
+              {about === 'call' || about === 'who' ? <CallsYou row={row} /> : null}
+              <Reason term={row.term} about={about} />
+            </Fold>
+          </li>
+        ))}
       </ul>
     </>
   );

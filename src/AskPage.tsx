@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ask, type AskReply, type Relation } from './ask/ask.ts';
 import { Greeting } from './components/AskAnswer.tsx';
 import { AskForm } from './components/AskForm.tsx';
@@ -64,13 +64,51 @@ function nextQuestions(turn: Turn): string[] {
   ].filter(Boolean);
 }
 
+/** The talk so far, for coming back from another page or after a refresh. It goes when the tab does. */
+interface Kept {
+  questions: string[];
+  /** The `q` each question had in the address. */
+  queries: string[];
+  top?: number;
+}
+
+const KEY = 'saino_ask';
+
+function readKept(): Kept | undefined {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Kept | null;
+    return Array.isArray(kept?.questions) && Array.isArray(kept.queries) ? kept : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function keep(kept: Kept) {
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(kept));
+  } catch {
+    // Storage is off: the talk lasts until the page is left.
+  }
+}
+
+/** Picks the talk up where it was. A question asked on another page joins the end of it. */
+function start(search: string, isAgain: boolean): Kept & { old: number } {
+  const query = new URLSearchParams(search).get('q')?.trim().slice(0, 200);
+  const { questions, queries, top } = (isAgain ? undefined : readKept()) ?? { questions: [], queries: [] };
+  const isKnown = !query || queries.includes(query);
+  return {
+    questions: isKnown ? questions : [...questions, query],
+    queries: isKnown ? queries : [...queries, query],
+    top: isKnown ? top : undefined,
+    old: questions.length
+  };
+}
+
 export function AskPage() {
   const { route, navigate } = useRouter();
   const speaker = useMemo(() => parseUrlState(route.search).state.speaker, [route.search]);
-  const [questions, setQuestions] = useState<string[]>(() => {
-    const first = new URLSearchParams(route.search).get('q')?.trim();
-    return first ? [first.slice(0, 200)] : [];
-  });
+  const [first] = useState(() => start(route.search, route.isAgain ?? false));
+  const [{ questions, queries }, setTalk] = useState<Kept>(first);
   const turns = useMemo(() => talk(questions, speaker), [questions, speaker]);
   const shell = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -95,13 +133,20 @@ export function AskPage() {
     box.scrollTo({ top, behavior: still || turns.length === 1 ? 'auto' : 'smooth' });
   }
 
-  useEffect(showLast, [questions]);
+  useLayoutEffect(() => {
+    if (first.top !== undefined && questions.length === first.old) scroller.current!.scrollTop = first.top;
+    else showLast();
+    keep({ questions, queries });
+    const box = scroller.current!;
+    return () => keep({ questions, queries, top: box.scrollTop });
+  }, [questions]);
 
   function handleAsk(question: string) {
     const all = [...questions, question];
+    const query = sharable(question, talk(all, speaker).at(-1)!, speaker);
     asked.current = true;
-    setQuestions(all);
-    navigate('ask', askSearch(speaker, sharable(question, talk(all, speaker).at(-1)!, speaker)), {
+    setTalk({ questions: all, queries: [...queries, query] });
+    navigate('ask', askSearch(speaker, query), {
       scrollTop: false,
       replace: true
     });
@@ -164,7 +209,12 @@ export function AskPage() {
                     <span className="sr-only">You asked: </span>
                     {turn.question}
                   </p>
-                  <AskReplies replies={turn.replies} isLatest={isLatest} onReveal={() => handleReveal(turn)} />
+                  <AskReplies
+                    replies={turn.replies}
+                    isNew={i >= first.old}
+                    isLatest={isLatest}
+                    onReveal={() => handleReveal(turn)}
+                  />
                 </div>
               );
             })}

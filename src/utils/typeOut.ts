@@ -11,6 +11,9 @@ export function typeOut(box: HTMLElement): (() => void) | undefined {
   const stops: [Text, number][] = [];
   const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+    // What is folded away does not take time to write.
+    const fold = node.parentElement?.closest('details:not([open])');
+    if (fold && !node.parentElement!.closest('summary')) continue;
     for (const { index } of segmenter.segment(node.data)) stops.push([node, index]);
   }
   if (stops.length === 0) return undefined;

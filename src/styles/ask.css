@@ -242,7 +242,7 @@
   color: transparent;
 }
 
-[data-typing] .ask-open {
+[data-typing] summary :is(svg, .pill-outline) {
   opacity: 0;
 }
 
@@ -270,10 +270,6 @@
   font-size: 0.9375rem;
 }
 
-.ask-open {
-  margin-top: 6px;
-}
-
 .ask-rows {
   justify-self: stretch;
   margin: 0;
@@ -287,19 +283,63 @@
 
 .ask-row {
   display: grid;
-  grid-template-columns: minmax(8.5em, 0.8fr) 1fr;
+  grid-template-columns: minmax(8.5em, 0.8fr) 1fr 20px;
   align-items: center;
   column-gap: 16px;
   min-height: 52px;
   padding-block: 6px;
-  color: var(--ink);
-  text-decoration: none;
 }
 
-a.ask-row:hover .ask-word {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 4px;
+/* ---------- Folds: the reason opens under the word ---------- */
+
+/* The open fold has the full note, so the short one steps aside. */
+.ask-note:has(+ .ask-fold[open]) {
+  display: none;
+}
+
+.ask-fold,
+.ask-fold-row {
+  justify-self: stretch;
+}
+
+.ask-card summary {
+  list-style: none;
+}
+
+.ask-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.ask-fold > summary {
+  width: fit-content;
+  margin-top: 6px;
+  border-radius: var(--radius-pill);
+}
+
+.ask-fold .pill-outline {
+  gap: 6px;
+}
+
+.ask-card summary svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  transform: rotate(90deg);
+  transition: transform 160ms var(--ease-out);
+}
+
+.ask-card details[open] > summary svg {
+  transform: rotate(-90deg);
+}
+
+.ask-why {
+  display: grid;
+  gap: 8px;
+  padding-block: 10px 6px;
+}
+
+.ask-fold-row .ask-why {
+  padding-block: 2px 14px;
 }
 
 .ask-lines {
@@ -361,10 +401,19 @@ a.ask-row:hover .ask-word {
   }
 
   .ask-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 18px;
     align-content: center;
     row-gap: 0;
     padding-block: 10px;
+  }
+
+  .ask-row > :first-child,
+  .ask-row > .ask-lines {
+    grid-column: 1;
+  }
+
+  .ask-row > svg {
+    grid-area: 1 / 2 / span 2;
   }
 }
 

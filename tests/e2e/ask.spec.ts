@@ -8,7 +8,7 @@ async function ask(page: Page, question: string) {
 }
 
 for (const [width, height] of [[360, 740], [1440, 900]] as const) {
-  test(`asks in plain words and opens the answer in the builder at ${width}px`, async ({ page }) => {
+  test(`asks in plain words and opens the reason in place at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await ask(page, 'my mothers elder brothers wife');
@@ -23,15 +23,17 @@ for (const [width, height] of [[360, 740], [1440, 900]] as const) {
     await expect(answers(page)).toHaveCount(2);
     await expect(page).toHaveURL(/q=What\+does\+my\+mother/);
     await expect(answers(page).last()).toBeInViewport();
-    await page.reload();
-    await expect(answers(page)).toHaveCount(1);
-    await expect(answers(page)).toContainText('भान्जी');
+    const other = await page.context().newPage();
+    await other.goto(page.url());
+    await expect(answers(other)).toHaveCount(1);
+    await expect(answers(other)).toContainText('भान्जी');
+    await other.close();
 
-    await page.goto('/ask?q=my+uncle');
-    await page.getByRole('link', { name: /काका kaka/ }).click();
-    await expect(page.getByTestId('result-devanagari')).toHaveText('काका');
-    await page.goBack();
-    await expect(answers(page).getByRole('link')).toHaveCount(5);
+    await ask(page, 'my uncle');
+    await expect(answers(page)).toHaveCount(3);
+    await answers(page).last().getByText('काका').click();
+    await expect(page.getByText('Your father’s younger brother is called kaka')).toBeInViewport();
+    await expect(page).toHaveURL(/\/ask\?q=my\+uncle$/);
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(sideways).toBeLessThanOrEqual(0);
   });
@@ -45,6 +47,39 @@ test('answers change with Man and Woman, and Ask in the menu starts over', async
   await page.getByRole('link', { name: 'Ask', exact: true }).click();
   await expect(answers(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/ask\?me=f$/);
+});
+
+test('the talk is still there, already written, after another page or a refresh', async ({ page }) => {
+  await page.goto('/ask');
+  await ask(page, 'my uncle');
+  await ask(page, 'my aunt');
+  await expect(answers(page)).toHaveCount(2);
+
+  const isSettled = async () => {
+    // Nothing thinks or types again.
+    await expect(page.locator('.ask-you')).toHaveText([/my uncle/, /my aunt/]);
+    expect(await page.locator('.ask-dots, [data-typing]').count()).toBe(0);
+    expect(await answers(page).count()).toBe(2);
+  };
+  await page.getByRole('link', { name: 'Dictionary' }).click();
+  await page.goBack();
+  await isSettled();
+  await page.getByRole('link', { name: 'Builder' }).click();
+  await page.getByRole('link', { name: 'Ask', exact: true }).click();
+  await isSettled();
+  await page.reload();
+  await isSettled();
+
+  // A question from the first page joins the talk, and only that one is typed.
+  await page.getByRole('link', { name: 'Builder' }).click();
+  await ask(page, 'my grandfather');
+  await expect(page.locator('.ask-dots')).toHaveCount(1);
+  await expect(answers(page)).toHaveCount(3);
+
+  await page.getByRole('link', { name: 'Ask', exact: true }).click();
+  await expect(page.locator('.ask-you')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.ask-you')).toHaveCount(0);
 });
 
 for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1440, 900]] as const) {

@@ -9,8 +9,10 @@ const THINKING = 850;
 
 const isStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-interface AskReplyProps {
+interface AskRepliesProps {
   replies: AskReply[];
+  /** Just asked. Replies from before are already written. */
+  isNew: boolean;
   /** A newer question finishes this reply at once. */
   isLatest: boolean;
   /** The answer took the place of the dots. */
@@ -18,11 +20,12 @@ interface AskReplyProps {
 }
 
 /** Grandmother thinks for a moment, then the answer is written out on its card. */
-export function AskReplies({ replies, isLatest, onReveal }: AskReplyProps) {
-  const [isThinking, setThinking] = useState(() => !isStill());
+export function AskReplies({ replies, isNew, isLatest, onReveal }: AskRepliesProps) {
+  const [isThinking, setThinking] = useState(() => isNew && !isStill());
   const box = useRef<HTMLDivElement>(null);
   const reveal = useRef(onReveal);
   reveal.current = onReveal;
+  const isShown = useRef(!isNew);
   const isWaiting = isThinking && isLatest;
 
   useEffect(() => {
@@ -32,7 +35,8 @@ export function AskReplies({ replies, isLatest, onReveal }: AskReplyProps) {
   }, [isWaiting]);
 
   useLayoutEffect(() => {
-    if (isWaiting) return;
+    if (isWaiting || isShown.current) return;
+    isShown.current = true;
     reveal.current();
     return isLatest && !isStill() ? typeOut(box.current!) : undefined;
   }, [isWaiting, isLatest]);

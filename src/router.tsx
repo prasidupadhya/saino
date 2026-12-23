@@ -18,6 +18,8 @@ export interface RouteState {
   search: string;
   /** Goes up when the page already open is picked again, so the quiz and Ask can start over. */
   visit?: number;
+  /** This page was open and got picked again. */
+  isAgain?: boolean;
 }
 
 const PAGE_TITLES: Record<PageId, string> = {
@@ -95,7 +97,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
       setRoute((prev) =>
         prev.base === next.base && prev.page === next.page && prev.search === next.search
           ? prev
-          : next
+          : { ...next, visit: prev.visit }
       );
     }
     window.addEventListener('popstate', handlePopState);
@@ -121,7 +123,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
         if (!isAgain && prev.base === route.base && prev.page === page && prev.search === search) {
           return prev;
         }
-        return { base: route.base, page, search, visit: (prev.visit ?? 0) + (isAgain ? 1 : 0) };
+        return { base: route.base, page, search, visit: (prev.visit ?? 0) + (isAgain ? 1 : 0), isAgain };
       });
       if (scrollTop) {
         window.scrollTo(0, 0);
