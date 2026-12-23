@@ -15,9 +15,35 @@
     animation: land 160ms var(--ease-out);
   }
 
-  .ask-turn .ask-card {
+  .ask-turn .ask-card,
+  .ask-dots,
+  .ask-you {
     transform-origin: left top;
     animation: pop 160ms var(--ease-land);
+  }
+
+  .ask-turn .ask-you {
+    transform-origin: right bottom;
+  }
+
+  .ask-turn .ask-greeting .ask-card {
+    transform-origin: center top;
+  }
+
+  .ask-dots i {
+    animation: dot 900ms ease-in-out infinite;
+  }
+
+  .ask-dots i:nth-of-type(2) {
+    animation-delay: 140ms;
+  }
+
+  .ask-dots i:nth-of-type(3) {
+    animation-delay: 280ms;
+  }
+
+  .ask-open {
+    transition: opacity 160ms var(--ease-out);
   }
 
   /* ---------- Relatives: joints ---------- */
@@ -98,6 +124,11 @@
 
   [data-mood='happy'] .m-mouth {
     animation: talk 480ms 60ms ease-in-out;
+  }
+
+  /* They talk for as long as the words keep coming. */
+  [data-typing] .mascot .m-mouth {
+    animation: talk 480ms ease-in-out infinite;
   }
 
   [data-mood='cheer'] .m-act {
@@ -228,6 +259,18 @@
   }
   to {
     clip-path: inset(-40% -5% -20% -5%);
+  }
+}
+
+@keyframes dot {
+  30% {
+    transform: translateY(-6px);
+  }
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.45;
   }
 }
 

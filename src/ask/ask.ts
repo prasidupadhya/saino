@@ -14,7 +14,8 @@ import {
   type Term
 } from '../kinship/index.ts';
 import { describeChains, describePieces, sayPieces, type Piece } from './describe.ts';
-import { readQuestion, readSpeaker, type Part } from './read.ts';
+import { readTopic, type Topic } from './chat.ts';
+import { isOutside, readQuestion, readRoad, readSpeaker, type Part, type Road } from './read.ts';
 import type { Meaning } from './words.ts';
 
 /** One relation a question can be about. */
@@ -40,15 +41,25 @@ export interface AskRow {
 export type AskReply =
   | {
       kind: 'answer';
-      /** What you call them, what they call you, or what one relative calls another. */
-      about: 'call' | 'back' | 'theirs';
+      /** What you call them, what they call you, what one relative calls another, or who says a word to you. */
+      about: 'call' | 'back' | 'theirs' | 'who';
       /** Who is speaking when it is not you: "son". */
       caller?: string;
       /** Who the question was about, in English: "mother's brother". */
       person: string;
       rows: AskRow[];
       relations: Relation[];
+      /** "Stepmother" and "ex wife" get the usual word and a note. */
+      road?: Road;
     }
+  /** Hello, thank you, who are you. */
+  | { kind: 'chat'; topic: Topic }
+  /** Friends, teachers and others who are not on the family tree. */
+  | { kind: 'outside'; word: string }
+  /** Something else altogether, such as the weather. */
+  | { kind: 'off-topic' }
+  /** "Who calls me phupu?" from a man. */
+  | { kind: 'nobody'; word: string; speaker: Gender }
   | { kind: 'self' }
   /** A word in the middle that Saino does not know, such as "friend's mother". */
   | { kind: 'unknown'; word: string }
@@ -58,6 +69,8 @@ export type AskReply =
   | { kind: 'no-fit' }
   | { kind: 'too-long' }
   | { kind: 'empty' };
+
+type Answered = Extract<AskReply, { kind: 'answer' }>;
 
 /** More readings than this and the answer would not help anyone. */
 const MOST_READINGS = 600;
@@ -323,7 +336,7 @@ function listedAs(result: Result): string | undefined {
  * Groups every reading by its word. The dictionary's names are used when they tell the rows apart:
  * a nephew says kaka to one uncle and thulobuba to another, so "brother's son" is not enough there.
  */
-function rowsFor(relations: readonly Relation[], about: 'call' | 'back' | 'theirs'): AskRow[] {
+function rowsFor(relations: readonly Relation[], about: Answered['about']): AskRow[] {
   const rows = makeRows(relations, about, true);
   const lines = rows.flatMap((row) => row.lines.map((line) => JSON.stringify(line)));
   return new Set(lines).size === lines.length ? rows : makeRows(relations, about, false);
@@ -331,7 +344,7 @@ function rowsFor(relations: readonly Relation[], about: 'call' | 'back' | 'their
 
 function makeRows(
   relations: readonly Relation[],
-  about: 'call' | 'back' | 'theirs',
+  about: Answered['about'],
   useNames: boolean
 ): AskRow[] {
   const groups = new Map<string, { term: Term; found: Ending[] }>();
@@ -393,7 +406,7 @@ function makeRows(
 }
 
 /** Husbands follow women and wives follow men, wherever the pieces of the chain came from. */
-const makesSense = ({ chain, speaker }: Relation) =>
+const makesSense = ({ chain, speaker }: Pick<Relation, 'chain' | 'speaker'>) =>
   chain.every((step, i) => {
     const from = genderAt(chain.slice(0, i), speaker);
     return STEPS[step].group !== 'spouse' || from === (step === 'shriman' ? 'f' : 'm');
@@ -469,8 +482,11 @@ function askOne(
     if (context.length > 0 && (has('me') || stated)) {
       return answer(context.map((r) => ({ ...r, speaker: stated ?? r.speaker ?? speaker })), has('me') ? 'back' : 'call');
     }
-    const unknown = parts.find((part) => part.kind === 'unknown');
-    return unknown?.kind === 'unknown' ? { kind: 'unknown', word: unknown.text } : { kind: 'empty' };
+    const unknown = parts.flatMap((part) => (part.kind === 'unknown' ? [part.text] : []));
+    const outside = unknown.find(isOutside);
+    if (outside) return { kind: 'outside', word: outside };
+    if (unknown.length > 1) return { kind: 'off-topic' };
+    return unknown.length === 1 ? { kind: 'unknown', word: unknown[0]! } : { kind: 'empty' };
   }
 
   // Nepali marks the one who speaks with le: "mama le malai ke bhanchha".
@@ -500,6 +516,37 @@ function askOne(
   return answer(person, has('me') ? 'back' : 'call');
 }
 
+/** "Who calls me mama?" is everyone whose own way to you is a mama. */
+function answerWho(kin: Kin, speaker: Gender | null): AskReply {
+  const said = kin.roman ?? kin.name ?? '';
+  const all = deepen(kin.meanings, kin.great).flatMap((meaning) =>
+    (['m', 'f'] as const)
+      .filter((caller) => !meaning.speaker || meaning.speaker === caller)
+      .filter((caller) => makesSense({ chain: meaning.chain, speaker: caller }))
+      .map((caller) => {
+        const chain = invertChain(meaning.chain, caller);
+        return { chain, speaker: genderAt(meaning.chain, caller), answers: {}, pieces: [{ said: '', chain }] };
+      })
+  );
+  // Nobody calls a man phupu.
+  const fits = all.filter((one) => !speaker || one.speaker === speaker);
+  if (fits.length === 0) return { kind: 'nobody', word: said, speaker: speaker! };
+  const relations = unique(fits);
+  return { kind: 'answer', about: 'who', person: said, rows: rowsFor(relations, 'who'), relations };
+}
+
+/** Small talk, unless the message also asks about someone. "Hello uncle" only greets. */
+function smallTalk(question: string): Topic | undefined {
+  const found = readTopic(question);
+  if (!found) return undefined;
+  const parts = readQuestion(found.rest);
+  const kin = parts.filter((part) => part.kind === 'kin').length;
+  const asks = parts.some(({ kind }) => kind === 'call' || kind === 'their' || (kind === 'my' && kin > 0));
+  const mayName = ['hello', 'how', 'thanks', 'bye'].includes(found.topic);
+  const isOther = parts.some((part) => part.kind === 'unknown' && isOutside(part.text));
+  return asks || isOther || kin > (mayName ? 1 : 0) ? undefined : found.topic;
+}
+
 /**
  * Answers a question typed in English, Nepali or Nepali in English letters. Everything comes from
  * the words in terms.ts and the rules in resolve.ts. `context` is who the last question was about.
@@ -509,8 +556,16 @@ export function ask(
   speaker: Gender | null,
   context: readonly Relation[] = []
 ): AskReply[] {
-  const { speaker: stated, rest } = readSpeaker(question);
+  const topic = smallTalk(question);
+  if (topic) return [{ kind: 'chat', topic }];
+  const { speaker: stated, rest: asked } = readSpeaker(question);
+  const { road, rest } = readRoad(asked);
   const parts = readQuestion(rest);
+  const wordFor = parts.filter((part): part is Kin => part.kind === 'kin');
+  const me = parts.findIndex((part) => part.kind === 'me');
+  if (/\bwho\b|\bkasle\b|कसले/i.test(rest) && me !== -1 && wordFor.length === 1 && !parts.some(({ kind }) => kind === 'my')) {
+    return [answerWho(wordFor[0]!, stated ?? speaker)];
+  }
   // "My uncle and his wife" are two people.
   const questions: Part[][] = [[]];
   for (const part of parts) {
@@ -523,10 +578,13 @@ export function ask(
   return both.map((some) => {
     try {
       const reply = askOne(some, speaker, stated, before);
-      if (reply.kind === 'answer' && reply.about !== 'theirs') before = reply.relations;
-      return reply;
+      if (reply.kind === 'answer' && (reply.about === 'call' || reply.about === 'back')) before = reply.relations;
+      return road && reply.kind === 'answer' ? { ...reply, road } : reply;
     } catch (error) {
-      if (error instanceof Unclear) return error.reply;
+      if (error instanceof Unclear) {
+        const { reply } = error;
+        return reply.kind === 'unknown' && isOutside(reply.word) ? { kind: 'outside', word: reply.word } : reply;
+      }
       throw error;
     }
   });

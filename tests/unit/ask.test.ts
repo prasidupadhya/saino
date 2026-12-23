@@ -127,14 +127,50 @@ describe('questions in plain words', () => {
   });
 
   it('never answers about someone else when it did not understand', () => {
-    expect(ask('my friend’s mother', null)).toEqual([{ kind: 'unknown', word: 'friend' }]);
-    expect(ask('sathi ko ama', null)).toEqual([{ kind: 'unknown', word: 'sathi' }]);
-    expect(ask('my son’s teacher', null)).toEqual([{ kind: 'unknown', word: 'teacher' }]);
-    expect(ask('my stepmother', null)).toEqual([{ kind: 'unknown', word: 'stepmother' }]);
+    expect(ask('my friend’s mother', null)).toEqual([{ kind: 'outside', word: 'friend' }]);
+    expect(ask('sathi ko ama', null)).toEqual([{ kind: 'outside', word: 'sathi' }]);
+    expect(ask('my son’s teacher', null)).toEqual([{ kind: 'outside', word: 'teacher' }]);
+    expect(ask('my boss', null)).toEqual([{ kind: 'outside', word: 'boss' }]);
+    expect(ask('my dog’s mother', null)).toEqual([{ kind: 'unknown', word: 'dog' }]);
+    expect(askFor('what is the weather in pokhara today')).toBe('off-topic');
     expect(askFor('my brother’s husband')).toBe('no-fit');
     expect(askFor('my father side call me')).toEqual(['chhora', 'chhori']);
     expect(askFor(`my father${'’s son’s father'.repeat(5)}`)).toBe('too-long');
-    for (const nothing of ['', '???', 'hello', 'what do i call']) expect(askFor(nothing)).toBe('empty');
+    for (const nothing of ['', '???', 'what do i call']) expect(askFor(nothing)).toBe('empty');
+  });
+
+  it.each<[string, string]>([
+    ['hello', 'hello'], ['Hiiii!!', 'hello'], ['नमस्ते', 'hello'], ['Namaskar 🙏', 'hello'], ['namaste didi', 'hello'],
+    ['good morning uncle', 'hello'], ['hello my friend', 'hello'], ['k cha khabar?', 'how'], ['Thank you so much', 'thanks'],
+    ['धन्यवाद', 'thanks'], ['who are you', 'who'], ['are you AI?', 'who'], ['what can you do?', 'help'], ['bye', 'bye'], ['ok', 'fine']
+  ])('chats back to %s', (message, topic) => {
+    expect(ask(message, null)).toEqual([{ kind: 'chat', topic }]);
+  });
+
+  it('still answers when a greeting comes with a question', () => {
+    expect(askFor('hello, what do I call my mother’s brother?')).toEqual(['mama']);
+    expect(askFor('namaste, mama ko chhora', 'm')).toEqual(['dai', 'bhai']);
+    expect(askFor('thanks! and my father’s sister?')).toEqual(['phupu']);
+    const [first] = ask('my mother’s brother', 'm');
+    if (first?.kind !== 'answer') throw new Error();
+    expect(words(ask('ok and what does he call me', 'm', first.relations)[0])).toEqual(['bhanja']);
+  });
+
+  it('gives step and former family the usual words, with a note', () => {
+    for (const [question, word, road] of [
+      ['my stepmother', 'ama', 'step'], ['my step-mother', 'ama', 'step'], ['सौतेनी आमा', 'ama', 'step'], ['my ex-wife', 'shrimati', 'former']
+    ] as const) {
+      const [reply] = ask(question, null);
+      expect(words(reply), question).toEqual([word]);
+      expect(reply, question).toMatchObject({ road });
+    }
+  });
+
+  it('knows who calls you a word', () => {
+    expect(askFor('who calls me mama')).toEqual(['bhanja', 'bhanji']);
+    expect(askFor('malai kaka kasle bhanchha')).toEqual(['bhatija', 'bhatiji']);
+    expect(askFor('who calls me phupu', 'f')).toEqual(['bhada', 'bhadai']);
+    expect(ask('who calls me phupu', 'm')).toEqual([{ kind: 'nobody', word: 'phupu', speaker: 'm' }]);
   });
 
   it('gives the call-back for both speakers when nobody said who is asking', () => {

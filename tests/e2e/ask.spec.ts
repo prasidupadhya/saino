@@ -47,10 +47,39 @@ test('answers change with Man and Woman, and Ask in the menu starts over', async
   await expect(page).toHaveURL(/\/ask\?me=f$/);
 });
 
+for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1440, 900]] as const) {
+  test(`the box stays put while the talk grows at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/ask');
+    const top = () => page.locator('.ask-form').evaluate((form) => Math.round(form.getBoundingClientRect().top));
+    const before = await top();
+    for (const question of ['hello', 'uncle', 'my father’s uncle', 'my friend’s mother']) {
+      await ask(page, question);
+      await expect(page.locator('.ask-dots')).toHaveCount(0);
+      expect(await top()).toBe(before);
+      await expect(page.locator('.ask-you').last()).toBeInViewport();
+    }
+    const spare = await page.evaluate(() => {
+      const { scrollHeight, scrollWidth } = document.documentElement;
+      return [scrollHeight - window.innerHeight, scrollWidth - window.innerWidth];
+    });
+    expect(spare).toEqual([0, 0]);
+  });
+}
+
+test('hello is met with a namaste, after a moment of thinking', async ({ page }) => {
+  await page.goto('/ask');
+  await ask(page, 'hello');
+  await expect(page.locator('.ask-dots')).toBeVisible();
+  await expect(answers(page)).toContainText('नमस्ते!');
+  await expect(page.locator('.ask-turn .mascot[data-mood="namaste"]')).toHaveCount(2);
+  await expect(page.locator('[data-typing]')).toHaveCount(0);
+});
+
 test('says what it did not understand instead of guessing', async ({ page }) => {
   await page.goto('/ask');
-  await ask(page, 'my friend’s mother');
-  await expect(answers(page)).toContainText('I don’t know “friend”');
+  await ask(page, 'my dog’s mother');
+  await expect(answers(page)).toContainText('I don’t know “dog”');
 });
 
 test('the dictionary answers a described relative too', async ({ page }) => {

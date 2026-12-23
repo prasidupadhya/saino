@@ -7,7 +7,7 @@ Try it at [nepalisaino.vercel.app](https://nepalisaino.vercel.app).
 ## Features
 
 - Pick whether you are a man or a woman, since some Nepali relation words depend on the speaker.
-- Ask in your own words, in English, Nepali or Nepali in English letters: "my mothers elder brothers wife", `fupu ko chhora lai ke bhanne`, `आमाको दिदीको श्रीमान्`, or "what does my mama call me". It runs in the browser with no AI, and says which word it did not understand instead of guessing.
+- Ask in your own words, in English, Nepali or Nepali in English letters: "my mothers elder brothers wife", `fupu ko chhora lai ke bhanne`, `आमाको दिदीको श्रीमान्`, or "what does my mama call me". It also says hello back, knows "who calls me kaka", and suggests a word by age for friends and others outside the family. It runs in the browser with no AI, and says which word it did not understand instead of guessing.
 - Build a chain up to 8 steps with only valid next relations shown at each step.
 - Undo a step, jump back to any point in the chain, or start over.
 - See common alternate spellings and regional versions (such as Eastern Nepal `बडाबुबा` and `बडीआमा`).

@@ -45,8 +45,26 @@ const WOMAN = keysOf('female girl woman lady');
 /** People and prefixes Saino has no words for. */
 const OUTSIDE = keysOf(
   'friend friends teacher boss neighbor neighbour neighbors neighbours boyfriend girlfriend fiance fiancee sathi saathi guru ' +
-    'step half god foster ex साथी गुरु छिमेकी सौतेनी सौतेनि sauteni'
+    'stranger strangers coworker colleague classmate roommate shopkeeper driver waiter doctor landlord god ' +
+    'chhimeki sir miss madam साथी गुरु छिमेकी डाक्टर'
 );
+
+export const isOutside = (word: string) => OUTSIDE.has(sound(word)) || OUTSIDE.has(sound(word.replace(ENDINGS, '')));
+
+/** Family by another road. They get the same words, so the prefix is taken off and remembered. */
+const ROADS: [Road, RegExp][] = [
+  ['step', /(^|[^\p{L}\p{M}])(?:step|half|sauteni|sautini|sautela|sautelo|सौतेनी|सौतेनि|सौतेलो)[\s-]*(?=[\p{L}])/giu],
+  ['former', /(^|[^\p{L}\p{M}])(?:ex|former|purba|पूर्व)[\s-]+(?=[\p{L}])/giu]
+];
+export type Road = 'step' | 'former';
+
+export function readRoad(question: string): { road?: Road; rest: string } {
+  for (const [road, prefix] of ROADS) {
+    const rest = question.replace(prefix, '$1');
+    if (rest !== question) return { road, rest };
+  }
+  return { rest: question };
+}
 
 const FILLER = keysOf(
   // Words that carry no meaning here.
@@ -56,7 +74,7 @@ const FILLER = keysOf(
     'mean means meaning about ok okay please pls tell know want need hi hello hey namaste dear thanks thank ' +
     'would like supposed use used using back also too just actually exactly correct right proper properly ' +
     'one ones person people relative relatives family there here person other married late own real same ' +
-    'first second third middle twin adopted only new baby s t d ll re ve ' +
+    'first second third middle twin adopted foster only new baby s t d ll re ve ' +
     'ke k ho hola hun hunchha huncha lai le ko ka ki kun kasari kasko kaso garne garnu parchha parcha ' +
     'bhanne bhanna bhannu bhanchha bhanchhan bhanchan bhancha bhaneko bhanera bhandinchha bolaune bolauna bolaunchha bolaunu bolauchha ' +
     'ma hami sanga cha chha chhan nata saino sambandha ra ta ni po hajur kasle nepalima ' +
@@ -194,7 +212,8 @@ export function readQuestion(question: string): Part[] {
       parts.push({ kind: 'gender', gender: MAN.has(key) ? 'm' : 'f' });
       continue;
     }
-    if (FILLER.has(key)) continue;
+    // "Boss" sounds like a small word, so people come first.
+    if (FILLER.has(key) && !OUTSIDE.has(key)) continue;
 
     const ending = text.match(ENDINGS)?.[0];
     const stem = ending ? wordFor(keyOf(text.slice(0, -ending.length))) : undefined;

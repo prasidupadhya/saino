@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import type { Topic } from '../ask/chat.ts';
+import type { Road } from '../ask/read.ts';
 import { callBacksFor, type AskReply, type AskRow } from '../ask/ask.ts';
 import { describeChains } from '../ask/describe.ts';
 import { genderAt, type ReviewStatus } from '../kinship/index.ts';
@@ -36,8 +38,12 @@ function who(row: AskRow): MascotWho {
   return castFor(row.result.chain, genderAt(chain, speaker ?? 'm'), row.result.term.roman);
 }
 
-function titleOf({ about, caller, person }: Answered): string {
+function titleOf({ about, caller, person: said, road, relations }: Answered): string {
+  // "Stepmother" was read as mother with a note. In a longer chain the note is enough.
+  const isAlone = road && relations[0]!.pieces.length === 1;
+  const person = isAlone ? `${road === 'step' ? 'step' : 'ex-'}${said}` : said;
   if (about === 'theirs') return `What your ${caller} calls ${person}`;
+  if (about === 'who') return `Who calls you ${person}`;
   return about === 'back' ? `What your ${person} calls you` : `Your ${person}`;
 }
 
@@ -132,31 +138,159 @@ function ManyWords({ reply }: { reply: Answered }) {
   );
 }
 
-/** What to say when there is no answer, and what to try instead. */
-function sorry(reply: Exclude<AskReply, Answered>): { title: string; text: ReactNode } {
+/** People who are not family are called by their age, as in shops and on buses. */
+const BY_AGE: [string, string, string][] = [
+  ['दाइ, दिदी', 'dai, didi', 'A little older than you'],
+  ['भाइ, बहिनी', 'bhai, bahini', 'Younger than you'],
+  ['अंकल, आन्टी', 'uncle, aunty', 'About your parents’ age'],
+  ['हजुरबुबा, हजुरआमा', 'hajurbuba, hajurama', 'About your grandparents’ age']
+];
+
+const ByAge = () => (
+  <ul className="ask-rows">
+    {BY_AGE.map(([nepali, roman, who]) => (
+      <li key={roman} className="ask-row">
+        <span className="ask-word">
+          <span lang="ne">{nepali}</span> <span className="ask-roman">{roman}</span>
+        </span>
+        <span className="ask-lines">{who}</span>
+      </li>
+    ))}
+  </ul>
+);
+
+interface Said {
+  title: ReactNode;
+  text: ReactNode;
+  mood?: MascotMood;
+  /** The man and woman join their hands above the card. */
+  namaste?: boolean;
+  more?: ReactNode;
+}
+
+const Hello = ({ children }: { children: string }) => (
+  <span className="ask-hello">
+    <span lang="ne">{children}</span>
+  </span>
+);
+
+const TALK: Record<Topic, Said> = {
+  hello: {
+    title: <Hello>नमस्ते!</Hello>,
+    text: 'Namaste! Who do you want to know about? Try “my father’s sister”.',
+    namaste: true
+  },
+  how: {
+    title: <span lang="ne">सन्चै छु!</span>,
+    text: 'Sanchai chhu, I’m well. How is your family? Ask me what to call any of them.',
+    mood: 'happy'
+  },
+  thanks: { title: 'Any time!', text: 'Anyone else in the family you want to know about?', mood: 'cheer' },
+  bye: {
+    title: <Hello>नमस्ते!</Hello>,
+    text: 'See you soon. Say namaste to your family for me.',
+    namaste: true
+  },
+  who: {
+    title: 'I’m Saino',
+    text: 'साइनो means how two people are related. I’m not AI. I know the Nepali family words and the rules behind them.',
+    mood: 'happy'
+  },
+  help: {
+    title: 'Tell me who they are',
+    text: 'Say it your way, in English or Nepali: “my mother’s brother’s wife”, “phupu ko chhora”, “what does my mama call me” or “who calls me kaka”. Then keep going with “his son”.',
+    mood: 'happy'
+  },
+  maker: {
+    title: 'Saino is free and open source',
+    text: 'It was made so nobody has to guess what to call a relative.',
+    mood: 'happy'
+  },
+  praise: { title: 'Thank you!', text: 'That’s kind. Who shall we look up next?', mood: 'cheer' },
+  fine: { title: 'All right!', text: 'Who do you want to know about next?', mood: 'happy' }
+};
+
+/** What to say when it is not about one relative, and what to try instead. */
+function talk(reply: Exclude<AskReply, Answered>): Said {
   switch (reply.kind) {
+    case 'chat':
+      return TALK[reply.topic];
+    case 'outside':
+      return {
+        title: 'Not on the family tree, so go by age',
+        text: 'People outside the family have no fixed word. Most Nepalis pick one like this:',
+        mood: 'happy',
+        more: <ByAge />
+      };
+    case 'off-topic':
+      return {
+        title: 'I only know family',
+        text: 'But I know that well. Ask about anyone in yours, like “my sister’s husband”.',
+        mood: 'oops'
+      };
+    case 'nobody':
+      return {
+        title: `Nobody calls a ${reply.speaker === 'm' ? 'man' : 'woman'} ${reply.word}`,
+        text: `That word is only for a ${reply.speaker === 'm' ? 'woman' : 'man'}.`,
+        mood: 'oops'
+      };
     case 'self':
-      return { title: 'That’s you', text: 'That goes around the family and comes back to you.' };
+      return { title: 'That’s you', text: 'That goes around the family and comes back to you.', mood: 'happy' };
     case 'unknown':
       return {
         title: `I don’t know “${reply.word}”`,
-        text: 'I only know family. Try words like mother, brother, uncle, mama or phupu.'
+        text: 'I only know family. Try words like mother, brother, uncle, mama or phupu.',
+        mood: 'oops'
       };
     case 'who':
-      return { title: 'Whose?', text: 'Start with “my”, such as “my sister’s husband”.' };
+      return { title: 'Whose?', text: 'Start with “my”, such as “my sister’s husband”.', mood: 'oops' };
     case 'no-fit':
       return {
-        title: 'I have no word for that',
-        text: 'The sources I use only list a man’s wife and a woman’s husband.'
+        title: 'No source lists a word for that',
+        text: 'They only list a man’s wife and a woman’s husband. Going by age is safe: दाइ dai or दिदी didi if older than you, भाइ bhai or बहिनी bahini if younger.',
+        mood: 'oops'
       };
     case 'too-long':
-      return { title: 'That’s too far for me', text: 'Try fewer relatives at a time. I can follow up to 8 steps.' };
+      return {
+        title: 'That’s too far for me',
+        text: 'I can follow up to 8 steps. Try fewer relatives at a time.',
+        mood: 'oops'
+      };
     case 'empty':
       return {
         title: 'Who are they to you?',
-        text: 'Tell me like you would tell a friend: “my father’s sister’s daughter”.'
+        text: 'Tell me like you would tell a friend: “my father’s sister’s daughter”.',
+        mood: 'happy'
       };
   }
+}
+
+const ROAD: Record<Road, ReactNode> = {
+  step: (
+    <>
+      Step family gets the same words. To explain, add <strong lang="ne">सौतेनी</strong> sauteni, which means step.
+    </>
+  ),
+  former: (
+    <>
+      To say it is over, add <strong lang="ne">पूर्व</strong> purba, which means former.
+    </>
+  )
+};
+
+/** The man and woman with joined hands, standing on the card. */
+export function Greeting({ children }: { children: ReactNode }) {
+  return (
+    <div className="ask-greeting">
+      <div className="ask-pair">
+        <Mascot who="man" mood="namaste" />
+        <Mascot who="woman" mood="namaste" />
+      </div>
+      <div className="ask-card" data-kind="chat">
+        {children}
+      </div>
+    </div>
+  );
 }
 
 export function AskAnswer({ reply }: { reply: AskReply }) {
@@ -167,20 +301,28 @@ export function AskAnswer({ reply }: { reply: AskReply }) {
     const [row] = reply.rows;
     const isOne = reply.rows.length === 1;
     // One relative can say who they are. A list of them needs grandmother to explain.
-    if (isOne || (reply.about === 'back' && describeChains(reply.relations.map(({ chain }) => chain)).length === 1)) {
+    const isOnePerson = describeChains(reply.relations.map(({ chain }) => chain)).length === 1;
+    if (isOne || (reply.about === 'back' && isOnePerson)) {
       face = who(row!);
       mood = 'happy';
     }
-    body = isOne ? <OneWord reply={reply} row={row!} /> : <ManyWords reply={reply} />;
-  } else {
-    const { title, text } = sorry(reply);
-    mood = reply.kind === 'self' || reply.kind === 'empty' ? 'happy' : 'oops';
     body = (
       <>
-        <p className="ask-title">{title}</p>
-        <p>{text}</p>
+        {isOne ? <OneWord reply={reply} row={row!} /> : <ManyWords reply={reply} />}
+        {reply.road ? <p className="ask-note">{ROAD[reply.road]}</p> : null}
       </>
     );
+  } else {
+    const said = talk(reply);
+    mood = said.mood ?? 'idle';
+    body = (
+      <>
+        <p className="ask-title">{said.title}</p>
+        <p>{said.text}</p>
+        {said.more}
+      </>
+    );
+    if (said.namaste) return <Greeting>{body}</Greeting>;
   }
   return (
     <div className="ask-reply">
