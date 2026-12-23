@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { callBacksFor, type AskReply, type AskRow } from '../ask/ask.ts';
+import { describeChains } from '../ask/describe.ts';
 import { genderAt, type ReviewStatus } from '../kinship/index.ts';
 import { RouteLink } from '../router.tsx';
 import { serializeUrlState } from '../utils/urlState.ts';
@@ -37,10 +38,7 @@ function who(row: AskRow): MascotWho {
 
 function titleOf({ about, caller, person }: Answered): string {
   if (about === 'theirs') return `What your ${caller} calls ${person}`;
-  // "Parent's brother or parent's sister's husband" is nobody's way to say uncle.
-  const isVague = /\b(parent|sibling|child|spouse)\b| or /.test(person);
-  if (about === 'back') return isVague ? 'What they call you' : `What your ${person} calls you`;
-  return isVague ? 'It depends who you mean' : `Your ${person}`;
+  return about === 'back' ? `What your ${person} calls you` : `Your ${person}`;
 }
 
 /** `who` is left out when every row is about the same person, and only the condition differs. */
@@ -169,7 +167,7 @@ export function AskAnswer({ reply }: { reply: AskReply }) {
     const [row] = reply.rows;
     const isOne = reply.rows.length === 1;
     // One relative can say who they are. A list of them needs grandmother to explain.
-    if (isOne || (reply.about === 'back' && !reply.person.includes(' or '))) {
+    if (isOne || (reply.about === 'back' && describeChains(reply.relations.map(({ chain }) => chain)).length === 1)) {
       face = who(row!);
       mood = 'happy';
     }

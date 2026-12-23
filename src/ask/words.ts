@@ -8,6 +8,15 @@ export interface Meaning {
   speaker?: Gender;
 }
 
+/** A word people type, and who it can be. */
+export interface Word {
+  /** How to say it back in English. */
+  name?: string;
+  /** How to say it back when it is Nepali and English has no one name for it. */
+  roman?: string;
+  meanings: Meaning[];
+}
+
 const expand = (...patterns: string[]): Meaning[] =>
   chainsOf({ chains: patterns }).map((chain) => ({ chain }));
 
@@ -70,13 +79,22 @@ const NEPALI: Record<string, string[]> = {
   'natinatina नातिनातिना': ['C.C']
 };
 
-const lexicon = new Map<string, Meaning[]>();
+/** "Motherinlaw" as people write it. */
+const nameOf = (word: string) =>
+  word
+    .replace(/inlaw$/, '-in-law')
+    .replace(/^grand(?=uncle|aunt|nephew|niece)/, 'great ')
+    .replace(/^co(?=sister|brother)/, 'co-')
+    .replace(/^(second|cousin)(?=.)/, '$1 ');
+
+const lexicon = new Map<string, Word>();
 const isSame = (a: Meaning, b: Meaning) => a.speaker === b.speaker && a.chain.join() === b.chain.join();
 
-function learn(word: string, meanings: Meaning[]) {
+function learn(word: string, meanings: Meaning[], roman?: string) {
   const key = sound(word).replace(/ /g, '');
-  const known = lexicon.get(key) ?? [];
-  lexicon.set(key, [...known, ...meanings.filter((m) => !known.some((k) => isSame(k, m)))]);
+  const known = lexicon.get(key) ?? { roman, meanings: [] };
+  const added = meanings.filter((m) => !known.meanings.some((k) => isSame(k, m)));
+  lexicon.set(key, { ...known, meanings: [...known.meanings, ...added] });
 }
 
 /** A son is a son first, although a woman also calls her sister's son chhora. */
@@ -98,19 +116,21 @@ for (const { term, key, isMain } of spellings) {
   if (mainKeys.has(key) && !isMain) continue;
   const meanings = chainsOf(term).map((chain) => ({ chain, speaker: term.speaker }));
   // The husband or wife in a chain already says who is asking.
-  learn(key, meanings.map((m) => (STEPS[m.chain[0]!].group === 'spouse' ? { chain: m.chain } : m)));
+  learn(key, meanings.map((m) => (STEPS[m.chain[0]!].group === 'spouse' ? { chain: m.chain } : m)), term.roman);
 }
 for (const [words, patterns] of Object.entries(ENGLISH)) {
-  for (const word of words.split(' ')) {
-    lexicon.set(sound(word), expand(...patterns));
-    lexicon.set(sound(`${word}s`), expand(...patterns));
+  const all = words.split(' ');
+  const known: Word = { name: nameOf(all[0]!), meanings: expand(...patterns) };
+  for (const word of all) {
+    lexicon.set(sound(word), known);
+    lexicon.set(sound(`${word}s`), known);
   }
 }
 for (const [words, patterns] of Object.entries(NEPALI)) {
   for (const word of words.split(' ')) if (!lexicon.has(sound(word))) learn(word, expand(...patterns));
 }
 
-export const meaningsOf = (key: string): Meaning[] | undefined => lexicon.get(key);
+export const wordFor = (key: string): Word | undefined => lexicon.get(key);
 
 /** One slip of the finger: a letter missing, added, changed or swapped with the next. */
 function isOneSlipAway(a: string, b: string): boolean {
@@ -127,10 +147,10 @@ function isOneSlipAway(a: string, b: string): boolean {
 }
 
 /** "Mohter" is mother. Short words are left alone, since one letter makes them another word. */
-export function nearMiss(key: string): Meaning[] | undefined {
+export function nearMiss(key: string): Word | undefined {
   if (key.length < 5) return undefined;
   const close = [...lexicon].filter(([word]) => word.length >= 5 && isOneSlipAway(key, word));
-  return close.length > 0 && new Set(close.map(([, m]) => JSON.stringify(m))).size === 1
+  return close.length > 0 && new Set(close.map(([, word]) => JSON.stringify(word.meanings))).size === 1
     ? close[0]![1]
     : undefined;
 }

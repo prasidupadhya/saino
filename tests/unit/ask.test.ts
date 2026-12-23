@@ -45,13 +45,60 @@ describe('questions in plain words', () => {
   it('says who each word is for, in as few lines as it can', () => {
     const [reply] = ask('cousin', null);
     if (reply?.kind !== 'answer') throw new Error();
-    expect(reply.rows[0]!.lines).toEqual([{ who: 'parent’s sibling’s son', when: 'older than you' }]);
+    expect(reply.rows[0]!.lines).toEqual([{ who: 'cousin brother', when: 'older than you' }]);
     const [uncle] = ask('uncle', null);
     if (uncle?.kind !== 'answer') throw new Error();
     expect(uncle.rows[0]!.lines.map((line) => line.who)).toEqual([
       'father’s elder brother',
       'mother’s elder sister’s husband'
     ]);
+  });
+
+  it('keeps the words of the question and only says what differs', () => {
+    const read = (question: string) => {
+      const [reply] = ask(question, null);
+      if (reply?.kind !== 'answer') throw new Error(question);
+      const lines = reply.rows.map((row) => [
+        row.term.roman,
+        ...row.lines.map(({ who, when }) => (when ? `${who}, if ${when}` : who))
+      ]);
+      return { person: reply.person, lines };
+    };
+    expect(read('grandfathers aunty son daughter')).toEqual({
+      person: 'grandfather’s aunt’s son’s daughter',
+      lines: [
+        ['phupu', 'on your father’s side'],
+        ['thuliama', 'on your mother’s side, if older than your mother'],
+        ['saniama', 'on your mother’s side, if younger than your mother']
+      ]
+    });
+    expect(read('my father’s uncle').lines.slice(0, 2)).toEqual([
+      ['thulohajurbuba', 'grandfather’s elder brother', 'grandmother’s elder sister’s husband'],
+      ['kanchhahajurbuba', 'grandfather’s younger brother']
+    ]);
+    expect(read('my aunt’s son or daughter')).toEqual({
+      person: 'aunt’s child',
+      lines: [
+        ['dai', 'aunt’s son, if older than you'],
+        ['bhai', 'aunt’s son, if younger than you'],
+        ['didi', 'aunt’s daughter, if older than you'],
+        ['bahini', 'aunt’s daughter, if younger than you']
+      ]
+    });
+  });
+
+  it('understands its own words for a person', () => {
+    const said =
+      'uncle,great uncle,great great grandmother,elder brother,younger cousin sister,female cousin,mother-in-law,' +
+      'co-sister,second cousin,nephew,mama,phupu,dai,thulobuba,sala,aunt on my father’s side,' +
+      'cousin brother on my mother’s side,brother on my husband’s side,maternal grandfather';
+    const chains = (reply: AskReply | undefined) =>
+      reply?.kind === 'answer' ? reply.relations.map((r) => r.chain.join('.')).sort() : reply?.kind;
+    for (const person of said.split(',').flatMap((one) => [one, `${one}’s son`, `wife of my ${one}’s son`])) {
+      const [reply] = ask(`my ${person}`, null);
+      if (reply?.kind !== 'answer') throw new Error(person);
+      expect(chains(ask(`my ${reply.person}`, null)[0]), `${person} → ${reply.person}`).toEqual(chains(reply));
+    }
   });
 
   it('tells apart two words that one short name would cover', () => {

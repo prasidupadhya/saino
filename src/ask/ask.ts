@@ -13,7 +13,7 @@ import {
   type StepId,
   type Term
 } from '../kinship/index.ts';
-import { describeChains } from './describe.ts';
+import { describeChains, describePieces, sayPieces, type Piece } from './describe.ts';
 import { readQuestion, readSpeaker, type Part } from './read.ts';
 import type { Meaning } from './words.ts';
 
@@ -23,6 +23,8 @@ export interface Relation {
   /** Set when the question or the chain says who is asking. */
   speaker: Gender | null;
   answers: Answers;
+  /** The same chain, cut the way it was said. */
+  pieces: Piece[];
 }
 
 export interface AskRow {
@@ -90,6 +92,14 @@ function deepen(meanings: Meaning[], great: number): Meaning[] {
 const lastSibling = (chain: readonly StepId[]) =>
   chain.filter((step) => STEPS[step].group === 'sibling').at(-1);
 
+/** How to say a relative back: "aunt", "elder brother", "mother's brother" for mama, or just "phupu". */
+function say(kin: Kin, meanings: readonly Meaning[], extra: string): string {
+  const great = 'great '.repeat(kin.great);
+  if (kin.name) return `${extra}${great}${kin.name}`;
+  const lines = describeChains(meanings.map((meaning) => meaning.chain));
+  return lines.length === 1 || !kin.roman ? lines.join(' or ') : `${extra}${great}${kin.roman}`;
+}
+
 /** Puts one more relative on the end of every reading so far. */
 function add(
   before: readonly Relation[],
@@ -98,9 +108,13 @@ function add(
   gender: Gender | undefined
 ): Relation[] {
   let meanings = deepen(kin.meanings, kin.great);
+  let extra = '';
   if (gender) {
     const fits = meanings.filter((m) => genderAt(m.chain, null) === gender);
-    if (fits.length > 0) meanings = fits;
+    if (fits.length > 0 && fits.length < meanings.length) {
+      meanings = fits;
+      extra = gender === 'm' ? 'male ' : 'female ';
+    }
   }
   const isElder = (step: StepId) => step === 'dai' || step === 'didi';
   // "Older cousin" compares the cousin with you, "older uncle" the uncle with your parent.
@@ -111,8 +125,13 @@ function add(
       const sibling = lastSibling(m.chain);
       return isCousin(m.chain) || (sibling && isElder(sibling) === (age === 'older'));
     });
-    if (fits.length > 0) meanings = fits;
+    if (fits.length > 0) {
+      const isSaid = fits.length < meanings.length || fits.some((m) => isCousin(m.chain));
+      if (isSaid) extra = `${age === 'older' ? 'elder' : 'younger'} ${extra}`;
+      meanings = fits;
+    }
   }
+  const said = say(kin, meanings, extra);
 
   if (before.length * meanings.length > MOST_READINGS) throw new Unclear({ kind: 'too-long' });
   const all = before.flatMap((so) =>
@@ -131,7 +150,7 @@ function add(
         const at = so.chain.length + i;
         return STEPS[step].group !== 'spouse' || at >= MAX_STEPS || canAddStep(chain.slice(0, at), step, speaker);
       });
-      return fits ? [{ chain, speaker, answers }] : [];
+      return fits ? [{ chain, speaker, answers, pieces: [...so.pieces, { said, chain: meaning.chain }] }] : [];
     })
   );
   if (all.length === 0) throw new Unclear({ kind: 'no-fit' });
@@ -146,7 +165,7 @@ function readPerson(
   speaker: Gender | null,
   context: readonly Relation[]
 ): Relation[] {
-  const start: Relation[] = [{ chain: [], speaker, answers: {} }];
+  const start: Relation[] = [{ chain: [], speaker, answers: {}, pieces: [] }];
   // "Wife of my mother's brother" is said back to front.
   const pieces: Part[][] = [[]];
   // "On my father's side" says which of them, so it is kept apart.
@@ -204,11 +223,24 @@ function readPerson(
   for (const side of sides) {
     const firsts = side.meanings.map((m) => m.chain.join());
     const onSide = people.filter(({ chain }) => firsts.includes(chain[0]!));
-    if (onSide.length > 0) people = onSide;
-    else {
+    if (onSide.length > 0) {
+      const onlySome = onSide.length < people.length;
+      const said = ` on your ${say(side, side.meanings, '')}’s side`;
+      people = onSide.map((one) => ({
+        ...one,
+        pieces: one.pieces.map((piece, i) =>
+          onlySome && i === one.pieces.length - 1 ? { ...piece, said: piece.said + said } : piece
+        )
+      }));
+    } else {
       const from = add(start, side, undefined, undefined);
       people = from.flatMap((one) =>
-        people.map((person) => ({ ...person, chain: [...one.chain, ...person.chain], speaker: one.speaker }))
+        people.map((person) => ({
+          ...person,
+          chain: [...one.chain, ...person.chain],
+          pieces: [...one.pieces, ...person.pieces],
+          speaker: one.speaker
+        }))
       );
     }
   }
@@ -257,7 +289,7 @@ function endings(relation: Relation, conditions: Condition[] = []): Ending[] {
   const options = question.options.filter((option) => option.value !== 'same');
   return options.flatMap(({ value }) =>
     endings(
-      { chain, speaker, answers: { ...answers, [question.position]: value } },
+      { ...relation, answers: { ...answers, [question.position]: value } },
       options.length > 1 ? [...conditions, conditionFor(question, value, chain)] : conditions
     )
   );
@@ -322,6 +354,7 @@ function makeRows(
     }
   }
 
+  const everyone = [...groups.values()].flatMap(({ found }) => found.map((ending) => ending.relation.pieces));
   return [...groups.values()].map(({ term, found }) => {
     const byChain = new Map<string, Ending[]>();
     for (const ending of found) {
@@ -336,14 +369,14 @@ function makeRows(
       }
     }
     const lines = [...byWhen].flatMap(([when, some]) => {
-      const chains = describeChains(some.map((ending) => ending.relation.chain));
+      const chains = describePieces(some.map((ending) => ending.relation.pieces), everyone);
       const labels = [...new Set(some.map(({ result }) => listedAs(result)))];
       // "Grandfather" beats "parent's father", but six kinds of cousin do not beat one line.
-      const isBetter = useNames && !labels.includes(undefined) && labels.length <= chains.length;
+      const isBetter = useNames && everyone[0]!.length === 1 && !labels.includes(undefined) && labels.length <= chains.length;
       return (isBetter ? labels : chains).map((who) => ({
         who: who!,
         // "Elder brother, if older than you" says it twice.
-        when: when === '' || /^(elder|younger) \w+$/.test(who!) ? undefined : when
+        when: when === '' || (/^(older|younger) than you$/.test(when) && /^(elder|younger) \w+$/.test(who!)) ? undefined : when
       }));
     });
 
@@ -369,11 +402,10 @@ const makesSense = ({ chain, speaker }: Relation) =>
 function unique(relations: readonly Relation[]): Relation[] {
   const some = relations.filter(makesSense);
   if (some.length === 0) throw new Unclear({ kind: 'no-fit' });
-  return [...new Map(some.map((r) => [JSON.stringify(r), r])).values()];
+  return [...new Map(some.map((r) => [JSON.stringify([r.chain, r.speaker, r.answers]), r])).values()];
 }
 
-const personIn = (relations: readonly Relation[]) =>
-  describeChains(relations.map(({ chain }) => chain)).join(' or ');
+const personIn = (relations: readonly Relation[]) => sayPieces(relations[0]!.pieces);
 
 /** What the person in a row calls you back. */
 export const callBacksFor = (row: AskRow): AskRow[] => rowsFor([row.open], 'back');
@@ -394,11 +426,11 @@ function answerForOther(
     (caller.speaker ? [caller.speaker] : (['m', 'f'] as const)).flatMap((speaker) =>
       people
         .filter((person) => isTheirs || !person.speaker || person.speaker === speaker)
-        .map((person) => ({
-          chain: isTheirs ? person.chain : [...invertChain(caller.chain, speaker), ...person.chain],
-          speaker: genderAt(caller.chain, speaker),
-          answers: {}
-        }))
+        .map((person) => {
+          const chain = isTheirs ? person.chain : [...invertChain(caller.chain, speaker), ...person.chain];
+          // Said from the caller's side, which nobody typed, so it is spelled out.
+          return { chain, speaker: genderAt(caller.chain, speaker), answers: {}, pieces: [{ said: '', chain }] };
+        })
     )
   );
   const short = all.filter(({ chain }) => chain.length <= MAX_STEPS);
@@ -406,7 +438,7 @@ function answerForOther(
   const relations = unique(short);
   const rows = rowsFor(relations, 'theirs');
   if (rows.length === 0) return { kind: 'self' };
-  const caller = describeChains(callers.map(({ chain }) => chain)).join(' or ');
+  const caller = personIn(callers);
   const person = personIn(people);
   return {
     kind: 'answer',

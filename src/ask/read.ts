@@ -1,12 +1,12 @@
 import type { Gender } from '../kinship/index.ts';
 import { sound } from '../kinship/search.ts';
-import { meaningsOf, nearMiss, type Meaning } from './words.ts';
+import { nearMiss, wordFor, type Word } from './words.ts';
 
 export type Age = 'older' | 'younger';
 
 /** A question, cut into the parts that matter. */
 export type Part =
-  | { kind: 'kin'; meanings: Meaning[]; great: number; owns: boolean; role?: 'subject' | 'object' }
+  | ({ kind: 'kin'; great: number; owns: boolean; role?: 'subject' | 'object' } & Word)
   | { kind: 'age'; age: Age }
   | { kind: 'gender'; gender: Gender }
   /** `blocks` when skipping it would answer about the wrong person: "friend's mother". */
@@ -19,8 +19,15 @@ type Kind = Part['kind'];
 
 const keysOf = (words: string) => new Set(words.split(' ').map(sound));
 
+/** "Son or daughter" is one person of either kind, not the son's daughter. */
+const EITHER: [string, string, string][] = [
+  ['sons?|chhora', 'daughters?|chhori', 'child'],
+  ['brothers?', 'sisters?', 'sibling'],
+  ['husband', 'wife', 'spouse']
+];
+
 const SMALL_WORDS: [Kind, Set<string>][] = [
-  ['my', keysOf('my our mero meri mera hamro hamri hamra afno aafno मेरो मेरी मेरा हाम्रो हाम्री हाम्रा आफ्नो')],
+  ['my', keysOf('my our your mero meri mera hamro hamri hamra afno aafno मेरो मेरी मेरा हाम्रो हाम्री हाम्रा आफ्नो')],
   ['their', keysOf('his her their hers usko uski unko unki uhako uhanko उसको उसकी उनको उनकी उहाँको')],
   ['me', keysOf('me malai मलाई')],
   ['of', keysOf('of to')],
@@ -68,7 +75,7 @@ interface Token {
 }
 
 function tokens(question: string): Token[] {
-  const text = question
+  let text = question
     .toLowerCase()
     .normalize('NFC')
     .replace(/[‘’`´]/g, "'")
@@ -78,7 +85,7 @@ function tokens(question: string): Token[] {
     .replace(/\b(mom|mum)(?='?s? in ?laws?\b)/g, 'mother')
     .replace(/\bdad(?='?s? in ?laws?\b)/g, 'father')
     .replace(/\b(\w+?)s? in ?law(s?)\b/g, (whole, who: string) =>
-      meaningsOf(keyOf(`${who}inlaw`)) ? `${who}inlaw` : whole
+      wordFor(keyOf(`${who}inlaw`)) ? `${who}inlaw` : whole
     )
     .replace(/\bin laws\b/g, 'inlaw')
     .replace(/\bgrand (?=[a-z])/g, 'grand')
@@ -87,6 +94,9 @@ function tokens(question: string): Token[] {
     .replace(/\bsecond (?=cousin)/g, 'second')
     .replace(/\bmaternal\b/g, "from mother's side")
     .replace(/\bpaternal\b/g, "from father's side");
+  for (const [man, woman, either] of EITHER) {
+    text = text.replace(new RegExp(`\\b(?:(?:${man}) (?:or|and|ra) (?:${woman})|(?:${woman}) (?:or|and|ra) (?:${man}))\\b`, 'g'), either);
+  }
   return text
     .split(/\s+/)
     .filter(Boolean)
@@ -104,14 +114,14 @@ export function readQuestion(question: string): Part[] {
 
   for (let i = 0; i < words.length; i++) {
     const { text, owns } = words[i]!;
-    const kin = (meanings: Meaning[], extra: { owns: boolean; ending?: string }) => {
+    const kin = (word: Word, extra: { owns: boolean; ending?: string }) => {
       const role =
         extra.ending === 'le' || extra.ending === 'ले'
           ? ('subject' as const)
           : extra.ending === 'lai' || extra.ending === 'लाई'
             ? ('object' as const)
             : undefined;
-      parts.push({ kind: 'kin', meanings, great, owns: extra.owns, role });
+      parts.push({ kind: 'kin', ...word, great, owns: extra.owns, role });
       great = 0;
     };
 
@@ -127,8 +137,8 @@ export function readQuestion(question: string): Part[] {
     // "Thulo buba" is one word written as two, so the longer reading goes first.
     const next = words[i + 1];
     if (next && !owns && next.text !== ',') {
-      const whole = meaningsOf(keyOf(text + next.text));
-      const pair = whole ?? meaningsOf(keyOf(text + next.text.replace(ENDINGS, '')));
+      const whole = wordFor(keyOf(text + next.text));
+      const pair = whole ?? wordFor(keyOf(text + next.text.replace(ENDINGS, '')));
       if (pair) {
         const ending = whole ? undefined : next.text.match(ENDINGS)?.[0];
         kin(pair, { owns: next.owns || OWNS.test(ending ?? ''), ending });
@@ -140,17 +150,17 @@ export function readQuestion(question: string): Part[] {
     const key = keyOf(text);
     // "Ma" is I in Nepali, and mom in "ma's brother" and "ma ko dai".
     if (key === 'ma' && (owns || next?.text === 'ko')) {
-      kin(meaningsOf(keyOf('mother'))!, { owns: true });
+      kin(wordFor(keyOf('mother'))!, { owns: true });
       continue;
     }
 
-    const greatWord = great > 0 ? meaningsOf(keyOf(`grand${text}`)) : undefined;
+    const greatWord = great > 0 ? wordFor(keyOf(`grand${text}`)) : undefined;
     if (greatWord && !text.startsWith('grand')) {
       great--;
       kin(greatWord, { owns });
       continue;
     }
-    const known = meaningsOf(key);
+    const known = wordFor(key);
     if (known) {
       kin(known, { owns });
       continue;
@@ -187,7 +197,7 @@ export function readQuestion(question: string): Part[] {
     if (FILLER.has(key)) continue;
 
     const ending = text.match(ENDINGS)?.[0];
-    const stem = ending ? meaningsOf(keyOf(text.slice(0, -ending.length))) : undefined;
+    const stem = ending ? wordFor(keyOf(text.slice(0, -ending.length))) : undefined;
     if (stem) {
       kin(stem, { owns: owns || OWNS.test(ending!), ending });
       continue;
