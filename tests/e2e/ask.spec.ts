@@ -102,6 +102,20 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1440, 900]] 
   });
 }
 
+test('Clear chat empties the page and what the tab keeps', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/ask?me=f');
+  await expect(page.getByRole('button', { name: 'Clear chat' })).toHaveCount(0);
+  await ask(page, 'my uncle');
+  await expect(answers(page)).toHaveCount(1);
+  await page.getByRole('button', { name: 'Clear chat' }).click();
+  await expect(page.locator('.ask-you')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/ask\?me=f$/);
+  expect(await page.evaluate(() => sessionStorage.getItem('saino_ask'))).not.toContain('uncle');
+  await page.reload();
+  await expect(page.locator('.ask-you')).toHaveCount(0);
+});
+
 test('hello is met with a namaste, after a moment of thinking', async ({ page }) => {
   await page.goto('/ask');
   await ask(page, 'hello');

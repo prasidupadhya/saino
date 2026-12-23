@@ -357,8 +357,41 @@
 }
 
 .ask-bar .ask-form {
+  flex: 1;
   max-width: none;
+  margin: 0;
+}
+
+.ask-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+/* On the far side from the send button, so nobody clears the talk by accident. */
+.ask-clear {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0;
+  border: var(--line) solid var(--fg);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.ask-clear:active {
+  transform: scale(0.94);
+}
+
+.ask-clear span {
+  display: none;
 }
 
 .ask-chips {
@@ -418,6 +451,14 @@
 }
 
 @media (min-width: 700px) {
+  .ask-clear {
+    padding-inline: 16px;
+  }
+
+  .ask-clear span {
+    display: inline;
+  }
+
   /* A mouse cannot slide the row, so only the ones that fit whole are shown. */
   .ask-bar .ask-chips {
     flex-wrap: wrap;

@@ -4,6 +4,7 @@ import { Greeting } from './components/AskAnswer.tsx';
 import { AskForm } from './components/AskForm.tsx';
 import { AskReplies } from './components/AskReplies.tsx';
 import { Header } from './components/Header.tsx';
+import { IconTrash } from './components/Icons.tsx';
 import { genderAt, STEPS, type Gender } from './kinship/index.ts';
 import { useRouter } from './router.tsx';
 import { fitScreen } from './utils/fitScreen.ts';
@@ -163,6 +164,12 @@ export function AskPage() {
     if (asked.current) play(soundOf(turn.replies.at(-1)!));
   }
 
+  /** The same as picking Ask in the menu again: an empty page, and nothing kept in the tab. */
+  function handleClear() {
+    play({ kind: 'back' });
+    navigate('ask', askSearch(speaker, ''), { restart: true, replace: true });
+  }
+
   function handleSpeakerChange(next: Gender) {
     const query = new URLSearchParams(route.search).get('q') ?? '';
     navigate('ask', askSearch(next, query), { scrollTop: false, replace: true });
@@ -224,7 +231,15 @@ export function AskPage() {
         </div>
         <div className="ask-bar">
           {isStart ? null : chips}
-          <AskForm onAsk={handleAsk} />
+          <div className="ask-line">
+            {isStart ? null : (
+              <button type="button" className="ask-clear" aria-label="Clear chat" title="Clear chat" onClick={handleClear}>
+                <IconTrash />
+                <span aria-hidden="true">Clear chat</span>
+              </button>
+            )}
+            <AskForm onAsk={handleAsk} hint={isStart ? undefined : 'my sister’s son'} />
+          </div>
         </div>
       </main>
     </div>

@@ -126,3 +126,17 @@ export function IconTheme({ dark }: { dark: boolean }) {
     </svg>
   );
 }
+
+export function IconTrash() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 5.5h13M8 5V3.2h4V5M5.2 5.5l.8 11.3h8l.8-11.3M8.4 8.8v4.8M11.6 8.8v4.8"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

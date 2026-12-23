@@ -2,7 +2,13 @@ import { useId, useState, type FormEvent } from 'react';
 import { IconArrowUp } from './Icons.tsx';
 
 /** One line to type a relative into, in any words. */
-export function AskForm({ onAsk }: { onAsk: (question: string) => void }) {
+export function AskForm({
+  onAsk,
+  hint = 'my mother’s brother’s wife'
+}: {
+  onAsk: (question: string) => void;
+  hint?: string;
+}) {
   const [text, setText] = useState('');
   const id = useId();
 
@@ -29,7 +35,7 @@ export function AskForm({ onAsk }: { onAsk: (question: string) => void }) {
         spellCheck={false}
         maxLength={200}
         enterKeyHint="send"
-        placeholder="my mother’s brother’s wife"
+        placeholder={hint}
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
