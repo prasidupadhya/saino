@@ -67,7 +67,7 @@ export function AnswerCard({ result, answers, onAnswerQuestion }: AnswerCardProp
 
       {term.address || term.description ? (
         <p className="answer-line" data-testid="say-line">
-          Say <SpokenWords term={term} /> to their face. Describe the
+          To their face, say <SpokenWords term={term} />. Describe the
           relation as <strong lang="ne">{describe.devanagari}</strong> {describe.roman}.
         </p>
       ) : null}

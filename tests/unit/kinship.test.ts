@@ -634,6 +634,8 @@ describe('Nepali kinship known answers and review regression tests', () => {
       bahinijwain: 'ज्वाइँ',
       bhatija: 'छोरा / name',
       bhatiji: 'छोरी / name',
+      solti: 'दाइ / भाइ',
+      soltini: 'दिदी / बहिनी',
       buhari: 'नानी / छोरी / name',
       samdhi: 'सम्धीज्यू',
       samdhini: 'सम्धिनीज्यू',

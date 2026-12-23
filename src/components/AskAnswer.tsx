@@ -58,7 +58,7 @@ function Lines({ row, whose, isSame }: { row: AskRow; whose: string; isSame: boo
 }
 
 /** How the word is used out loud, when that differs from the word itself. */
-function SayIt({ term, about }: { term: Term; about: Answered['about'] }) {
+function SayIt({ term, reply: { about, caller } }: { term: Term; reply: Answered }) {
   const { description } = term;
   if (!term.address && !description) return null;
   return (
@@ -69,7 +69,7 @@ function SayIt({ term, about }: { term: Term; about: Answered['about'] }) {
         </>
       ) : (
         <>
-          Say <SpokenWords term={term} /> to their face.
+          To their face, say <SpokenWords term={term} than={about === 'theirs' ? `your ${caller}` : 'you'} />.
         </>
       )}
       {description ? (
@@ -150,7 +150,7 @@ function OneWord({ reply, row }: { reply: Answered; row: AskRow }) {
       <p>
         <Word row={row} />
       </p>
-      <SayIt term={term} about={reply.about} />
+      <SayIt term={term} reply={reply} />
       {reply.about === 'call' ? <CallsYou row={row} /> : null}
       {term.reviewStatus ? <p className="ask-note">{STATUS[term.reviewStatus]}</p> : null}
       <Fold
@@ -186,7 +186,7 @@ function ManyWords({ reply }: { reply: Answered }) {
                 </span>
               }
             >
-              <SayIt term={row.term} about={about} />
+              <SayIt term={row.term} reply={reply} />
               {about === 'call' || about === 'who' ? <CallsYou row={row} /> : null}
               <Reason term={row.term} about={about} />
             </Fold>

@@ -668,21 +668,23 @@ const WORDS = {
     section: 'siblings', chains: ['Br.shrimati.Br', 'Si.shriman.Br'],
     relationLabel: 'Sibling’s spouse’s brother',
     devanagari: 'सोल्टी', roman: 'solti',
+    address: [{ devanagari: 'दाइ', roman: 'dai', when: 'older' }, { devanagari: 'भाइ', roman: 'bhai', when: 'younger' }],
     variants: [{ devanagari: 'सोल्टा', roman: 'solta', note: 'Nepalgo' }],
-    reason: 'Both of you use the same word: your sibling’s spouse’s brother is your solti, and you are theirs.',
+    reason: 'Both of you use the same word: your sibling’s spouse’s brother is your solti, and you are theirs. Sala is for a wife’s younger brother.',
     sources: ['nepalgo', 'gautam-2026', 'turner-1931'],
     reviewStatus: 'disputed',
-    reviewNote: 'Turner’s dictionary, Nepalgo and Gautam use सोल्टी (solti) for any sibling’s spouse’s brother. Van Driem gives जेठान (jethan) or सालो (salo) on a brother’s wife’s side, and भिनाजु (bhinaju) or जुवाइँ (juwain) on a sister’s husband’s side. Sinha lists बुवा (buwa) and साइबा (saiba). In Tamang, Gurung, Rai, Limbu and Magar families solti can also mean a phupu’s or mama’s son.'
+    reviewNote: 'Turner’s dictionary, Nepalgo and Gautam use सोल्टी (solti) for any sibling’s spouse’s brother. Van Driem gives जेठान (jethan) or सालो (salo) on a brother’s wife’s side, and भिनाजु (bhinaju) or जुवाइँ (juwain) on a sister’s husband’s side. Sinha lists बुवा (buwa) and साइबा (saiba). In Tamang, Gurung, Rai, Limbu and Magar families solti can also mean a phupu’s or mama’s son. No source we checked says what to call him to his face. We worked out दाइ (dai) and भाइ (bhai) from how other in-laws of your generation are spoken to.'
   },
   soltini: {
     section: 'siblings', chains: ['Br.shrimati.Si', 'Si.shriman.Si'],
     relationLabel: 'Sibling’s spouse’s sister',
     devanagari: 'सोल्टिनी', roman: 'soltini',
+    address: [{ devanagari: 'दिदी', roman: 'didi', when: 'older' }, { devanagari: 'बहिनी', roman: 'bahini', when: 'younger' }],
     variants: [{ devanagari: 'सोल्टिना', roman: 'soltina', note: 'Nepalgo' }],
-    reason: 'Your sibling’s spouse’s sister is your soltini, the matching word to solti.',
+    reason: 'Your sibling’s spouse’s sister is your soltini, the matching word to solti. Sali is for a wife’s younger sister.',
     sources: ['nepalgo', 'gautam-2026', 'academy', 'turner-1931'],
     reviewStatus: 'disputed',
-    reviewNote: 'The Nepal Academy dictionary uses सोल्टिनी (soltini) for a sister’s husband’s sister, and Turner, Nepalgo and Gautam use it for any sibling’s spouse’s sister. Van Driem gives जेठानी (jethani) or साली (sali) on a brother’s wife’s side, and भिनाजु (bhinaju) or जुवाइँनी (juwaini) on a sister’s husband’s side.'
+    reviewNote: 'The Nepal Academy dictionary uses सोल्टिनी (soltini) for a sister’s husband’s sister, and Turner, Nepalgo and Gautam use it for any sibling’s spouse’s sister. Van Driem gives जेठानी (jethani) or साली (sali) on a brother’s wife’s side, and भिनाजु (bhinaju) or जुवाइँनी (juwaini) on a sister’s husband’s side. In Tamang, Gurung, Rai, Limbu and Magar families soltini can also mean a phupu’s or mama’s daughter. No source we checked says what to call her to her face. We worked out दिदी (didi) and बहिनी (bahini) from how other in-laws of your generation are spoken to.'
   },
 
   // Children’s families

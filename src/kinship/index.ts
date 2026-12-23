@@ -10,6 +10,7 @@ export type {
   SectionId,
   SourceKey,
   StepId,
+  SpokenWord,
   Term,
   Word
 } from './types.ts';

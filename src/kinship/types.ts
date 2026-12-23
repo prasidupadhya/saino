@@ -49,6 +49,11 @@ export interface Word {
   roman: string;
 }
 
+/** `when` is set when the word goes by which of the two is older. */
+export interface SpokenWord extends Word {
+  when?: 'older' | 'younger';
+}
+
 export interface Term extends Word {
   id: string;
   /** Who this is, in English: "Mother’s elder sister". */
@@ -62,7 +67,7 @@ export interface Term extends Word {
   search?: string;
   variants?: (Word & { note?: string })[];
   /** What you say to their face, when the word above only names the relation: jethisasu, but didi. */
-  address?: [Word, ...Word[]];
+  address?: [SpokenWord, ...SpokenWord[]];
   /** Set with address when you can also just use their name. */
   byName?: true;
   /** How to describe the relation, when that differs from what you say to their face. */

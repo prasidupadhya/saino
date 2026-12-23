@@ -116,6 +116,23 @@ test('Clear chat empties the page and what the tab keeps', async ({ page }) => {
   await expect(page.locator('.ask-you')).toHaveCount(0);
 });
 
+test('a brother’s wife’s sister is spoken to by her age', async ({ page }) => {
+  await page.goto('/ask');
+  await ask(page, 'bhauju ko bahini lai k vanne?');
+  await expect(answers(page).locator('.ask-word')).toHaveText('सोल्टिनी soltini');
+  await expect(answers(page)).toContainText(
+    'To their face, say दिदी didi if older than you or बहिनी bahini if younger.'
+  );
+  await answers(page).getByText('See why').click();
+  await expect(answers(page)).toContainText('Sali is for a wife’s younger sister.');
+
+  await ask(page, 'what does my bhauju ko bahini call me?');
+  await answers(page).last().getByText('सोल्टी').first().click();
+  await expect(answers(page).last()).toContainText(
+    'To your face they say दाइ dai if you are older or भाइ bhai if younger.'
+  );
+});
+
 test('hello is met with a namaste, after a moment of thinking', async ({ page }) => {
   await page.goto('/ask');
   await ask(page, 'hello');
