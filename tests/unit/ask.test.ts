@@ -147,6 +147,41 @@ describe('questions in plain words', () => {
     expect(ask(message, null)).toEqual([{ kind: 'chat', topic }]);
   });
 
+  it.each<[string, string, string[]]>([
+    ['mero baba ko dd ko chori ko chori?', 'father’s elder sister’s daughter’s daughter', ['bhanji']],
+    ['mero vai ko xori lai k vanne', 'younger brother’s daughter', ['bhatiji']],
+    ['muwa ko dd ko logne', 'mother’s elder sister’s husband', ['thulobuba']],
+    ['budi ko dd', 'wife’s elder sister', ['jethisasu']],
+    ['thulo mummy', 'thuliama', ['thuliama']],
+    ['sano mummy ko xora', 'mother’s younger sister’s son', ['dai', 'bhai']],
+    ['dai ko xora mero k parxa', 'elder brother’s son', ['bhatija']],
+    ['my mil', 'mother-in-law', ['sasu']]
+  ])('reads texting: %s', (question, person, expected) => {
+    const [reply] = ask(question, 'm');
+    expect(reply).toMatchObject({ kind: 'answer', person });
+    expect(words(reply)).toEqual(expected);
+  });
+
+  it('knows he, she, usle and uslai from the question before', () => {
+    const [before] = ask('mero baba ko dd ko chori ko chori?', 'm');
+    if (before?.kind !== 'answer') throw new Error();
+    const then = (question: string) => words(ask(question, 'm', before.relations)[0]);
+    for (const back of ['ani usle k vancha malai?', 'usle malai k vanxa', 'usle k bhancha', 'what does she call me', 'उसले मलाई के भन्छ'])
+      expect(then(back), back).toEqual(['mama']);
+    for (const same of ['uslai k vanne', 'what do i call her', 'who is she to me', 'उसलाई के भन्ने']) expect(then(same), same).toEqual(['bhanji']);
+    expect(then('what does she call my wife')).toEqual(['maiju']);
+    // My father is her grandmother's brother.
+    expect(then('usle mero buba lai k vanxa')).toEqual(['mama hajurbuba']);
+    expect(askFor('usle malai k vanxa')).toBe('who');
+  });
+
+  it('never skips a word that could be a relative', () => {
+    for (const strange of ['dt', 'pp', 'qq', 'zzz', 'xyz']) {
+      expect(askFor(`mero baba ko ${strange} ko chori`), strange).toBe('unknown');
+      expect(askFor(`my father’s ${strange} daughter`), strange).toBe('unknown');
+    }
+  });
+
   it('still answers when a greeting comes with a question', () => {
     expect(askFor('hello, what do I call my mother’s brother?')).toEqual(['mama']);
     expect(askFor('namaste, mama ko chhora', 'm')).toEqual(['dai', 'bhai']);

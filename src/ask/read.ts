@@ -12,7 +12,8 @@ export type Part =
   /** `blocks` when skipping it would answer about the wrong person: "friend's mother". */
   | { kind: 'unknown'; text: string; blocks: boolean }
   | {
-      kind: 'my' | 'their' | 'me' | 'of' | 'side' | 'call' | 'than' | 'and' | 'pause' | 'do';
+      /** `they` speaks: he, usle. `them` is spoken to: him, uslai. */
+      kind: 'my' | 'their' | 'they' | 'them' | 'me' | 'of' | 'side' | 'call' | 'than' | 'and' | 'pause' | 'do';
     };
 
 type Kind = Part['kind'];
@@ -27,9 +28,11 @@ const EITHER: [string, string, string][] = [
 ];
 
 const SMALL_WORDS: [Kind, Set<string>][] = [
-  ['my', keysOf('my our your mero meri mera hamro hamri hamra afno aafno मेरो मेरी मेरा हाम्रो हाम्री हाम्रा आफ्नो')],
+  ['my', keysOf('my our your mero meri mera timro tapai timi hamro hamri hamra afno aafno मेरो मेरी मेरा हाम्रो हाम्री हाम्रा आफ्नो')],
   ['their', keysOf('his her their hers usko uski unko unki uhako uhanko उसको उसकी उनको उनकी उहाँको')],
-  ['me', keysOf('me malai मलाई')],
+  ['they', keysOf('he she they usle unle unile uhale uhanle wahale wahanle tesle tyesle tinle yesle yinle उसले उनले उहाँले त्यसले यसले')],
+  ['them', keysOf('him them uslai unlai unilai uhalai uhanlai wahalai wahanlai teslai tyeslai tinlai yeslai yinlai उसलाई उनलाई उहाँलाई त्यसलाई यसलाई')],
+  ['me', keysOf('me malai mlai मलाई')],
   ['of', keysOf('of to')],
   ['side', keysOf('side sides')],
   ['call', keysOf('call calls say says address')],
@@ -68,13 +71,14 @@ export function readRoad(question: string): { road?: Road; rest: string } {
 
 const FILLER = keysOf(
   // Words that carry no meaning here.
-  'a an the i you we they he she him them it this that these those what whats which who whom whos whose how ' +
+  'a an the i you we it this that these those what whats which who whom whos whose how ' +
     'is are was were be been being am im has have had having get got if when in on at from by for with as so then or not no ' +
     'called word words name named term title relation relationship related kinship nepali nepal language english ' +
     'mean means meaning about ok okay please pls tell know want need hi hello hey namaste dear thanks thank ' +
     'would like supposed use used using back also too just actually exactly correct right proper properly ' +
     'one ones person people relative relatives family there here person other married late own real same ' +
-    'first second third middle twin adopted foster only new baby s t d ll re ve ' +
+    'first second third middle twin adopted foster only new baby s ll re ve ' +
+    'maila maili saila saili kaila kaili माइला माइली साइँला साइँली काइँला काइँली ' +
     'ke k ho hola hun hunchha huncha lai le ko ka ki kun kasari kasko kaso garne garnu parchha parcha ' +
     'bhanne bhanna bhannu bhanchha bhanchhan bhanchan bhancha bhaneko bhanera bhandinchha bolaune bolauna bolaunchha bolaunu bolauchha ' +
     'ma hami sanga cha chha chhan nata saino sambandha ra ta ni po hajur kasle nepalima ' +
@@ -86,6 +90,26 @@ const ENDINGS = /(?:haruko|harulai|haru|ko|ka|ki|lai|le|हरूको|हर�
 const OWNS = /^(?:haruko|ko|ka|ki|हरूको|हरुको|को|का|की)$/;
 
 const keyOf = (text: string) => sound(text).replace(/ /g, '');
+
+/** What people type on a phone. Written out before anything else, since "dd" folds to one letter. */
+const SHORT: Record<string, string> = {
+  dd: 'didi', ddi: 'didi', bf: 'boyfriend', gf: 'girlfriend', frn: 'friend', frnd: 'friend',
+  mil: 'mother in law', fil: 'father in law', sil: 'sister in law', bil: 'brother in law', dil: 'daughter in law',
+  gma: 'grandma', gpa: 'grandpa', hubs: 'husband', jwai: 'jwain', juwai: 'jwain'
+};
+const SHORT_WORD = new RegExp(`(?<![\\p{L}\\p{M}])(${Object.keys(SHORT).join('|')})(?=s?(?: ?(?:ko|ka|ki|lai|le))?(?![\\p{L}\\p{M}]))`, 'gu');
+
+/** "Thulo mummy" is thuliama and "sano baba" is sanobuba, whatever word is used for mother and father. */
+function bigOrSmallParent(size: string, parent: string): Word | undefined {
+  const isBig = /^(thulo|thuli|jetho|jethi|ठूलो|ठूली|ठुलो|ठुली|जेठो|जेठी)$/.test(size);
+  if (!isBig && !/^(sano|sani|kanchho|kanchhi|kancho|kanchi|सानो|सानी|कान्छो|कान्छी)$/.test(size)) return undefined;
+  const chains = (wordFor(keyOf(parent)) ?? wordFor(keyOf(parent.replace(ENDINGS, ''))))?.meanings;
+  if (chains?.length !== 1 || chains[0]!.chain.length !== 1) return undefined;
+  const [step] = chains[0]!.chain;
+  if (step === 'ama') return wordFor(keyOf(isBig ? 'thuliama' : 'saniama'));
+  if (step === 'buba') return wordFor(keyOf(isBig ? 'thulobuba' : 'sanobuba'));
+  return undefined;
+}
 
 interface Token {
   text: string;
@@ -99,6 +123,7 @@ function tokens(question: string): Token[] {
     .replace(/[‘’`´]/g, "'")
     .replace(/[-–—/]/g, ' ')
     .replace(/[,.;:?!।()"“”]+/g, ' , ')
+    .replace(SHORT_WORD, (short) => SHORT[short]!)
     .replace(/\bmarried to\b/g, 'spouse of')
     .replace(/\b(mom|mum)(?='?s? in ?laws?\b)/g, 'mother')
     .replace(/\bdad(?='?s? in ?laws?\b)/g, 'father')
@@ -156,9 +181,9 @@ export function readQuestion(question: string): Part[] {
     const next = words[i + 1];
     if (next && !owns && next.text !== ',') {
       const whole = wordFor(keyOf(text + next.text));
-      const pair = whole ?? wordFor(keyOf(text + next.text.replace(ENDINGS, '')));
+      const pair = whole ?? wordFor(keyOf(text + next.text.replace(ENDINGS, ''))) ?? bigOrSmallParent(text, next.text);
       if (pair) {
-        const ending = whole ? undefined : next.text.match(ENDINGS)?.[0];
+        const ending = whole || wordFor(keyOf(next.text)) ? undefined : next.text.match(ENDINGS)?.[0];
         kin(pair, { owns: next.owns || OWNS.test(ending ?? ''), ending });
         i++;
         continue;
@@ -228,6 +253,10 @@ export function readQuestion(question: string): Part[] {
       const isTheirs = last?.kind === 'kin' && last.owns;
       parts.push({ kind: 'unknown', text, blocks: isOwner || isTheirs || OUTSIDE.has(key) });
     }
+  }
+  // A strange word between two relatives may be one too, so it is not skipped.
+  for (const [i, part] of parts.entries()) {
+    if (part.kind === 'unknown' && parts[i - 1]?.kind === 'kin' && parts[i + 1]?.kind === 'kin') part.blocks = true;
   }
   return withoutThan(parts);
 }

@@ -202,7 +202,8 @@ function readPerson(
       switch (part.kind) {
         case 'my':
           // "Ram, my mother's brother" starts over at my.
-          if (last && !last.kin.owns) people = start;
+          // In "kaka ko chhora mero ke parchha" it only asks what he is to me.
+          if (last && !last.kin.owns && piece.slice(i + 1).some((p) => p.kind === 'kin')) people = start;
           break;
         case 'their':
           if (last) break;
@@ -467,20 +468,31 @@ function hasKin(parts: readonly Part[]): boolean {
   return parts.some((part) => part.kind === 'kin');
 }
 
+/** He or she who speaks, in Nepali: the ending says it, so no word for calling is needed. */
+const USLE = /(^|\s)(us|un|uni|uha|uhan|waha|wahan|tes|tyes|yes|yin|tin)le(?=\s|$|\?)|(उस|उन|उहाँ|त्यस|यस)ले/i;
+
 function askOne(
   parts: readonly Part[],
   speaker: Gender | null,
   stated: Gender | null,
-  context: readonly Relation[]
+  context: readonly Relation[],
+  question: string
 ): AskReply {
   const who = stated ?? speaker;
   const has = (kind: Part['kind']) => parts.some((part) => part.kind === kind);
   const kin = parts.filter((part): part is Kin => part.kind === 'kin');
 
   if (kin.length === 0) {
-    // "What does she call me?" and "and if I am a woman?" are about whoever came before.
-    if (context.length > 0 && (has('me') || stated)) {
-      return answer(context.map((r) => ({ ...r, speaker: stated ?? r.speaker ?? speaker })), has('me') ? 'back' : 'call');
+    // "What does she call me?", "uslai ke bhanne" and "and if I am a woman?" are about whoever came before.
+    const isBack =
+      /\bam i\b/i.test(question) ||
+      (has('me') && !/\b(is|was)\b/i.test(question)) ||
+      (has('they') && !has('them') && (has('call') || USLE.test(question)));
+    if (isBack || has('they') || has('them') || has('their') || stated) {
+      if (context.length > 0) {
+        return answer(context.map((r) => ({ ...r, speaker: stated ?? r.speaker ?? speaker })), isBack ? 'back' : 'call');
+      }
+      if (has('they') || has('them') || has('their')) return { kind: 'who' };
     }
     const unknown = parts.flatMap((part) => (part.kind === 'unknown' ? [part.text] : []));
     const outside = unknown.find(isOutside);
@@ -504,6 +516,15 @@ function askOne(
   }
 
   const read = (some: readonly Part[]) => readPerson(some, who, context);
+  // "What does he call my brother" is asked about whoever came before.
+  const they = parts.findIndex((part, i) => part.kind === 'they' && parts[i + 1]?.kind === 'call');
+  const usle = parts.findIndex((part) => part.kind === 'they' && USLE.test(question));
+  const speaks = they !== -1 ? they : usle;
+  if (speaks !== -1 && !has('me')) {
+    if (context.length === 0) return { kind: 'who' };
+    const other = parts.slice(speaks + 1);
+    if (hasKin(other)) return answerForOther(context, read(other.filter((p) => p.kind !== 'their')), has('their'));
+  }
   if (caller.length > 0 && hasKin(rest)) {
     // "What does my sister call her husband": her is the sister, so his place is counted from her.
     const from = read(caller);
@@ -539,6 +560,8 @@ function answerWho(kin: Kin, speaker: Gender | null): AskReply {
 function smallTalk(question: string): Topic | undefined {
   const found = readTopic(question);
   if (!found) return undefined;
+  // "K" is ok on its own, and what in "usle k bhanchha".
+  if (found.topic === 'fine' && found.rest.trim() !== '' && readTopic(found.rest)?.topic !== 'fine') return undefined;
   const parts = readQuestion(found.rest);
   const kin = parts.filter((part) => part.kind === 'kin').length;
   const asks = parts.some(({ kind }) => kind === 'call' || kind === 'their' || (kind === 'my' && kin > 0));
@@ -577,7 +600,7 @@ export function ask(
   let before = context;
   return both.map((some) => {
     try {
-      const reply = askOne(some, speaker, stated, before);
+      const reply = askOne(some, speaker, stated, before, rest);
       if (reply.kind === 'answer' && (reply.about === 'call' || reply.about === 'back')) before = reply.relations;
       return road && reply.kind === 'answer' ? { ...reply, road } : reply;
     } catch (error) {
