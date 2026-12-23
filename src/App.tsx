@@ -20,6 +20,7 @@ import { StepPicker } from './components/StepPicker.tsx';
 import { useRouter } from './router.tsx';
 import { play, type Sound } from './utils/sound.ts';
 import {
+  askSearch,
   parseUrlState,
   pruneAnswersForLength,
   pruneAnswersForSpeakerChange,
@@ -35,8 +36,6 @@ function soundFor(result: Result, steps: number, stepsBefore: number): Sound {
       return { kind: 'word', steps };
     case 'question':
       return { kind: 'ask' };
-    case 'uncovered':
-      return { kind: 'oops' };
     case 'empty':
       return { kind: 'pop' };
   }
@@ -239,6 +238,7 @@ export function App() {
             trail={<ChainBar chain={state.chain} onJumpTo={handleJumpTo} />}
             onSelectSpeaker={handleSpeakerChange}
             onAnswerQuestion={handleAnswerQuestion}
+            onAsk={(question) => navigate('ask', askSearch(state.speaker, question))}
             onLoadExample={handleLoadExample}
           />
         </div>

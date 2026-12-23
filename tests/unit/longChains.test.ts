@@ -53,14 +53,34 @@ describe('chains longer than 4 steps and cousins inside a chain', () => {
     expect(result.kind === 'resolved' && result.term.reviewStatus).toBe('inferred');
   });
 
-  it('does not stack the cousin rule on weak words', () => {
-    // No source names the sixth generation down
-    expect(resolveRelation(Array<StepId>(6).fill('chhora'), 'm').kind).toBe('uncovered');
-    expect(resolveRelation(['dai', 'shrimati', 'ama', 'didi', 'chhora'], 'f').kind).toBe('uncovered');
+  // Worked out by hand from the rules in workOut.ts, not from code output.
+  it.each<[string, Gender, string, Answer[], string, string]>([
+    ['brother’s wife’s father', 'm', 'dai.shrimati.buba', [], 'बुबा', 'छोरा'],
+    ['daughter’s husband’s sister', 'f', 'chhori.shriman.didi', [], 'छोरी', 'आमा'],
+    ['father’s sister’s husband’s brother', 'm', 'buba.didi.shriman.bhai', [], 'काका', 'भतिजा'],
+    ['mother’s brother’s wife’s sister', 'f', 'ama.dai.shrimati.bahini', [], 'सानीआमा', 'छोरी'],
+    ['wife’s sister’s husband’s father', 'm', 'shrimati.didi.shriman.buba', [], 'बुबा', 'ज्वाइँ'],
+    ['son’s wife’s uncle', 'm', 'chhora.shrimati.buba.dai', [], 'सम्धी', 'सम्धी'],
+    ['brother’s son’s wife’s mother', 'f', 'bhai.chhora.shrimati.ama', [], 'सम्धिनी', 'सम्धिनी'],
+    ['great-grandfather’s sister', 'm', 'buba.buba.buba.didi', [], 'जिजुआमा', 'पनाति'],
+    ['great-grandson’s wife', 'f', 'chhora.chhora.chhora.shrimati', [], 'बुहारी', 'जिजुआमा'],
+    ['sister’s great-granddaughter', 'm', 'didi.chhori.chhora.chhori', [], 'पनातिनी', 'जिजुबुबा'],
+    ['cousin’s wife’s brother', 'm', 'ama.bhai.chhora.shrimati.dai', [], 'सोल्टी', 'सोल्टी']
+  ])('gives %s a word when no source lists one', (_label, speaker, chain, picks, word, back) => {
+    const result = answerAll(chain.split('.') as StepId[], speaker, picks);
+    if (result.kind !== 'resolved' || result.callback.kind !== 'resolved') throw new Error(result.kind);
+    expect([result.term.devanagari, result.callback.term.devanagari]).toEqual([word, back]);
+    // It has to say so, name the relation exactly, and claim no source.
+    expect(result.term).toMatchObject({ reviewStatus: 'inferred', sources: [] });
+    expect(result.term.reviewNote).toBeTruthy();
+    expect(result.term.description?.devanagari).toMatch(/(को|की) /);
   });
 
-  it('never asks a question when no answer leads to a word', () => {
-    expect(resolveRelation(['buba', 'chhori', 'chhora', 'chhora'], 'm').kind).toBe('uncovered');
+  it('says ancestor and descendant past the last title', () => {
+    for (const [step, word] of [['buba', 'पुर्खा'], ['chhora', 'सन्तान']] as const) {
+      const result = resolveRelation(Array<StepId>(8).fill(step), 'm');
+      expect(result.kind === 'resolved' && result.term.devanagari).toBe(word);
+    }
   });
 
   it.each<Gender>(['m', 'f'])('sampled 5 to 8 step chains are always safe, speaker=%s', (speaker) => {
@@ -86,6 +106,7 @@ describe('chains longer than 4 steps and cousins inside a chain', () => {
         answers[position] = options[random(options.length)]!.value;
         result = resolveRelation(chain, speaker, answers);
       }
+      expect(['resolved', 'self'], chain.join('.')).toContain(result.kind);
       if (result.kind === 'resolved') {
         expect(result.callback.kind, chain.join('.')).toBe('resolved');
         expect(result.term.reason).not.toMatch(/undefined|_/);

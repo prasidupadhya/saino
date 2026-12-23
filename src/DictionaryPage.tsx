@@ -1,12 +1,20 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { ask } from './ask/ask.ts';
+import { AskAnswer } from './components/AskAnswer.tsx';
 import { Header } from './components/Header.tsx';
 import { GlossaryRow } from './components/GlossaryRow.tsx';
 import { Ledge, Mascot, type MascotWho } from './components/Mascot.tsx';
 import { You } from './components/You.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
-import { buildGlossary, searchGlossary, type Gender, type SectionId } from './kinship/index.ts';
+import {
+  buildGlossary,
+  isGlossaryWord,
+  searchGlossary,
+  type Gender,
+  type SectionId
+} from './kinship/index.ts';
 import { useRouter } from './router.tsx';
-import { parseUrlState, serializeUrlState } from './utils/urlState.ts';
+import { askSearch, parseUrlState } from './utils/urlState.ts';
 
 const GLOSSARY = buildGlossary();
 
@@ -24,13 +32,6 @@ const SECTION_CAST: Record<SectionId, MascotWho> = {
   husband: 'jwain'
 };
 
-function searchFor(speaker: Gender | null, query: string): string {
-  const params = new URLSearchParams(serializeUrlState({ speaker, chain: [], answers: {} }));
-  if (query !== '') params.set('q', query);
-  const text = params.toString();
-  return text ? `?${text}` : '';
-}
-
 export function DictionaryPage() {
   const { route, navigate } = useRouter();
   const speaker = useMemo(() => parseUrlState(route.search).state.speaker, [route.search]);
@@ -40,9 +41,9 @@ export function DictionaryPage() {
 
   // Keeps the search in the address, so it can be shared and Back returns to it. Waits for a pause,
   // since Safari refuses too many address changes in a row.
-  const wanted = searchFor(speaker, query.trim());
+  const wanted = askSearch(speaker, query.trim());
   useEffect(() => {
-    if (wanted === searchFor(speaker, new URLSearchParams(route.search).get('q') ?? '')) return;
+    if (wanted === askSearch(speaker, new URLSearchParams(route.search).get('q') ?? '')) return;
     const timer = window.setTimeout(
       () => navigate('dictionary', wanted, { scrollTop: false, replace: true }),
       300
@@ -51,7 +52,7 @@ export function DictionaryPage() {
   }, [navigate, route.search, speaker, wanted]);
 
   function handleSpeakerChange(next: Gender | null) {
-    navigate('dictionary', searchFor(next, query.trim()), { scrollTop: false, replace: true });
+    navigate('dictionary', askSearch(next, query.trim()), { scrollTop: false, replace: true });
   }
 
   const forSpeaker = GLOSSARY.map((section) => ({
@@ -61,6 +62,13 @@ export function DictionaryPage() {
     )
   }));
   const sections = search === '' ? forSpeaker : searchGlossary(forSpeaker, search);
+
+  // "My mother's elder brother's wife" is a question, so it gets an answer above the list.
+  const asked = useMemo(() => {
+    if (!search.includes(' ') || isGlossaryWord(GLOSSARY, search)) return undefined;
+    const [reply] = ask(search, speaker);
+    return reply?.kind === 'answer' ? reply : undefined;
+  }, [search, speaker]);
 
   const count = sections.reduce((sum, section) => sum + section.entries.length, 0);
   const audience = speaker === null ? '' : speaker === 'm' ? ' for a man' : ' for a woman';
@@ -87,7 +95,7 @@ export function DictionaryPage() {
         <div className="dictionary-search">
           <label htmlFor="dictionary-query">Search</label>
           <p className="dictionary-count" role="status">
-            {count} {count === 1 ? 'relation' : 'relations'}
+            {asked && count === 0 ? '1 answer' : `${count} ${count === 1 ? 'relation' : 'relations'}`}
             {audience}
             {speaker !== null ? (
               <>
@@ -104,19 +112,25 @@ export function DictionaryPage() {
             type="search"
             autoComplete="off"
             spellCheck={false}
-            placeholder="uncle, phupu, मामा…"
+            placeholder="uncle, phupu, my mother’s brother…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
 
-        {sections.length === 0 ? (
+        {asked ? (
+          <div className="dictionary-ask">
+            <AskAnswer reply={asked} />
+          </div>
+        ) : null}
+
+        {sections.length === 0 && !asked ? (
           <div className="dictionary-empty">
             <Ledge who="hajurbuba" mood="oops" />
             <p className="big-line">Nobody here</p>
             <p className="poster-copy">
-              No relation matches “{search}”{audience}. Try the English word, or build the relation
-              step by step.
+              No relation matches “{search}”{audience}. Try the English word, or describe them, such as
+              “my father’s sister’s son”.
             </p>
             <button type="button" className="pill-primary" onClick={() => {
                 setQuery('');

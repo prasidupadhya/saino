@@ -37,4 +37,4 @@ export {
   type GlossaryEntry,
   type GlossarySection
 } from './glossary.ts';
-export { matchesGlossaryQuery, searchGlossary } from './search.ts';
+export { isGlossaryWord, matchesGlossaryQuery, searchGlossary } from './search.ts';

@@ -672,7 +672,8 @@ describe('Nepali kinship known answers and review regression tests', () => {
       husband_brother_son_wife: 'बुहारी',
       husband_brother_daughter_husband: 'ज्वाइँ',
       husband_sister_son_wife: 'बुहारी',
-      husband_sister_daughter_husband: 'ज्वाइँ'
+      husband_sister_daughter_husband: 'ज्वाइँ',
+      santan: 'बाबु / नानी / name'
     });
   });
 
@@ -765,9 +766,9 @@ describe('Call-back symmetry and exhaustive 1-4 step UI verification', () => {
   ) {
     expect(depth).toBeLessThan(6);
     const res = resolveRelation(chain, speaker, answers);
-    expect(['resolved', 'question', 'uncovered', 'self']).toContain(res.kind);
+    expect(['resolved', 'question', 'self']).toContain(res.kind);
 
-    if (res.kind === 'self' || res.kind === 'uncovered') return;
+    if (res.kind === 'self') return;
 
     if (res.kind === 'question') {
       assertCleanText(res.question.prompt);
@@ -805,7 +806,7 @@ describe('Call-back symmetry and exhaustive 1-4 step UI verification', () => {
     expect(chains.length).toBeGreaterThan(500);
     for (const chain of chains) {
       const res = resolveRelation(chain, null);
-      expect(['resolved', 'question', 'uncovered', 'self']).toContain(res.kind);
+      expect(['resolved', 'question', 'self']).toContain(res.kind);
       if (res.kind === 'resolved') {
         assertCleanText(res.term.devanagari);
         assertCleanText(res.term.roman);
@@ -822,7 +823,7 @@ function verifyCallBackSymmetry(
 ) {
   expect(
     res.callback.kind,
-    `Uncovered callback for chain=${res.chain.join('.')} speaker=${speaker} term=${res.term.id}`
+    `No callback for chain=${res.chain.join('.')} speaker=${speaker} term=${res.term.id}`
   ).toBe('resolved');
   if (res.callback.kind !== 'resolved') return;
 

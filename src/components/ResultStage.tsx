@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   genderAt,
-  STEPS,
   type Answers,
   type Gender,
   type Question,
@@ -10,6 +9,7 @@ import {
   type Term
 } from '../kinship/index.ts';
 import { AnswerCard, ChangeAnswers } from './AnswerCard.tsx';
+import { AskForm } from './AskForm.tsx';
 import { BigWord, useWordSize } from './BigWord.tsx';
 import { CallbackBubble } from './CallbackBubble.tsx';
 import { castFor } from './castFor.ts';
@@ -27,6 +27,7 @@ interface ResultStageProps {
   trail: ReactNode;
   onSelectSpeaker: (speaker: Gender) => void;
   onAnswerQuestion: (question: Question, value: string) => void;
+  onAsk: (question: string) => void;
   onLoadExample: (chain: StepId[], speakerOverride: Gender | null) => void;
 }
 
@@ -97,32 +98,7 @@ function ShareLink({ term }: { term: Term }) {
 }
 
 const SELF_COPY = 'That chain loops right back to you.';
-const UNCOVERED_COPY =
-  'Saino does not cover this relation yet. We would rather say so plainly than guess a word.';
-
-/** Six or more generations away, families have words that no source we checked lists. */
-const FAR_UP_COPY = (
-  <>
-    We found no title this far back in any source we checked. People say{' '}
-    <span lang="ne">पुर्खा</span> purkha, which means any ancestor.
-  </>
-);
-const FAR_DOWN_COPY = (
-  <>
-    The dictionaries we checked stop at <span lang="ne">खनाति</span> khanati, five generations down.
-    Some families go on with <span lang="ne">चनाति</span> chanati and{' '}
-    <span lang="ne">सनाति</span> sanati, but we have not found either in any source.
-  </>
-);
-
-function uncoveredCopy(chain: readonly StepId[]): ReactNode {
-  const isAll = (group: 'parent' | 'child') => chain.every((step) => STEPS[step].group === group);
-  if (chain.length > 5 && isAll('parent')) return FAR_UP_COPY;
-  if (chain.length > 5 && isAll('child')) return FAR_DOWN_COPY;
-  return UNCOVERED_COPY;
-}
-
-function announce(result: Result, chain: readonly StepId[]): ReactNode {
+function announce(result: Result): string {
   switch (result.kind) {
     case 'resolved': {
       const back =
@@ -135,8 +111,6 @@ function announce(result: Result, chain: readonly StepId[]): ReactNode {
       return result.question.prompt;
     case 'self':
       return SELF_COPY;
-    case 'uncovered':
-      return uncoveredCopy(chain);
     case 'empty':
       return '';
   }
@@ -151,6 +125,7 @@ export function ResultStage({
   trail,
   onSelectSpeaker,
   onAnswerQuestion,
+  onAsk,
   onLoadExample
 }: ResultStageProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -178,7 +153,7 @@ export function ResultStage({
     <div className="answer">
       <section className="poster" data-kind={result.kind} aria-label="Relation result">
         <div className="sr-only" aria-live="polite" aria-atomic="true">
-          {announce(result, chain)}
+          {announce(result)}
         </div>
 
         {result.kind === 'resolved' ? (
@@ -235,12 +210,6 @@ export function ResultStage({
             {title('That’s you')}
             <p className="poster-copy">{SELF_COPY}</p>
           </>
-        ) : result.kind === 'uncovered' ? (
-          <>
-            <Ledge who={castFor(chain, genderAt(chain, speaker ?? 'm'))} mood="oops" />
-            {title('Not\u00a0covered yet')}
-            <p className="poster-copy">{uncoveredCopy(chain)}</p>
-          </>
         ) : (
           <>
             <You speaker={speaker} greet>
@@ -249,8 +218,9 @@ export function ResultStage({
             {title('What do I call them?')}
             <p className="poster-copy">
               Tap a relative to see the word and what they call you back. Double tap to build from
-              them.
+              them. Or just ask.
             </p>
+            <AskForm onAsk={onAsk} />
             <div className="examples" role="group" aria-label="Try an example">
               {QUICK_EXAMPLES.map((example) => (
                 <button

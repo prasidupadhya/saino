@@ -8,6 +8,8 @@ export interface Link {
   step: StepId;
   position: number;
   path: readonly StepId[];
+  /** How many people along the simplified chain this link crosses. */
+  size: number;
 }
 
 export const stepsOf = (links: readonly Link[]): StepId[] => links.map((link) => link.step);
@@ -107,7 +109,7 @@ export function simplify(
   speaker: Gender | null,
   answers: Answers
 ): Simplified {
-  let links: Link[] = chain.map((step, position) => ({ step, position, path: [step] }));
+  let links: Link[] = chain.map((step, position) => ({ step, position, path: [step], size: 1 }));
   const answered: PersonQuestion[] = [];
 
   // Every pass makes the chain shorter, so this always ends.
@@ -115,7 +117,7 @@ export function simplify(
     const pairs = links.slice(1).map((b, i) => ({ i, a: links[i]!, b }));
     const replace = (i: number, steps: StepId[], path?: readonly StepId[]) => {
       const { position } = links[i + 1]!;
-      const next = steps.map((step) => ({ step, position, path: path ?? [step] }));
+      const next = steps.map((step) => ({ step, position, path: path ?? [step], size: 1 }));
       links = [...links.slice(0, i), ...next, ...links.slice(i + 2)];
     };
 

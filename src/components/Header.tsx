@@ -34,6 +34,9 @@ export function Header({ page, speaker, onSpeakerChange }: HeaderProps) {
           >
             Builder
           </RouteLink>
+          <RouteLink page="ask" search={params} aria-current={page === 'ask' ? 'page' : undefined}>
+            Ask
+          </RouteLink>
           <RouteLink
             page="dictionary"
             search={params}

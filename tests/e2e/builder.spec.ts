@@ -420,12 +420,22 @@ test('one tap looks, a double tap goes inside, and nothing moves under the finge
 
 test('six generations away says what the sources do and do not have', async ({ page }) => {
   await page.goto(`/?me=m&c=${Array(6).fill('chhora').join('.')}`);
-  await expect(page.locator('.poster-copy')).toContainText('five generations down');
+  await expect(page.getByTestId('result-roman')).toHaveText('santan');
+  await page.locator('.review-flag').first().click();
+  await expect(page.locator('.review-flag').first()).toContainText('five generations down');
   await page.goto(`/?me=m&c=${Array(6).fill('buba').join('.')}`);
-  await expect(page.locator('.poster-copy')).toContainText('purkha');
+  await expect(page.getByTestId('result-roman')).toHaveText('purkha');
   await page.goto('/?me=f&c=chhora.chhora.chhora.chhora');
   await expect(page.getByTestId('result-roman')).toHaveText('janati');
   await expect(page.locator('.review-flag').first()).toContainText('Sources disagree');
+});
+
+test('a relation no source lists still gets a word, and says it was worked out', async ({ page }) => {
+  await page.goto('/?me=m&c=dai.shrimati.buba');
+  await expect(page.getByTestId('result-devanagari')).toHaveText('बुबा');
+  await expect(page.getByTestId('say-line')).toContainText('भाउजूको बुबा');
+  await expect(page.locator('.review-flag').first()).toContainText('We worked this out');
+  await expect(page.getByTestId('callback-devanagari')).toHaveText('छोरा');
 });
 
 test('relatives look their age', async ({ page }) => {

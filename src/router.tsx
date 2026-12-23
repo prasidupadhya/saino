@@ -10,24 +10,25 @@ import {
   type ReactNode
 } from 'react';
 
-export type PageId = 'builder' | 'dictionary' | 'quiz' | 'sources';
+export type PageId = 'builder' | 'ask' | 'dictionary' | 'quiz' | 'sources';
 
 export interface RouteState {
   base: string;
   page: PageId;
   search: string;
-  /** Goes up when the page already open is picked again, so the quiz can start over. */
+  /** Goes up when the page already open is picked again, so the quiz and Ask can start over. */
   visit?: number;
 }
 
 const PAGE_TITLES: Record<PageId, string> = {
   builder: 'साइनो · Saino: Nepali Relation Builder',
+  ask: 'साइनो · Saino: Ask What to Call Anyone in Nepali',
   dictionary: 'साइनो · Saino: Nepali Relation Dictionary',
   quiz: 'साइनो · Saino: Nepali Family Quiz',
   sources: 'साइनो · Saino: Sources'
 };
 
-const ROUTE_SUFFIX = /(?:^|\/)(index\.html|dictionary(?:\.html)?|quiz(?:\.html)?|sources(?:\.html)?)\/?$/;
+const ROUTE_SUFFIX = /(?:^|\/)(index\.html|ask(?:\.html)?|dictionary(?:\.html)?|quiz(?:\.html)?|sources(?:\.html)?)\/?$/;
 
 /** Parses any root or subpath URL into a base prefix and page id. */
 export function parseRoute(pathname: string, search = ''): RouteState {
@@ -37,8 +38,7 @@ export function parseRoute(pathname: string, search = ''): RouteState {
     const base = prefix.endsWith('/') ? prefix : `${prefix}/`;
     const segment = match[1]!;
     const name = segment.replace('.html', '');
-    const page: PageId =
-      name === 'dictionary' || name === 'quiz' || name === 'sources' ? name : 'builder';
+    const page = name in PAGE_TITLES ? (name as PageId) : 'builder';
     return { base, page, search };
   }
   const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
@@ -115,13 +115,14 @@ export function RouterProvider({ children }: { children: ReactNode }) {
         }
       } else if (restart) {
         window.history.replaceState(null, '', targetUrl);
-        setRoute((prev) => ({ ...prev, page, search, visit: (prev.visit ?? 0) + 1 }));
       }
-      setRoute((prev) =>
-        prev.base === route.base && prev.page === page && prev.search === search
-          ? prev
-          : { base: route.base, page, search }
-      );
+      setRoute((prev) => {
+        const isAgain = restart && prev.page === page;
+        if (!isAgain && prev.base === route.base && prev.page === page && prev.search === search) {
+          return prev;
+        }
+        return { base: route.base, page, search, visit: (prev.visit ?? 0) + (isAgain ? 1 : 0) };
+      });
       if (scrollTop) {
         window.scrollTo(0, 0);
       }

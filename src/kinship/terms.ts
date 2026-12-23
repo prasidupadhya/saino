@@ -170,6 +170,88 @@ const WORDS = {
     reviewStatus: 'single-source',
     reviewNote: 'Only Bamsawali gives this word. Gautam’s Bhutanese guide says बा (ba) or आमा (ama) with birth order in front, such as माइला बा (maila ba), whether older or younger.'
   },
+  phupu_hajurama: {
+    section: 'grandparents', chains: ['P.buba.Si'],
+    relationLabel: 'Grandfather’s sister',
+    search: 'great aunt grandaunt',
+    devanagari: 'फुपू हजुरआमा', roman: 'phupu hajurama',
+    variants: [{ devanagari: 'फुपू आमा', roman: 'phupu ama', note: 'Gautam' }],
+    reason: 'Your parent calls her phupu and she is as old as a grandmother, so she is your phupu hajurama.',
+    sources: ['ratopati', 'gautam-2026'],
+    reviewStatus: 'single-source',
+    reviewNote: 'A Ratopati writer calls their own grandfather’s sister फुपू हजुरआमा (phupu hajurama). Gautam’s Bhutanese guide says फुपू आमा (phupu ama). No dictionary we checked lists either.'
+  },
+  phupaju_hajurbuba: {
+    section: 'grandparents', chains: ['P.buba.Si.shriman'],
+    relationLabel: 'Grandfather’s sister’s husband',
+    search: 'great uncle granduncle',
+    devanagari: 'फुपाजु हजुरबुबा', roman: 'phupaju hajurbuba',
+    variants: [{ devanagari: 'फुपाजु बा', roman: 'phupaju ba', note: 'Gautam' }],
+    reason: 'Your parent calls him phupaju and he is as old as a grandfather, so he is your phupaju hajurbuba.',
+    sources: ['gautam-2026'],
+    reviewStatus: 'single-source',
+    reviewNote: 'Gautam’s Bhutanese guide says फुपाजु बा (phupaju ba), where बा is a grandfather. We wrote it with हजुरबुबा to match फुपू हजुरआमा (phupu hajurama).'
+  },
+  mama_hajurbuba: {
+    section: 'grandparents', chains: ['P.ama.Br'],
+    relationLabel: 'Grandmother’s brother',
+    search: 'great uncle granduncle',
+    devanagari: 'मामा हजुरबुबा', roman: 'mama hajurbuba',
+    reason: 'Your parent calls him mama and he is as old as a grandfather, so you say mama hajurbuba.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source we checked lists this relation. We built the word the way फुपू हजुरआमा (phupu hajurama) is built: your parent’s word, then grandparent. It is not the same as मामाबाजे (mamabaje), which the Nepal Academy dictionary gives for your mother’s father.'
+  },
+  maiju_hajurama: {
+    section: 'grandparents', chains: ['P.ama.Br.shrimati'],
+    relationLabel: 'Grandmother’s brother’s wife',
+    search: 'great aunt grandaunt',
+    devanagari: 'माइजू हजुरआमा', roman: 'maiju hajurama',
+    reason: 'Your parent calls her maiju and she is as old as a grandmother, so you say maiju hajurama.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source we checked lists this relation. We built the word the way फुपू हजुरआमा (phupu hajurama) is built: your parent’s word, then grandparent.'
+  },
+  thuli_hajurama: {
+    section: 'grandparents', chains: ['P.ama.didi'],
+    relationLabel: 'Grandmother’s elder sister',
+    search: 'great aunt grandaunt',
+    devanagari: 'ठूलीहजुरआमा', roman: 'thulihajurama',
+    reason: 'Your parent calls her thuliama and she is as old as a grandmother, so you say thulihajurama.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source we checked lists this relation. We built the word the way फुपू हजुरआमा (phupu hajurama) is built: your parent’s word, then grandparent.'
+  },
+  thuli_hajurama_husband: {
+    section: 'grandparents', chains: ['P.ama.didi.shriman'],
+    relationLabel: 'Grandmother’s elder sister’s husband',
+    search: 'great uncle granduncle',
+    devanagari: 'ठूलोहजुरबुबा', roman: 'thulohajurbuba',
+    reason: 'Your parent calls him thulobuba and he is as old as a grandfather, so you say thulohajurbuba.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source we checked lists this relation. We built the word the way फुपू हजुरआमा (phupu hajurama) is built: your parent’s word, then grandparent.'
+  },
+  sani_hajurama: {
+    section: 'grandparents', chains: ['P.ama.bahini'],
+    relationLabel: 'Grandmother’s younger sister',
+    search: 'great aunt grandaunt',
+    devanagari: 'सानीहजुरआमा', roman: 'sanihajurama',
+    reason: 'Your parent calls her saniama and she is as old as a grandmother, so you say sanihajurama.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source we checked lists this relation. We built the word the way फुपू हजुरआमा (phupu hajurama) is built: your parent’s word, then grandparent.'
+  },
+  sano_hajurbuba: {
+    section: 'grandparents', chains: ['P.ama.bahini.shriman'],
+    relationLabel: 'Grandmother’s younger sister’s husband',
+    search: 'great uncle granduncle',
+    devanagari: 'सानोहजुरबुबा', roman: 'sanohajurbuba',
+    reason: 'Your parent calls him sanobuba and he is as old as a grandfather, so you say sanohajurbuba.',
+    sources: [],
+    reviewStatus: 'inferred',
+    reviewNote: 'No source we checked lists this relation. We built the word the way फुपू हजुरआमा (phupu hajurama) is built: your parent’s word, then grandparent.'
+  },
   jijububa: {
     section: 'grandparents', chains: ['P.P.buba'],
     relationLabel: 'Great-grandfather',
@@ -563,24 +645,24 @@ const WORDS = {
     reviewNote: 'Van Driem says a woman uses जुवाइँ (juwain), as for her own daughter’s husband. Rana lists भतिजीज्वाइँ (bhatijijwain), and the Nepal Academy dictionary has भान्जीज्वाइँ (bhanjijwain) for any bhanji’s husband.'
   },
   sibling_grandson: {
-    section: 'siblings', chains: ['Br.C.chhora'],
-    speaker: 'm',
-    relationLabel: 'Brother’s grandson',
+    section: 'siblings', chains: ['Br.C.chhora', 'Si.C.chhora'],
+    relationLabel: 'Brother’s or sister’s grandson',
+    search: 'grandnephew great nephew',
     devanagari: 'नाति', roman: 'nati',
-    reason: 'Your brother’s grandson is called nati, matching why he calls you thulohajurbuba or kanchhahajurbuba.',
+    reason: 'You are like a grandparent to your brother’s or sister’s grandchildren, so you say nati, as for your own.',
     sources: [],
     reviewStatus: 'inferred',
-    reviewNote: 'Not listed directly in saved references; inferred as the reciprocal of grandfather’s brother.'
+    reviewNote: 'No source we checked lists this relation directly. We worked it out from what he calls you, a word that ends in grandparent.'
   },
   sibling_granddaughter: {
-    section: 'siblings', chains: ['Br.C.chhori'],
-    speaker: 'm',
-    relationLabel: 'Brother’s granddaughter',
+    section: 'siblings', chains: ['Br.C.chhori', 'Si.C.chhori'],
+    relationLabel: 'Brother’s or sister’s granddaughter',
+    search: 'grandniece great niece',
     devanagari: 'नातिनी', roman: 'natini',
-    reason: 'Your brother’s granddaughter is called natini, matching why she calls you thulohajurbuba or kanchhahajurbuba.',
+    reason: 'You are like a grandparent to your brother’s or sister’s grandchildren, so you say natini, as for your own.',
     sources: [],
     reviewStatus: 'inferred',
-    reviewNote: 'Not listed directly in saved references; inferred as the reciprocal of grandfather’s brother.'
+    reviewNote: 'No source we checked lists this relation directly. We worked it out from what she calls you, a word that ends in grandparent.'
   },
   solti: {
     section: 'siblings', chains: ['Br.shrimati.Br', 'Si.shriman.Br'],
@@ -732,6 +814,19 @@ const WORDS = {
     sources: ['naatri-blog', 'academy'],
     reviewStatus: 'disputed',
     reviewNote: 'The Nepal Academy entry says five generations, but also calls her a panati’s daughter, which is four.'
+  },
+  santan: {
+    section: 'grandchildren', chains: ['C.C.C.C.C.C'],
+    relationLabel: 'Descendant six or more generations down',
+    search: 'chanati sanati चनाति सनाति great great great great grandchild',
+    devanagari: 'सन्तान', roman: 'santan',
+    address: [{ devanagari: 'बाबु', roman: 'babu' }, { devanagari: 'नानी', roman: 'nani' }],
+    byName: true,
+    variants: [{ devanagari: 'सन्तति', roman: 'santati', note: 'Nepal Academy' }],
+    reason: 'Santan means any descendant. We found no separate word for one this far down.',
+    sources: ['academy'],
+    reviewStatus: 'single-source',
+    reviewNote: 'The dictionaries we checked stop at खनाति (khanati), five generations down. Some families go on with चनाति (chanati) and सनाति (sanati), but we have not found either in any source.'
   },
 
   // Husband’s or wife’s parents

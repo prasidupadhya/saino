@@ -124,6 +124,14 @@ export function serializeUrlState(state: AppUrlState): string {
   return encoded ? `?${encoded}` : '';
 }
 
+/** The address of a search or a question, with who is asking. */
+export function askSearch(speaker: Gender | null, query: string): string {
+  const params = new URLSearchParams(serializeUrlState({ speaker, chain: [], answers: {} }));
+  if (query !== '') params.set('q', query);
+  const text = params.toString();
+  return text ? `?${text}` : '';
+}
+
 /** Keeps only answers whose step still exists within nextLength. */
 export function pruneAnswersForLength(answers: Answers, nextLength: number): Answers {
   const kept: Record<number, Answer> = {};

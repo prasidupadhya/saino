@@ -1,0 +1,226 @@
+import type { Gender } from '../kinship/index.ts';
+import { sound } from '../kinship/search.ts';
+import { meaningsOf, nearMiss, type Meaning } from './words.ts';
+
+export type Age = 'older' | 'younger';
+
+/** A question, cut into the parts that matter. */
+export type Part =
+  | { kind: 'kin'; meanings: Meaning[]; great: number; owns: boolean; role?: 'subject' | 'object' }
+  | { kind: 'age'; age: Age }
+  | { kind: 'gender'; gender: Gender }
+  /** `blocks` when skipping it would answer about the wrong person: "friend's mother". */
+  | { kind: 'unknown'; text: string; blocks: boolean }
+  | {
+      kind: 'my' | 'their' | 'me' | 'of' | 'side' | 'call' | 'than' | 'and' | 'pause' | 'do';
+    };
+
+type Kind = Part['kind'];
+
+const keysOf = (words: string) => new Set(words.split(' ').map(sound));
+
+const SMALL_WORDS: [Kind, Set<string>][] = [
+  ['my', keysOf('my our mero meri mera hamro hamri hamra afno aafno मेरो मेरी मेरा हाम्रो हाम्री हाम्रा आफ्नो')],
+  ['their', keysOf('his her their hers usko uski unko unki uhako uhanko उसको उसकी उनको उनकी उहाँको')],
+  ['me', keysOf('me malai मलाई')],
+  ['of', keysOf('of to')],
+  ['side', keysOf('side sides')],
+  ['call', keysOf('call calls say says address')],
+  ['than', keysOf('than bhanda भन्दा')],
+  ['and', keysOf('and ra ani & र अनि')],
+  ['do', keysOf('do does did should would will can shall must')]
+];
+const OLDER = keysOf('elder older big bigger eldest oldest senior thulo thuli thula jetho jethi jetha ठूलो ठूली जेठो जेठी जेठा');
+const YOUNGER = keysOf('younger little small smaller youngest junior sano sani sana kanchho kanchhi kanchha सानो सानी कान्छो कान्छी कान्छा');
+const MAN = keysOf('male boy man');
+const WOMAN = keysOf('female girl woman lady');
+
+/** People and prefixes Saino has no words for. */
+const OUTSIDE = keysOf(
+  'friend friends teacher boss neighbor neighbour neighbors neighbours boyfriend girlfriend fiance fiancee sathi saathi guru ' +
+    'step half god foster ex साथी गुरु छिमेकी सौतेनी सौतेनि sauteni'
+);
+
+const FILLER = keysOf(
+  // Words that carry no meaning here.
+  'a an the i you we they he she him them it this that these those what whats which who whom whos whose how ' +
+    'is are was were be been being am im has have had having get got if when in on at from by for with as so then or not no ' +
+    'called word words name named term title relation relationship related kinship nepali nepal language english ' +
+    'mean means meaning about ok okay please pls tell know want need hi hello hey namaste dear thanks thank ' +
+    'would like supposed use used using back also too just actually exactly correct right proper properly ' +
+    'one ones person people relative relatives family there here person other married late own real same ' +
+    'first second third middle twin adopted only new baby s t d ll re ve ' +
+    'ke k ho hola hun hunchha huncha lai le ko ka ki kun kasari kasko kaso garne garnu parchha parcha ' +
+    'bhanne bhanna bhannu bhanchha bhanchhan bhanchan bhancha bhaneko bhanera bhandinchha bolaune bolauna bolaunchha bolaunu bolauchha ' +
+    'ma hami sanga cha chha chhan nata saino sambandha ra ta ni po hajur kasle nepalima ' +
+    'के हो हुन् हुन्छ कसरी कुन को का की लाई ले भन्ने भन्नु भन्छ भन्छन् भन्छु भन्न भनेको बोलाउने बोलाउनु बोलाउँछ पर्छ म हामी साइनो नाता मा नेपालीमा छ'
+);
+
+/** "Didiko", "mamalai" and "आमाको" carry small words at the end. */
+const ENDINGS = /(?:haruko|harulai|haru|ko|ka|ki|lai|le|हरूको|हरुको|हरू|हरु|को|का|की|लाई|ले)$/;
+const OWNS = /^(?:haruko|ko|ka|ki|हरूको|हरुको|को|का|की)$/;
+
+const keyOf = (text: string) => sound(text).replace(/ /g, '');
+
+interface Token {
+  text: string;
+  owns: boolean;
+}
+
+function tokens(question: string): Token[] {
+  const text = question
+    .toLowerCase()
+    .normalize('NFC')
+    .replace(/[‘’`´]/g, "'")
+    .replace(/[-–—/]/g, ' ')
+    .replace(/[,.;:?!।()"“”]+/g, ' , ')
+    .replace(/\bmarried to\b/g, 'spouse of')
+    .replace(/\b(mom|mum)(?='?s? in ?laws?\b)/g, 'mother')
+    .replace(/\bdad(?='?s? in ?laws?\b)/g, 'father')
+    .replace(/\b(\w+?)s? in ?law(s?)\b/g, (whole, who: string) =>
+      meaningsOf(keyOf(`${who}inlaw`)) ? `${who}inlaw` : whole
+    )
+    .replace(/\bin laws\b/g, 'inlaw')
+    .replace(/\bgrand (?=[a-z])/g, 'grand')
+    .replace(/\bcousins? (brother|sister)/g, 'cousin$1')
+    .replace(/\bco (brother|sister)/g, 'co$1')
+    .replace(/\bsecond (?=cousin)/g, 'second')
+    .replace(/\bmaternal\b/g, "from mother's side")
+    .replace(/\bpaternal\b/g, "from father's side");
+  return text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => {
+      const bare = word.replace(/'s?$|'/g, '');
+      return { text: bare, owns: /'s?$/.test(word) };
+    })
+    .filter((token) => token.text !== '');
+}
+
+export function readQuestion(question: string): Part[] {
+  const words = tokens(question);
+  const parts: Part[] = [];
+  let great = 0;
+
+  for (let i = 0; i < words.length; i++) {
+    const { text, owns } = words[i]!;
+    const kin = (meanings: Meaning[], extra: { owns: boolean; ending?: string }) => {
+      const role =
+        extra.ending === 'le' || extra.ending === 'ले'
+          ? ('subject' as const)
+          : extra.ending === 'lai' || extra.ending === 'लाई'
+            ? ('object' as const)
+            : undefined;
+      parts.push({ kind: 'kin', meanings, great, owns: extra.owns, role });
+      great = 0;
+    };
+
+    if (text === ',') {
+      parts.push({ kind: 'pause' });
+      continue;
+    }
+    if (text === 'great') {
+      great++;
+      continue;
+    }
+
+    // "Thulo buba" is one word written as two, so the longer reading goes first.
+    const next = words[i + 1];
+    if (next && !owns && next.text !== ',') {
+      const whole = meaningsOf(keyOf(text + next.text));
+      const pair = whole ?? meaningsOf(keyOf(text + next.text.replace(ENDINGS, '')));
+      if (pair) {
+        const ending = whole ? undefined : next.text.match(ENDINGS)?.[0];
+        kin(pair, { owns: next.owns || OWNS.test(ending ?? ''), ending });
+        i++;
+        continue;
+      }
+    }
+
+    const key = keyOf(text);
+    // "Ma" is I in Nepali, and mom in "ma's brother" and "ma ko dai".
+    if (key === 'ma' && (owns || next?.text === 'ko')) {
+      kin(meaningsOf(keyOf('mother'))!, { owns: true });
+      continue;
+    }
+
+    const greatWord = great > 0 ? meaningsOf(keyOf(`grand${text}`)) : undefined;
+    if (greatWord && !text.startsWith('grand')) {
+      great--;
+      kin(greatWord, { owns });
+      continue;
+    }
+    const known = meaningsOf(key);
+    if (known) {
+      kin(known, { owns });
+      continue;
+    }
+
+    // Endings written as their own word: "didi ko", "mama le".
+    const last = parts.at(-1);
+    if (last?.kind === 'kin' && /^(ko|ka|ki|को|का|की)$/.test(text)) {
+      last.owns = true;
+      continue;
+    }
+    if (last?.kind === 'kin' && /^(le|ले)$/.test(text)) {
+      last.role = 'subject';
+      continue;
+    }
+    if (last?.kind === 'kin' && /^(lai|लाई)$/.test(text)) {
+      last.role = 'object';
+      continue;
+    }
+
+    const small = SMALL_WORDS.find(([, keys]) => keys.has(key));
+    if (small) {
+      parts.push({ kind: small[0] } as Part);
+      continue;
+    }
+    if (OLDER.has(key) || YOUNGER.has(key)) {
+      parts.push({ kind: 'age', age: OLDER.has(key) ? 'older' : 'younger' });
+      continue;
+    }
+    if (MAN.has(key) || WOMAN.has(key)) {
+      parts.push({ kind: 'gender', gender: MAN.has(key) ? 'm' : 'f' });
+      continue;
+    }
+    if (FILLER.has(key)) continue;
+
+    const ending = text.match(ENDINGS)?.[0];
+    const stem = ending ? meaningsOf(keyOf(text.slice(0, -ending.length))) : undefined;
+    if (stem) {
+      kin(stem, { owns: owns || OWNS.test(ending!), ending });
+      continue;
+    }
+    const typo = nearMiss(key);
+    if (typo) kin(typo, { owns });
+    else {
+      const isOwner = owns || OWNS.test(ending ?? '') || /^(ko|ka|ki|को|का|की)$/.test(next?.text ?? '');
+      const isTheirs = last?.kind === 'kin' && last.owns;
+      parts.push({ kind: 'unknown', text, blocks: isOwner || isTheirs || OUTSIDE.has(key) });
+    }
+  }
+  return withoutThan(parts);
+}
+
+const A_MAN = 'man|boy|male|guy|dude|keta|ketaa|purush|केटा|पुरुष';
+const A_WOMAN = 'woman|girl|female|lady|gal|keti|mahila|aimai|केटी|महिला|आइमाई';
+const SAYS_WHO = '(?:i am|im|i\'m|as|if i was|if i were|ma|म|for|by|being)';
+const isSaid = (who: string) => new RegExp(`(?:^|\\s)${SAYS_WHO}\\s+(?:an?\\s+|the\\s+)?(?:${who})(?=$|[\\s,.?!।])`, 'i');
+
+/** "Older than my mother" only repeats who the age is counted from. */
+function withoutThan(parts: Part[]): Part[] {
+  const at = parts.findIndex((part) => part.kind === 'than');
+  if (at === -1) return parts;
+  const end = parts.findIndex((part, i) => i > at && (part.kind === 'kin' || part.kind === 'me'));
+  return withoutThan([...parts.slice(0, at), ...parts.slice(end === -1 ? at + 1 : end + 1)]);
+}
+
+/** "I am a girl" and "as a man", taken out so they are not read as relatives. */
+export function readSpeaker(question: string): { speaker: Gender | null; rest: string } {
+  const text = question.replace(/[‘’`´]/g, "'");
+  for (const [speaker, who] of [['f', A_WOMAN], ['m', A_MAN]] as const) {
+    if (isSaid(who).test(text)) return { speaker, rest: text.replace(isSaid(who), ' ') };
+  }
+  return { speaker: null, rest: text };
+}

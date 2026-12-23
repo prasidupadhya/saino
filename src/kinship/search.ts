@@ -23,7 +23,7 @@ const ENGLISH: Record<string, string> = {
  * Folds spellings that sound alike into one: kaka and kaaka, phupu and fupu, भाई and भाइ. Both the
  * dictionary and the search go through this, so it only has to be consistent, not correct.
  */
-function sound(text: string): string {
+export function sound(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFC')
@@ -105,6 +105,11 @@ function scoreOf(entry: GlossaryEntry, query: string): number {
 
 export function matchesGlossaryQuery(entry: GlossaryEntry, query: string): boolean {
   return scoreOf(entry, query) > 0;
+}
+
+/** True when a search is exactly one of the dictionary's words or relations. */
+export function isGlossaryWord(sections: readonly GlossarySection[], query: string): boolean {
+  return sections.some(({ entries }) => entries.some((entry) => scoreOf(entry, query) === 2));
 }
 
 /** The entries a search finds, with exact matches and their sections first. */

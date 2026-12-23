@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 
 /** /quiz is served from quiz.html, as the real host does. */
 function rewriteCleanUrl(url: string | undefined): string | undefined {
-  return url?.replace(/^\/(dictionary|quiz|sources)\/?(?=\?|$)/, '/$1.html');
+  return url?.replace(/^\/(ask|dictionary|quiz|sources)\/?(?=\?|$)/, '/$1.html');
 }
 
 function cleanUrlsPlugin(): Plugin {
@@ -77,7 +77,7 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: false,
     rollupOptions: {
-      input: ['index.html', 'dictionary.html', 'quiz.html', 'sources.html']
+      input: ['index.html', 'ask.html', 'dictionary.html', 'quiz.html', 'sources.html']
     }
   }
 });

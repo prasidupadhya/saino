@@ -93,6 +93,12 @@ export const SOURCES: Record<SourceKey, Source> = {
     by: 'Lauren, NepalaYak, 2020',
     url: 'https://nepalayak.com/les-liens-familiaux-au-nepal/',
     use: 'A French guide that says Nepali makes no difference between siblings and cousins.'
+  },
+  ratopati: {
+    title: 'माइतीको माया कि कर्मघरको मर्यादा ?',
+    by: 'Ratopati blog',
+    url: 'https://www.ratopati.com/story/611746/love-of-family-or-dignity-of-the-workplace',
+    use: 'A family story whose writer calls their grandfather’s sister phupu hajurama.'
   }
 };
 

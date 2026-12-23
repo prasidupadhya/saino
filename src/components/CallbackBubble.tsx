@@ -41,7 +41,7 @@ export function CallbackBubble({
             )}
           </p>
         </>
-      ) : callback.kind === 'needs-speaker' ? (
+      ) : (
         <>
           <p className="bubble-detail">That depends. Who are you?</p>
           <div className="options">
@@ -63,8 +63,6 @@ export function CallbackBubble({
             </button>
           </div>
         </>
-      ) : (
-        <p className="bubble-detail">Saino does not have a verified word for their side yet.</p>
       )}
     </div>
   );

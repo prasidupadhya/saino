@@ -437,12 +437,12 @@ h1:focus {
 }
 
 .site-nav {
+  /* Four pages have to share one line with the two buttons on the smallest phone. */
+  --nav-pad: clamp(5px, 2vw, 12px);
   order: 1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  width: calc(100% - 74px); /* leaves room for the theme and sound buttons beside it */
-  margin-left: -12px;
+  width: calc(100% - 86px + var(--nav-pad)); /* leaves room for the two buttons beside it */
+  margin-left: calc(-1 * var(--nav-pad));
 }
 
 .sound-toggle {
@@ -469,7 +469,7 @@ h1:focus {
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding-inline: 12px;
+  padding-inline: var(--nav-pad);
   border-radius: var(--radius-pill);
   color: var(--fg);
   font-weight: 700;
@@ -1007,17 +1007,30 @@ h1:focus {
     display: none;
   }
 
-  .site-nav {
-    width: calc(100% - 70px);
-  }
-
   .site-nav a {
-    padding-inline: 9px;
+    font-stretch: 85%;
   }
 
   .picker-actions .pill-quiet {
     padding-inline: 9px;
     font-stretch: 85%;
+  }
+}
+
+/* Small tablets: the whole header still fits on one line. */
+@media (min-width: 700px) and (max-width: 859px) {
+  .site-nav {
+    --nav-pad: 7px;
+  }
+
+  .header-inner {
+    --header-gap: 8px;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 767px) {
+  .speaker-label {
+    display: none;
   }
 }
 
@@ -1029,7 +1042,7 @@ h1:focus {
   }
 
   .header-inner {
-    column-gap: 20px;
+    column-gap: var(--header-gap, 20px);
     padding-block: 12px;
   }
 

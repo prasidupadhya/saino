@@ -6,7 +6,7 @@ import { SpokenWords } from './SpokenWords.tsx';
 const REVIEW_HEADING: Record<ReviewStatus, string> = {
   disputed: 'Sources disagree',
   'single-source': 'Limited reference',
-  inferred: 'Inferred for review'
+  inferred: 'We worked this out'
 };
 
 /** The status is always on show. Opening it gives the full note. */

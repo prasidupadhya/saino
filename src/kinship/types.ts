@@ -26,7 +26,8 @@ export type SourceKey =
   | 'prasain-2007'
   | 'sinha-2012'
   | 'gautam-2026'
-  | 'nepalayak';
+  | 'nepalayak'
+  | 'ratopati';
 
 /** Why a word needs a second look. No status means most sources agree, the Nepal Academy dictionary included where it has the word. */
 export type ReviewStatus = 'disputed' | 'single-source' | 'inferred';
@@ -94,13 +95,11 @@ export type PersonQuestion = Extract<Question, { kind: 'person' }>;
 
 export type CallBack =
   | { kind: 'resolved'; term: Term }
-  | { kind: 'needs-speaker' }
-  | { kind: 'uncovered' };
+  | { kind: 'needs-speaker' };
 
 export type Result =
   | { kind: 'empty' }
   | { kind: 'question'; question: Question }
-  | { kind: 'uncovered' }
   /** The chain leads back to the person asking. */
   | { kind: 'self'; answered: PersonQuestion[] }
   | {
