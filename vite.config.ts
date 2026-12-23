@@ -73,7 +73,8 @@ function linkPreviewPlugin(): Plugin {
 
 /**
  * Tells the browser what these pages may do: run and show their own files, and nothing else.
- * connect-src 'none' means no script here can send anything anywhere. The two small inline pieces in
+ * connect-src allows Vercel's visit counter (utils/visits.ts) and no other address, here or
+ * elsewhere. vercel.json says the same. The two small inline pieces in
  * head.html are allowed by their exact content, so this is worked out after everything else is in place.
  */
 function contentPolicyPlugin(): Plugin {
@@ -94,7 +95,7 @@ function contentPolicyPlugin(): Plugin {
           "img-src 'self' data:",
           "font-src 'self'",
           "manifest-src 'self'",
-          "connect-src 'none'",
+          `connect-src ${SITE_URL}/_vercel/insights/`,
           "base-uri 'none'",
           "form-action 'none'"
         ].join('; ');

@@ -16,6 +16,7 @@ import { SourcesPage } from './SourcesPage.tsx';
 import { RouterProvider, useRouter } from './router.tsx';
 import { tickOnTap } from './utils/sound.ts';
 import { followDevice } from './utils/theme.ts';
+import { countVisits } from './utils/visits.ts';
 
 function Root() {
   const { route } = useRouter();
@@ -28,6 +29,7 @@ function Root() {
 
 tickOnTap();
 followDevice();
+countVisits();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

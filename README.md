@@ -50,10 +50,11 @@ npm run test:e2e
 
 ## Privacy
 
-- No accounts, cookies, trackers or analytics, and no server that stores anything. The site is plain files.
+- No accounts, no cookies, and no server of ours that stores anything. The site is plain files.
+- Vercel Web Analytics counts visits: the page, the site you came from, country, city, browser and device. It never gets what you type or which relative you looked up, because everything after the page name is cut off before sending (`src/utils/visits.ts`).
 - What you type is read in your browser. It goes after the `#` in the address, which browsers never send to the server.
 - Your browser keeps four small things, and other sites cannot read them: light or dark, sound on or off, recent quiz questions, and your Ask talk until you clear it or close the tab.
-- A content policy blocks every script that is not part of the site, and blocks all pages from sending data anywhere.
+- A content policy blocks every script that is not part of the site, and blocks pages from sending data anywhere except to that visit counter.
 - Like any website, the host (Vercel) sees which page was opened and from which IP address. A link you share holds the relation in it.
 
 ## Project layout
