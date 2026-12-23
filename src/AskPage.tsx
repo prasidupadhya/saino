@@ -64,7 +64,7 @@ function nextQuestions(turn: Turn): string[] {
   ].filter(Boolean);
 }
 
-/** The talk so far, for coming back from another page or after a refresh. It goes when the tab does. */
+/** The talk so far, kept in this tab only, for coming back from another page or after a refresh. It goes when the tab does. */
 interface Kept {
   questions: string[];
   /** The `q` each question had in the address. */
@@ -77,7 +77,8 @@ const KEY = 'saino_ask';
 function readKept(): Kept | undefined {
   try {
     const kept = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Kept | null;
-    return Array.isArray(kept?.questions) && Array.isArray(kept.queries) ? kept : undefined;
+    const isList = (list: unknown) => Array.isArray(list) && list.every((text) => typeof text === 'string');
+    return isList(kept?.questions) && isList(kept?.queries) ? kept! : undefined;
   } catch {
     return undefined;
   }

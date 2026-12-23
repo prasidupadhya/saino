@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -70,12 +71,49 @@ function linkPreviewPlugin(): Plugin {
   };
 }
 
+/**
+ * Tells the browser what these pages may do: run and show their own files, and nothing else.
+ * connect-src 'none' means no script here can send anything anywhere. The two small inline pieces in
+ * head.html are allowed by their exact content, so this is worked out after everything else is in place.
+ */
+function contentPolicyPlugin(): Plugin {
+  return {
+    name: 'saino-content-policy',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const hashes = (tag: string) =>
+          [...html.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))]
+            .map(([, text]) => ` 'sha256-${createHash('sha256').update(text!).digest('base64')}'`)
+            .join('');
+        const policy = [
+          "default-src 'none'",
+          `script-src 'self'${hashes('script')}`,
+          `style-src 'self'${hashes('style')}`,
+          "img-src 'self' data:",
+          "font-src 'self'",
+          "manifest-src 'self'",
+          "connect-src 'none'",
+          "base-uri 'none'",
+          "form-action 'none'"
+        ].join('; ');
+        const charset = '<meta charset="UTF-8" />';
+        if (!html.includes(charset)) throw new Error('No place for the content policy');
+        return html.replace(charset, `${charset}\n<meta http-equiv="Content-Security-Policy" content="${policy}" />`);
+      }
+    }
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), cleanUrlsPlugin(), sharedHeadPlugin(), linkPreviewPlugin()],
+  plugins: [react(), cleanUrlsPlugin(), sharedHeadPlugin(), linkPreviewPlugin(), contentPolicyPlugin()],
   base: './',
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // Its only job is to fetch files for old browsers, and there is one file.
+    modulePreload: { polyfill: false },
     rollupOptions: {
       input: ['index.html', 'ask.html', 'dictionary.html', 'quiz.html', 'sources.html']
     }

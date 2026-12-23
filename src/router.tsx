@@ -32,8 +32,23 @@ const PAGE_TITLES: Record<PageId, string> = {
 
 const ROUTE_SUFFIX = /(?:^|\/)(index\.html|ask(?:\.html)?|dictionary(?:\.html)?|quiz(?:\.html)?|sources(?:\.html)?)\/?$/;
 
-/** Parses any root or subpath URL into a base prefix and page id. */
-export function parseRoute(pathname: string, search = ''): RouteState {
+/**
+ * What people type goes after the # in the address. Browsers keep that part to themselves, so a
+ * question never reaches the server, not even when a link is opened or a page is refreshed.
+ */
+const isTyped = (page: PageId) => page === 'ask' || page === 'dictionary';
+const TYPED = '#q=';
+
+/** Parses any root or subpath URL into a base prefix and page id. Typed words join the search. */
+export function parseRoute(pathname: string, search = '', hash = ''): RouteState {
+  const route = parsePath(pathname, search);
+  if (!isTyped(route.page) || !hash.startsWith(TYPED)) return route;
+  const params = new URLSearchParams(search);
+  params.set('q', new URLSearchParams(hash.slice(1)).get('q') ?? '');
+  return { ...route, search: `?${params}` };
+}
+
+function parsePath(pathname: string, search: string): RouteState {
   const match = pathname.match(ROUTE_SUFFIX);
   if (match && match.index !== undefined) {
     const prefix = pathname.slice(0, match.index);
@@ -51,7 +66,12 @@ export function parseRoute(pathname: string, search = ''): RouteState {
 export function buildHref(base: string, page: PageId, search = ''): string {
   const prefix = base.endsWith('/') ? base : `${base}/`;
   const path = page === 'builder' ? prefix : `${prefix}${page}`;
-  return `${path}${search}`;
+  const params = new URLSearchParams(search);
+  const typed = isTyped(page) ? params.get('q') : null;
+  if (typed === null) return `${path}${search}`;
+  params.delete('q');
+  const rest = params.toString();
+  return `${path}${rest ? `?${rest}` : ''}${typed ? `#${new URLSearchParams({ q: typed })}` : ''}`;
 }
 
 interface NavigateOptions {
@@ -72,18 +92,20 @@ function readWindowRoute(): RouteState {
   if (typeof window === 'undefined') {
     return { base: '/', page: 'builder', search: '' };
   }
-  return parseRoute(window.location.pathname, window.location.search);
+  return parseRoute(window.location.pathname, window.location.search, window.location.hash);
 }
 
 export function RouterProvider({ children }: { children: ReactNode }) {
   const [route, setRoute] = useState<RouteState>(readWindowRoute);
 
-  // Clean legacy .html or trailing-slash URLs (e.g. /quiz.html -> /quiz) without reloading.
+  // Clean legacy .html, trailing-slash and ?q= addresses (e.g. /quiz.html -> /quiz) without reloading.
   useEffect(() => {
     const canonical = buildHref(route.base, route.page, route.search);
-    const current = `${window.location.pathname}${window.location.search}`;
-    if (canonical !== current) {
-      window.history.replaceState(null, '', `${canonical}${window.location.hash}`);
+    const { pathname, search, hash } = window.location;
+    // A # that jumps to a part of the page stays.
+    const jump = hash.startsWith(TYPED) || canonical.includes('#') ? '' : hash;
+    if (`${canonical}${jump}` !== `${pathname}${search}${hash}`) {
+      window.history.replaceState(null, '', `${canonical}${jump}`);
     }
   }, [route.base, route.page, route.search]);
 
@@ -97,7 +119,11 @@ export function RouterProvider({ children }: { children: ReactNode }) {
       setRoute((prev) =>
         prev.base === next.base && prev.page === next.page && prev.search === next.search
           ? prev
-          : { ...next, visit: prev.visit }
+          : {
+              ...next,
+              // Opening another question's link in the same tab asks it, although the page is already open.
+              visit: (prev.visit ?? 0) + (prev.page === 'ask' && next.page === 'ask' && next.search.includes('q=') ? 1 : 0)
+            }
       );
     }
     window.addEventListener('popstate', handlePopState);

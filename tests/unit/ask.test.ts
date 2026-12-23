@@ -155,6 +155,8 @@ describe('questions in plain words', () => {
     ['thulo mummy', 'thuliama', ['thuliama']],
     ['sano mummy ko xora', 'mother’s younger sister’s son', ['dai', 'bhai']],
     ['dai ko xora mero k parxa', 'elder brother’s son', ['bhatija']],
+    ['baba ko dada ko xori', 'father’s elder brother’s daughter', ['didi', 'bahini']],
+    ['दादाको छोरा', 'elder brother’s son', ['bhatija']],
     ['my mil', 'mother-in-law', ['sasu']]
   ])('reads texting: %s', (question, person, expected) => {
     const [reply] = ask(question, 'm');

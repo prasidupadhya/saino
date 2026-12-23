@@ -11,7 +11,7 @@ export function SiteFooter() {
       <div className="container footer-inner">
         <p>
           Saino covers standard Khas-Nepali usage. Household words vary by family and region. Words
-          come from public references.
+          come from public references. What you type stays in your browser.
         </p>
         <RouteLink
           page="sources"

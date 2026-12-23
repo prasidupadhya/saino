@@ -35,7 +35,7 @@ const SECTION_CAST: Record<SectionId, MascotWho> = {
 export function DictionaryPage() {
   const { route, navigate } = useRouter();
   const speaker = useMemo(() => parseUrlState(route.search).state.speaker, [route.search]);
-  const [query, setQuery] = useState(() => new URLSearchParams(route.search).get('q') ?? '');
+  const [query, setQuery] = useState(() => (new URLSearchParams(route.search).get('q') ?? '').slice(0, 200));
   const inputRef = useRef<HTMLInputElement>(null);
   const search = useDeferredValue(query.trim());
 
@@ -112,6 +112,7 @@ export function DictionaryPage() {
             type="search"
             autoComplete="off"
             spellCheck={false}
+            maxLength={200}
             placeholder="uncle, phupu, my mother’s brother…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}

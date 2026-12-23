@@ -119,6 +119,14 @@ describe('clean route parsing and URL building', () => {
     expect(buildHref('/saino/', 'quiz', '?q=abc&s=5')).toBe('/saino/quiz?q=abc&s=5');
   });
 
+  it('keeps typed words after the #, where servers cannot see them', () => {
+    expect(buildHref('/', 'ask', '?me=f&q=my+uncle')).toBe('/ask?me=f#q=my+uncle');
+    expect(buildHref('/', 'dictionary', '?q=काका')).not.toContain('?');
+    expect(parseRoute('/ask', '?me=f', '#q=my+uncle').search).toBe('?me=f&q=my+uncle');
+    expect(parseRoute('/ask', '?q=my+uncle').search).toBe('?q=my+uncle');
+    expect(parseRoute('/dictionary', '', '#father').search).toBe('');
+  });
+
   it('builds extensionless root URLs', () => {
     expect(buildHref('/', 'builder')).toBe('/');
     expect(buildHref('/', 'builder', '?me=f')).toBe('/?me=f');

@@ -13,7 +13,7 @@ for (const [width, height] of [[360, 740], [1440, 900]] as const) {
     await page.goto('/');
     await ask(page, 'my mothers elder brothers wife');
 
-    await expect(page).toHaveURL(/\/ask\?q=my\+mothers\+elder\+brothers\+wife$/);
+    await expect(page).toHaveURL(/\/ask#q=my\+mothers\+elder\+brothers\+wife$/);
     await expect(answers(page)).toContainText('Your mother’s elder brother’s wife');
     await expect(answers(page).locator('.ask-word')).toHaveText('माइजू maiju');
     await expect(answers(page)).toContainText('They call you भान्जा bhanja if you are a man');
@@ -33,7 +33,7 @@ for (const [width, height] of [[360, 740], [1440, 900]] as const) {
     await expect(answers(page)).toHaveCount(3);
     await answers(page).last().getByText('काका').click();
     await expect(page.getByText('Your father’s younger brother is called kaka')).toBeInViewport();
-    await expect(page).toHaveURL(/\/ask\?q=my\+uncle$/);
+    await expect(page).toHaveURL(/\/ask#q=my\+uncle$/);
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(sideways).toBeLessThanOrEqual(0);
   });

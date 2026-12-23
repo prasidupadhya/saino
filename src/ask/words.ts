@@ -72,7 +72,7 @@ const NEPALI: Record<string, string[]> = {
   'chhorachhori छोराछोरी': ['C'],
   'aama muwa muma mumma mamu mami मुवा ममी': ['ama'],
   'buwa bua buaa bau babu बाउ बुआ': ['buba'],
-  'dajai dajyu दाज्यू': ['dai'],
+  'dajai dajyu dada दाज्यू दादा': ['dai'],
   'budha budho बुढा बुढो poi पोइ dulaha': ['shriman'],
   'budhi बुढी joi जोइ dulahi': ['shrimati'],
   'hajurba hajurbaba हजुरबा': ['P.buba'],
